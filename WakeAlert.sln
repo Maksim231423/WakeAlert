@@ -1,0 +1,32 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37710.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WakeAlertApp", "WakeAlertApp\WakeAlertApp.csproj", "{41FB0614-6239-4BD3-A98B-D4C111ECB3E1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WakeAlert.Server", "WakeAlert.Server\WakeAlert.Server.csproj", "{50FF0DA2-AD39-4733-BC4C-C97C0B17F8F0}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{41FB0614-6239-4BD3-A98B-D4C111ECB3E1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{41FB0614-6239-4BD3-A98B-D4C111ECB3E1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{41FB0614-6239-4BD3-A98B-D4C111ECB3E1}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{41FB0614-6239-4BD3-A98B-D4C111ECB3E1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{41FB0614-6239-4BD3-A98B-D4C111ECB3E1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{50FF0DA2-AD39-4733-BC4C-C97C0B17F8F0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{50FF0DA2-AD39-4733-BC4C-C97C0B17F8F0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{50FF0DA2-AD39-4733-BC4C-C97C0B17F8F0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{50FF0DA2-AD39-4733-BC4C-C97C0B17F8F0}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {1FABED11-B66F-4DE0-9AD2-6EDDF1864748}
+	EndGlobalSection
+EndGlobal

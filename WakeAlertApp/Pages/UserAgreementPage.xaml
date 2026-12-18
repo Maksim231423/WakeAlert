@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:services="clr-namespace:WakeAlertApp.Services"
+             x:Class="WakeAlertApp.Pages.UserAgreementPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#0B0E14">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="20,16,20,22" RowSpacing="16">
+
+        <!-- Шапка -->
+        <VerticalStackLayout Grid.Row="0" Spacing="12">
+            <Grid ColumnDefinitions="44,*,Auto">
+                <!-- Кнопка Назад (только в режиме просмотра из Настроек) -->
+                <Border x:Name="BackHeaderButton" Grid.Column="0"
+                        IsVisible="False"
+                        WidthRequest="40" HeightRequest="40"
+                        StrokeShape="RoundRectangle 12"
+                        BackgroundColor="#131822"
+                        Stroke="#242D3D" StrokeThickness="1">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnCloseClicked" />
+                    </Border.GestureRecognizers>
+                    <Path Data="M19,12 H5 M12,19 L5,12 L12,5"
+                          Stroke="#F8FAFC" StrokeThickness="2"
+                          StrokeLineCap="Round" StrokeLineJoin="Round"
+                          Aspect="Uniform" WidthRequest="18" HeightRequest="18"
+                          HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+
+                <!-- Переключатель языка (удобно выбрать язык до входа в приложение) -->
+                <HorizontalStackLayout x:Name="LangSwitchRow" Grid.Column="2" Spacing="6" VerticalOptions="Center">
+                    <Button x:Name="LangEnBtn" Text="EN" WidthRequest="44" HeightRequest="32"
+                            Padding="0" CornerRadius="8" FontSize="12" FontAttributes="Bold"
+                            Clicked="OnLangEnClicked" />
+                    <Button x:Name="LangRuBtn" Text="RU" WidthRequest="44" HeightRequest="32"
+                            Padding="0" CornerRadius="8" FontSize="12" FontAttributes="Bold"
+                            Clicked="OnLangRuClicked" />
+                    <Button x:Name="LangUkBtn" Text="UK" WidthRequest="44" HeightRequest="32"
+                            Padding="0" CornerRadius="8" FontSize="12" FontAttributes="Bold"
+                            Clicked="OnLangUkClicked" />
+                </HorizontalStackLayout>
+            </Grid>
+
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{Binding [UserAgreementTitle], Source={x:Static services:LocalizationManager.Instance}}"
+                       FontSize="24" FontAttributes="Bold" TextColor="#F8FAFC" />
+                <Label x:Name="SubtitleLabel"
+                       Text="{Binding [UserAgreementSubtitle], Source={x:Static services:LocalizationManager.Instance}}"
+                       FontSize="13" TextColor="#94A3B8" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+
+        <!-- Текст соглашения -->
+        <Border Grid.Row="1"
+                StrokeShape="RoundRectangle 18"
+                BackgroundColor="#131822"
+                Stroke="#242D3D" StrokeThickness="1"
+                Padding="18">
+            <ScrollView>
+                <Label Text="{Binding [UserAgreementBody], Source={x:Static services:LocalizationManager.Instance}}"
+                       FontSize="14"
+                       LineHeight="1.35"
+                       TextColor="#CBD5E1" />
+            </ScrollView>
+        </Border>
+
+        <!-- Нижняя панель: галочка + кнопка -->
+        <VerticalStackLayout Grid.Row="2" Spacing="14">
+
+            <!-- Блок с обязательной галочкой -->
+            <Grid x:Name="AcceptRow" ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnAcceptLabelTapped" />
+                </Grid.GestureRecognizers>
+
+                <CheckBox x:Name="AcceptCheckBox"
+                          Grid.Column="0"
+                          Color="#3B82F6"
+                          VerticalOptions="Center"
+                          CheckedChanged="OnAcceptCheckedChanged" />
+
+                <Label Grid.Column="1"
+                       Text="{Binding [UserAgreementAcceptCheck], Source={x:Static services:LocalizationManager.Instance}}"
+                       FontSize="13"
+                       TextColor="#E2E8F0"
+                       VerticalOptions="Center" />
+            </Grid>
+
+            <Button x:Name="ContinueButton"
+                    Text="{Binding [ContinueButton], Source={x:Static services:LocalizationManager.Instance}}"
+                    HeightRequest="54" CornerRadius="16"
+                    FontSize="16" FontAttributes="Bold"
+                    IsEnabled="False"
+                    Clicked="OnContinueClicked" />
+
+            <Button x:Name="CloseButton"
+                    IsVisible="False"
+                    Text="{Binding [CloseButton], Source={x:Static services:LocalizationManager.Instance}}"
+                    HeightRequest="50" CornerRadius="14"
+                    BackgroundColor="#1E293B" TextColor="#F8FAFC"
+                    FontSize="15" FontAttributes="Bold"
+                    Clicked="OnCloseClicked" />
+        </VerticalStackLayout>
+
+    </Grid>
+</ContentPage>

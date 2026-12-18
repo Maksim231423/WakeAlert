@@ -1,0 +1,6 @@
+@WakeAlert.Server_HostAddress = http://localhost:5246
+
+GET {{WakeAlert.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

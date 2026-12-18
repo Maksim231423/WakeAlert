@@ -1,0 +1,141 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="AppTitle" xml:space="preserve"><value>WakeAlert</value></data>
+  <data name="LanguageTitle" xml:space="preserve"><value>Language</value></data>
+  <data name="PermissionsHeader" xml:space="preserve"><value>Android Permissions</value></data>
+  <data name="PermNotifications" xml:space="preserve"><value>1. Allow notifications</value></data>
+  <data name="PermNotificationsOk" xml:space="preserve"><value>1. Notifications: granted ✓</value></data>
+  <data name="PermFullScreen" xml:space="preserve"><value>2. Allow over lock screen</value></data>
+  <data name="PermFullScreenOk" xml:space="preserve"><value>2. Lock screen overlay: granted ✓</value></data>
+  <data name="PermListener" xml:space="preserve"><value>3. Allow notification reading</value></data>
+  <data name="PermListenerOk" xml:space="preserve"><value>3. Notification listener: granted ✓</value></data>
+
+  <data name="RulesHeader" xml:space="preserve"><value>Alert Rules (SQLite)</value></data>
+  <data name="RuleAppPlaceholder" xml:space="preserve"><value>App source</value></data>
+  <data name="RuleKeywordsPlaceholder" xml:space="preserve"><value>Keywords (comma-separated, e.g. BTC, pump, urgent)</value></data>
+  <data name="RuleExcludePlaceholder" xml:space="preserve"><value>Exclude words (optional, e.g. promo, ad)</value></data>
+  <data name="RuleNightOnly" xml:space="preserve"><value>Night schedule only (23:00 – 07:00)</value></data>
+  <data name="AddRuleButton" xml:space="preserve"><value>Add Rule</value></data>
+  <data name="DeleteButton" xml:space="preserve"><value>Delete</value></data>
+  <data name="AnyAppLabel" xml:space="preserve"><value>Any App</value></data>
+  <data name="NoRulesText" xml:space="preserve"><value>No rules yet. Add one to test real notification interception.</value></data>
+
+  <data name="StatusWaiting" xml:space="preserve"><value>Status: listening</value></data>
+  <data name="StatusActive" xml:space="preserve"><value>SIREN ACTIVE (sound + vibration)</value></data>
+  <data name="TestSirenButton" xml:space="preserve"><value>Test Siren (5s delay)</value></data>
+  <data name="StopButton" xml:space="preserve"><value>STOP / CANCEL</value></data>
+
+  <data name="AlarmBadge" xml:space="preserve"><value>WAKEALERT — CRITICAL ALERT</value></data>
+  <data name="StopSirenButton" xml:space="preserve"><value>STOP SIREN</value></data>
+  <data name="NotifChannelName" xml:space="preserve"><value>WakeAlert Siren</value></data>
+  <data name="NotifChannelDesc" xml:space="preserve"><value>Critical alerts over the lock screen</value></data>
+  <data name="NotifTapToStop" xml:space="preserve"><value>Tap to silence the alarm</value></data>
+  <data name="ErrorEmptyRule" xml:space="preserve"><value>Enter at least one keyword or select a specific app.</value></data>
+
+  <data name="SelectAppTitle" xml:space="preserve"><value>Select App</value></data>
+  <data name="SearchAppsPlaceholder" xml:space="preserve"><value>Search installed apps...</value></data>
+  <data name="LoadingAppsText" xml:space="preserve"><value>Loading installed apps...</value></data>
+  <data name="CancelButton" xml:space="preserve"><value>Cancel</value></data>
+
+  <data name="GuardActiveTitle" xml:space="preserve"><value>Protection active</value></data>
+  <data name="GuardActiveSubtitle" xml:space="preserve"><value>Active rules: {0}</value></data>
+  <data name="GuardSetupTitle" xml:space="preserve"><value>Permissions required</value></data>
+  <data name="GuardSetupSubtitle" xml:space="preserve"><value>Grant Android permissions so the siren can break through DND</value></data>
+  <data name="GuardIdleTitle" xml:space="preserve"><value>No active rules</value></data>
+  <data name="GuardIdleSubtitle" xml:space="preserve"><value>Add or enable a rule to arm the siren</value></data>
+  <data name="FixNowButton" xml:space="preserve"><value>Configure</value></data>
+  <data name="RulesSectionTitle" xml:space="preserve"><value>Alert Rules</value></data>
+  <data name="CreateFirstRuleButton" xml:space="preserve"><value>Create first rule</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>Settings</value></data>
+  <data name="PermissionsSubtitle" xml:space="preserve"><value>Required for lock-screen overlay and background interception</value></data>
+  <data name="SirenTestHeader" xml:space="preserve"><value>Siren Test</value></data>
+  <data name="SirenTestDesc" xml:space="preserve"><value>Starts in 5 sec so you can lock your phone and verify DND bypass</value></data>
+  <data name="EditorNewTitle" xml:space="preserve"><value>New Rule</value></data>
+  <data name="EditorEditTitle" xml:space="preserve"><value>Edit Rule</value></data>
+  <data name="SourceNotifTab" xml:space="preserve"><value>Notifications</value></data>
+  <data name="SourceCryptoTab" xml:space="preserve"><value>Crypto 24/7</value></data>
+  <data name="CryptoSoonTitle" xml:space="preserve"><value>Cloud Market Alerts (24/7)</value></data>
+  <data name="CryptoSoonDesc" xml:space="preserve"><value>Price breakouts, pump/dump % and volume spikes monitored on our server even when your phone sleeps. Connecting in the next milestone.</value></data>
+  <data name="RuleNameLabel" xml:space="preserve"><value>Rule name (optional)</value></data>
+  <data name="RuleNamePlaceholder" xml:space="preserve"><value>e.g. Night BTC Alerts</value></data>
+  <data name="SenderFilterLabel" xml:space="preserve"><value>Sender / Channel filter (optional)</value></data>
+  <data name="SenderFilterPlaceholder" xml:space="preserve"><value>e.g. Mom, Signals VIP</value></data>
+  <data name="KeywordsLabel" xml:space="preserve"><value>Trigger keywords (optional)</value></data>
+  <data name="ExcludeLabel" xml:space="preserve"><value>Exclude words (optional)</value></data>
+  <data name="ScheduleLabel" xml:space="preserve"><value>Active schedule</value></data>
+  <data name="ScheduleFrom" xml:space="preserve"><value>From</value></data>
+  <data name="ScheduleTo" xml:space="preserve"><value>To</value></data>
+  <data name="CooldownLabel" xml:space="preserve"><value>Anti-spam cooldown</value></data>
+  <data name="SaveRuleButton" xml:space="preserve"><value>Save Rule</value></data>
+  <data name="DeleteRuleConfirm" xml:space="preserve"><value>Delete this rule?</value></data>
+  <data name="YesDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="GrantedBadge" xml:space="preserve"><value>Active</value></data>
+  <data name="RequiredBadge" xml:space="preserve"><value>Required</value></data>
+
+  <data name="VolumeHeader" xml:space="preserve"><value>Siren Volume</value></data>
+  <data name="VolumeDesc" xml:space="preserve"><value>Minimum is locked at 35% so the alarm remains audible through DND</value></data>
+  <data name="LegalHeader" xml:space="preserve"><value>Legal</value></data>
+  <data name="UserAgreementTitle" xml:space="preserve"><value>User Agreement</value></data>
+  <data name="UserAgreementSubtitle" xml:space="preserve"><value>Please review and accept the terms to use WakeAlert</value></data>
+  <data name="UserAgreementAcceptCheck" xml:space="preserve"><value>I have read and agree to the User Agreement</value></data>
+  <data name="ContinueButton" xml:space="preserve"><value>Continue</value></data>
+  <data name="CloseButton" xml:space="preserve"><value>Close</value></data>
+  <data name="UserAgreementBody" xml:space="preserve"><value>1. Purpose of the App
+WakeAlert is an auxiliary notification and alarm tool designed to play high-priority audio alerts for selected notifications and triggers.
+
+2. No Guarantee &amp; Trading Disclaimer
+Alert delivery depends on Android system settings, battery optimization, network stability, and third-party apps. WakeAlert is not financial advice and does not guarantee uninterrupted delivery. You bear full responsibility for trading, financial, and personal decisions.
+
+3. Privacy &amp; Local Processing
+Notification content is analyzed locally on your device strictly against the rules you configure. We do not collect, store, or sell your personal messages.
+
+4. Hearing &amp; Device Safety
+The siren overrides silent and Do Not Disturb modes using the Android alarm channel. Adjust volume responsibly, especially when using headphones.
+
+5. Acceptance
+By checking the box below and continuing, you confirm that you understand and accept these terms.</value></data>
+
+  <data name="CryptoTypeLabel" xml:space="preserve"><value>Trigger type</value></data>
+  <data name="CryptoSymbolLabel" xml:space="preserve"><value>Trading pair (Binance)</value></data>
+  <data name="CryptoWalletLabel" xml:space="preserve"><value>Public wallet address</value></data>
+  <data name="CryptoWalletPlaceholder" xml:space="preserve"><value>e.g. bc1..., 0x..., T...</value></data>
+  <data name="CryptoWindowLabel" xml:space="preserve"><value>Time window</value></data>
+  <data name="CryptoTypePriceAbove" xml:space="preserve"><value>Price breaks above ($)</value></data>
+  <data name="CryptoTypePriceBelow" xml:space="preserve"><value>Price drops below ($)</value></data>
+  <data name="CryptoTypePumpDump" xml:space="preserve"><value>Pump / Dump (%)</value></data>
+  <data name="CryptoTypeWall" xml:space="preserve"><value>Order book wall ($)</value></data>
+  <data name="CryptoTypeDepthSpike" xml:space="preserve"><value>Order book volume spike (%)</value></data>
+  <data name="CryptoTypeWhale" xml:space="preserve"><value>Whale wallet movement</value></data>
+  <data name="TargetPriceLabel" xml:space="preserve"><value>Target price (USDT)</value></data>
+  <data name="TargetPercentLabel" xml:space="preserve"><value>Change threshold (%)</value></data>
+  <data name="TargetWallUsdLabel" xml:space="preserve"><value>Min wall size (USD)</value></data>
+  <data name="TargetBtcAmountLabel" xml:space="preserve"><value>Min movement (BTC)</value></data>
+  <data name="ErrorInvalidCryptoRule" xml:space="preserve"><value>Enter a valid positive number and symbol (or BTC wallet address).</value></data>
+  <data name="ErrorCloudSync" xml:space="preserve"><value>Could not reach WakeAlert.Server. Check adb reverse / server URL.</value></data>
+
+  <data name="CryptoSheetTitle" xml:space="preserve"><value>Select Trigger Type</value></data>
+  <data name="CryptoDescPriceAbove" xml:space="preserve"><value>Alert when price reaches or exceeds target</value></data>
+  <data name="CryptoDescPriceBelow" xml:space="preserve"><value>Alert when price drops to or below target</value></data>
+  <data name="CryptoDescPumpDump" xml:space="preserve"><value>Sharp price spike or crash within minutes</value></data>
+  <data name="CryptoDescWall" xml:space="preserve"><value>Huge buy or sell order in Binance top-20 book</value></data>
+  <data name="CryptoDescDepthSpike" xml:space="preserve"><value>Sudden liquidity surge in the order book</value></data>
+  <data name="CryptoDescWhale" xml:space="preserve"><value>Track large inflows/outflows of any whale wallet</value></data>
+  <data name="CryptoCoinLabel" xml:space="preserve"><value>Coin ticker (e.g. BTC, ETH, SOL, BNB, TRX)</value></data>
+  <data name="CryptoCoinPlaceholder" xml:space="preserve"><value>Enter coin, e.g. ETH or SOL</value></data>
+  <data name="TargetCoinAmountFormat" xml:space="preserve"><value>Min movement ({0})</value></data>
+  <data name="ProRequiredTitle" xml:space="preserve"><value>WakeAlert PRO</value></data>
+  <data name="ProRequiredMessage" xml:space="preserve"><value>This trigger is part of WakeAlert PRO. On Free, Price Above and Price Below are available.</value></data>
+</root>

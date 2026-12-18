@@ -1,0 +1,141 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="AppTitle" xml:space="preserve"><value>WakeAlert</value></data>
+  <data name="LanguageTitle" xml:space="preserve"><value>Мова інтерфейсу</value></data>
+  <data name="PermissionsHeader" xml:space="preserve"><value>Дозволи Android</value></data>
+  <data name="PermNotifications" xml:space="preserve"><value>1. Дозволити сповіщення</value></data>
+  <data name="PermNotificationsOk" xml:space="preserve"><value>1. Сповіщення: дозволено ✓</value></data>
+  <data name="PermFullScreen" xml:space="preserve"><value>2. Показ поверх блокування</value></data>
+  <data name="PermFullScreenOk" xml:space="preserve"><value>2. Поверх блокування: дозволено ✓</value></data>
+  <data name="PermListener" xml:space="preserve"><value>3. Доступ до читання сповіщень</value></data>
+  <data name="PermListenerOk" xml:space="preserve"><value>3. Читання сповіщень: дозволено ✓</value></data>
+
+  <data name="RulesHeader" xml:space="preserve"><value>Правила тривоги (SQLite)</value></data>
+  <data name="RuleAppPlaceholder" xml:space="preserve"><value>Додаток-джерело</value></data>
+  <data name="RuleKeywordsPlaceholder" xml:space="preserve"><value>Ключові слова (через кому: BTC, памп, терміново)</value></data>
+  <data name="RuleExcludePlaceholder" xml:space="preserve"><value>Слова-винятки (необов'язково: реклама, акція)</value></data>
+  <data name="RuleNightOnly" xml:space="preserve"><value>Лише вночі (23:00 – 07:00)</value></data>
+  <data name="AddRuleButton" xml:space="preserve"><value>Додати правило</value></data>
+  <data name="DeleteButton" xml:space="preserve"><value>Видалити</value></data>
+  <data name="AnyAppLabel" xml:space="preserve"><value>Будь-який додаток</value></data>
+  <data name="NoRulesText" xml:space="preserve"><value>Правил ще немає. Додай перше, щоб перевірити перехоплення сповіщень.</value></data>
+
+  <data name="StatusWaiting" xml:space="preserve"><value>Статус: очікування</value></data>
+  <data name="StatusActive" xml:space="preserve"><value>СИРЕНА АКТИВНА (звук + вібро)</value></data>
+  <data name="TestSirenButton" xml:space="preserve"><value>Тест сирени (через 5 сек)</value></data>
+  <data name="StopButton" xml:space="preserve"><value>ЗУПИНИТИ / СКАСУВАТИ</value></data>
+
+  <data name="AlarmBadge" xml:space="preserve"><value>WAKEALERT — ТРИВОГА</value></data>
+  <data name="StopSirenButton" xml:space="preserve"><value>ЗУПИНИТИ СИРЕНУ</value></data>
+  <data name="NotifChannelName" xml:space="preserve"><value>Сирена WakeAlert</value></data>
+  <data name="NotifChannelDesc" xml:space="preserve"><value>Критичні тривоги поверх екрану блокування</value></data>
+  <data name="NotifTapToStop" xml:space="preserve"><value>Натисніть, щоб вимкнути сирену</value></data>
+  <data name="ErrorEmptyRule" xml:space="preserve"><value>Вкажи хоча б одне ключове слово або обери конкретний додаток.</value></data>
+
+  <data name="SelectAppTitle" xml:space="preserve"><value>Вибір додатка</value></data>
+  <data name="SearchAppsPlaceholder" xml:space="preserve"><value>Пошук серед встановлених...</value></data>
+  <data name="LoadingAppsText" xml:space="preserve"><value>Завантаження встановлених додатків...</value></data>
+  <data name="CancelButton" xml:space="preserve"><value>Скасувати</value></data>
+
+  <data name="GuardActiveTitle" xml:space="preserve"><value>Захист активний</value></data>
+  <data name="GuardActiveSubtitle" xml:space="preserve"><value>Активних правил: {0}</value></data>
+  <data name="GuardSetupTitle" xml:space="preserve"><value>Потрібне налаштування</value></data>
+  <data name="GuardSetupSubtitle" xml:space="preserve"><value>Надайте дозволи Android, щоб сирена пробивала DND</value></data>
+  <data name="GuardIdleTitle" xml:space="preserve"><value>Немає активних правил</value></data>
+  <data name="GuardIdleSubtitle" xml:space="preserve"><value>Додайте або увімкніть правило для запуску захисту</value></data>
+  <data name="FixNowButton" xml:space="preserve"><value>Налаштувати</value></data>
+  <data name="RulesSectionTitle" xml:space="preserve"><value>Правила тривоги</value></data>
+  <data name="CreateFirstRuleButton" xml:space="preserve"><value>Створити перше правило</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>Налаштування</value></data>
+  <data name="PermissionsSubtitle" xml:space="preserve"><value>Потрібні для екрану блокування та перехоплення сповіщень</value></data>
+  <data name="SirenTestHeader" xml:space="preserve"><value>Перевірка сирени</value></data>
+  <data name="SirenTestDesc" xml:space="preserve"><value>Запуск через 5 сек — встигнете заблокувати екран і перевірити DND</value></data>
+  <data name="EditorNewTitle" xml:space="preserve"><value>Нове правило</value></data>
+  <data name="EditorEditTitle" xml:space="preserve"><value>Редагування</value></data>
+  <data name="SourceNotifTab" xml:space="preserve"><value>Сповіщення</value></data>
+  <data name="SourceCryptoTab" xml:space="preserve"><value>Крипто 24/7</value></data>
+  <data name="CryptoSoonTitle" xml:space="preserve"><value>Хмарні крипто-алерти (24/7)</value></data>
+  <data name="CryptoSoonDesc" xml:space="preserve"><value>Пробиття ціни, памп/дамп % та аномальні обсяги відстежуються сервером, поки телефон спить. Підключимо на наступному етапі.</value></data>
+  <data name="RuleNameLabel" xml:space="preserve"><value>Назва правила (необов'язково)</value></data>
+  <data name="RuleNamePlaceholder" xml:space="preserve"><value>Наприклад: Нічний BTC</value></data>
+  <data name="SenderFilterLabel" xml:space="preserve"><value>Відправник / канал (необов'язково)</value></data>
+  <data name="SenderFilterPlaceholder" xml:space="preserve"><value>Наприклад: Мама, Сигнали VIP</value></data>
+  <data name="KeywordsLabel" xml:space="preserve"><value>Ключові слова (необов'язково)</value></data>
+  <data name="ExcludeLabel" xml:space="preserve"><value>Слова-винятки (необов'язково)</value></data>
+  <data name="ScheduleLabel" xml:space="preserve"><value>Розклад роботи</value></data>
+  <data name="ScheduleFrom" xml:space="preserve"><value>З</value></data>
+  <data name="ScheduleTo" xml:space="preserve"><value>До</value></data>
+  <data name="CooldownLabel" xml:space="preserve"><value>Анти-спам пауза</value></data>
+  <data name="SaveRuleButton" xml:space="preserve"><value>Зберегти правило</value></data>
+  <data name="DeleteRuleConfirm" xml:space="preserve"><value>Видалити це правило?</value></data>
+  <data name="YesDelete" xml:space="preserve"><value>Видалити</value></data>
+  <data name="GrantedBadge" xml:space="preserve"><value>Надано</value></data>
+  <data name="RequiredBadge" xml:space="preserve"><value>Потрібно</value></data>
+
+    <data name="VolumeHeader" xml:space="preserve"><value>Гучність сирени</value></data>
+    <data name="VolumeDesc" xml:space="preserve"><value>Мінімум обмежено на 35%, щоб будильник залишався чутним у режимі DND</value></data>
+    <data name="LegalHeader" xml:space="preserve"><value>Правова інформація</value></data>
+    <data name="UserAgreementTitle" xml:space="preserve"><value>Угода користувача</value></data>
+    <data name="UserAgreementSubtitle" xml:space="preserve"><value>Ознайомтеся та прийміть умови, щоб користуватися WakeAlert</value></data>
+    <data name="UserAgreementAcceptCheck" xml:space="preserve"><value>Я прочитав(ла) та приймаю Угоду користувача</value></data>
+    <data name="ContinueButton" xml:space="preserve"><value>Продовжити</value></data>
+    <data name="CloseButton" xml:space="preserve"><value>Закрити</value></data>
+    <data name="UserAgreementBody" xml:space="preserve"><value>1. Призначення додатка
+WakeAlert — допоміжний інструмент сповіщення, який запускає звукову сирену за обраними вами повідомленнями та правилами.
+
+2. Відмова від гарантій і ризики
+Спрацювання тривоги залежить від налаштувань Android, обмежень енергозбереження, зв'язку та роботи сторонніх додатків. Додаток не надає фінансових порад і не гарантує 100% доставку кожної події. Користувач самостійно несе відповідальність за будь-які торгові та інші рішення.
+
+3. Конфіденційність
+Текст перехоплених сповіщень перевіряється локально на вашому пристрої виключно за вашими правилами. Ми не передаємо і не продаємо особисті повідомлення третім особам.
+
+4. Безпека для слуху
+Сирена обходить беззвучний режим і режим «Не турбувати» через системний канал будильника. Обирайте комфортну гучність, особливо під час використання навушників.
+
+5. Прийняття умов
+Позначаючи прапорець нижче та натискаючи «Продовжити», ви підтверджуєте згоду з цією угодою.</value></data>
+
+  <data name="CryptoTypeLabel" xml:space="preserve"><value>Тип тригера</value></data>
+  <data name="CryptoSymbolLabel" xml:space="preserve"><value>Торгова пара (Binance)</value></data>
+  <data name="CryptoWalletLabel" xml:space="preserve"><value>Публічна адреса гаманця</value></data>
+  <data name="CryptoWalletPlaceholder" xml:space="preserve"><value>Наприклад: bc1..., 0x..., T...</value></data>
+  <data name="CryptoWindowLabel" xml:space="preserve"><value>Інтервал розрахунку</value></data>
+  <data name="CryptoTypePriceAbove" xml:space="preserve"><value>Пробиття ціни вгору ($)</value></data>
+  <data name="CryptoTypePriceBelow" xml:space="preserve"><value>Падіння ціни нижче ($)</value></data>
+  <data name="CryptoTypePumpDump" xml:space="preserve"><value>Різкий памп / дамп (%)</value></data>
+  <data name="CryptoTypeWall" xml:space="preserve"><value>Велика стінка у стакані ($)</value></data>
+  <data name="CryptoTypeDepthSpike" xml:space="preserve"><value>Сплеск обсягу у стакані (%)</value></data>
+  <data name="CryptoTypeWhale" xml:space="preserve"><value>Рух гаманця кита</value></data>
+  <data name="TargetPriceLabel" xml:space="preserve"><value>Цільова ціна (USDT)</value></data>
+  <data name="TargetPercentLabel" xml:space="preserve"><value>Поріг зміни (%)</value></data>
+  <data name="TargetWallUsdLabel" xml:space="preserve"><value>Мін. розмір стінки (USD)</value></data>
+  <data name="TargetBtcAmountLabel" xml:space="preserve"><value>Мін. сума переказу (BTC)</value></data>
+  <data name="ErrorInvalidCryptoRule" xml:space="preserve"><value>Вкажіть коректне число більше 0 та пару (або BTC-адресу).</value></data>
+  <data name="ErrorCloudSync" xml:space="preserve"><value>Немає зв'язку з WakeAlert.Server. Перевірте сервер та adb reverse.</value></data>
+
+  <data name="CryptoSheetTitle" xml:space="preserve"><value>Оберіть тип тригера</value></data>
+  <data name="CryptoDescPriceAbove" xml:space="preserve"><value>Спрацює при зростанні ціни до вказаного рівня</value></data>
+  <data name="CryptoDescPriceBelow" xml:space="preserve"><value>Спрацює при падінні ціни нижче рівня</value></data>
+  <data name="CryptoDescPumpDump" xml:space="preserve"><value>Різкий рух ціни на % за обраний інтервал</value></data>
+  <data name="CryptoDescWall" xml:space="preserve"><value>Велика заявка у топ-20 стакану Binance</value></data>
+  <data name="CryptoDescDepthSpike" xml:space="preserve"><value>Різкий притік ліквідності у стакані</value></data>
+  <data name="CryptoDescWhale" xml:space="preserve"><value>Перекази з великого гаманця за обраною монетою</value></data>
+  <data name="CryptoCoinLabel" xml:space="preserve"><value>Монета (наприклад: BTC, ETH, SOL, BNB, TRX)</value></data>
+  <data name="CryptoCoinPlaceholder" xml:space="preserve"><value>Введіть монету, наприклад ETH або SOL</value></data>
+  <data name="TargetCoinAmountFormat" xml:space="preserve"><value>Мін. сума переказу ({0})</value></data>
+  <data name="ProRequiredTitle" xml:space="preserve"><value>WakeAlert PRO</value></data>
+  <data name="ProRequiredMessage" xml:space="preserve"><value>Цей тригер доступний у підписці WakeAlert PRO. У безкоштовній версії доступні пробиття ціни вгору та вниз.</value></data>
+</root>

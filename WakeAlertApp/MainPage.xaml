@@ -1,0 +1,165 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:services="clr-namespace:WakeAlertApp.Services"
+             x:Class="WakeAlertApp.MainPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#0B0E14">
+
+    <Grid>
+        <Grid RowDefinitions="Auto,*">
+
+            <!-- Верхняя панель -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Padding="20,16,20,10">
+                <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                    <Border WidthRequest="34" HeightRequest="34"
+                            StrokeShape="RoundRectangle 10"
+                            BackgroundColor="#172554" Stroke="#1E3A8A" StrokeThickness="1">
+                        <Path Data="M12,22 C12,22 20,18 20,12 V5 L12,2 L4,5 V12 C4,18 12,22 12,22 Z"
+                              Stroke="#60A5FA" StrokeThickness="2"
+                              StrokeLineCap="Round" StrokeLineJoin="Round"
+                              Aspect="Uniform" WidthRequest="17" HeightRequest="17"
+                              HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <Label Text="{Binding [AppTitle], Source={x:Static services:LocalizationManager.Instance}}"
+                           FontSize="22" FontAttributes="Bold"
+                           TextColor="#F8FAFC" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
+                <!-- Кнопка Настроек -->
+                <Border Grid.Column="1"
+                        WidthRequest="42" HeightRequest="42"
+                        StrokeShape="RoundRectangle 13"
+                        BackgroundColor="#131822"
+                        Stroke="#242D3D" StrokeThickness="1">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnSettingsTapped" />
+                    </Border.GestureRecognizers>
+                    <Path Data="M4,21 V14 M4,10 V3 M12,21 V12 M12,8 V3 M20,21 V16 M20,12 V3 M1,14 H7 M9,8 H15 M17,16 H23"
+                          Stroke="#CBD5E1" StrokeThickness="1.8"
+                          StrokeLineCap="Round" StrokeLineJoin="Round"
+                          Aspect="Uniform" WidthRequest="19" HeightRequest="19"
+                          HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+            </Grid>
+
+            <!-- Основная лента -->
+            <ScrollView Grid.Row="1">
+                <VerticalStackLayout Padding="20,8,20,100" Spacing="18">
+
+                    <!-- Экстренный баннер (появляется только когда сирена орёт) -->
+                    <Border x:Name="ActiveSirenBanner"
+                            IsVisible="False"
+                            StrokeShape="RoundRectangle 18"
+                            BackgroundColor="#450A0A"
+                            Stroke="#EF4444" StrokeThickness="1.5"
+                            Padding="16">
+                        <VerticalStackLayout Spacing="12">
+                            <Label Text="{Binding [StatusActive], Source={x:Static services:LocalizationManager.Instance}}"
+                                   FontSize="15" FontAttributes="Bold" TextColor="#FCA5A5"
+                                   HorizontalTextAlignment="Center" />
+                            <Button Text="{Binding [StopButton], Source={x:Static services:LocalizationManager.Instance}}"
+                                    HeightRequest="46" CornerRadius="12"
+                                    BackgroundColor="#EF4444" TextColor="White"
+                                    FontAttributes="Bold"
+                                    Clicked="OnStopSirenClicked" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Карточка статуса защиты -->
+                    <Border x:Name="GuardStatusCard"
+                            StrokeShape="RoundRectangle 20"
+                            BackgroundColor="#131822"
+                            Stroke="#242D3D" StrokeThickness="1"
+                            Padding="18">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnGuardCardTapped" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+
+                            <!-- Пульсирующий индикатор -->
+                            <Grid Grid.Column="0" WidthRequest="38" HeightRequest="38" VerticalOptions="Center">
+                                <Ellipse x:Name="PulseRing"
+                                         WidthRequest="32" HeightRequest="32"
+                                         Fill="#10B981" Opacity="0.22"
+                                         HorizontalOptions="Center" VerticalOptions="Center" />
+                                <Ellipse x:Name="StatusDot"
+                                         WidthRequest="12" HeightRequest="12"
+                                         Fill="#10B981"
+                                         HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Grid>
+
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="3">
+                                <Label x:Name="GuardTitleLabel"
+                                       FontSize="16" FontAttributes="Bold" TextColor="#F8FAFC" />
+                                <Label x:Name="GuardSubtitleLabel"
+                                       FontSize="13" TextColor="#94A3B8" />
+                            </VerticalStackLayout>
+
+                            <Border x:Name="GuardActionPill" Grid.Column="2"
+                                    IsVisible="False"
+                                    StrokeShape="RoundRectangle 10"
+                                    BackgroundColor="#451A03" StrokeThickness="0"
+                                    Padding="12,6" VerticalOptions="Center">
+                                <Label Text="{Binding [FixNowButton], Source={x:Static services:LocalizationManager.Instance}}"
+                                       FontSize="12" FontAttributes="Bold" TextColor="#FBBF24" />
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Заголовок списка правил -->
+                    <Grid ColumnDefinitions="*,Auto" Margin="4,4,4,0">
+                        <Label Text="{Binding [RulesSectionTitle], Source={x:Static services:LocalizationManager.Instance}}"
+                               FontSize="14" FontAttributes="Bold" TextColor="#94A3B8" VerticalOptions="Center" />
+                        <Border StrokeShape="RoundRectangle 8" BackgroundColor="#131822" Stroke="#242D3D" StrokeThickness="1" Padding="10,3">
+                            <Label x:Name="RulesCountLabel" Text="0" FontSize="12" FontAttributes="Bold" TextColor="#94A3B8" />
+                        </Border>
+                    </Grid>
+
+                    <!-- Пустое состояние -->
+                    <Border x:Name="EmptyStateCard"
+                            IsVisible="False"
+                            StrokeShape="RoundRectangle 20"
+                            BackgroundColor="#131822"
+                            Stroke="#242D3D" StrokeThickness="1"
+                            Padding="24,28">
+                        <VerticalStackLayout Spacing="14" HorizontalOptions="Center">
+                            <Label Text="{Binding [NoRulesText], Source={x:Static services:LocalizationManager.Instance}}"
+                                   FontSize="14" TextColor="#94A3B8"
+                                   HorizontalTextAlignment="Center" />
+                            <Button Text="{Binding [CreateFirstRuleButton], Source={x:Static services:LocalizationManager.Instance}}"
+                                    HeightRequest="46" CornerRadius="13"
+                                    BackgroundColor="#3B82F6" TextColor="White"
+                                    FontAttributes="Bold" Padding="20,0"
+                                    Clicked="OnAddRuleClicked" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Контейнер карточек правил -->
+                    <VerticalStackLayout x:Name="RulesListContainer" Spacing="12" />
+
+                </VerticalStackLayout>
+            </ScrollView>
+        </Grid>
+
+        <!-- Плавающая кнопка добавления (+) -->
+        <Border WidthRequest="60" HeightRequest="60"
+                StrokeShape="RoundRectangle 20"
+                BackgroundColor="#3B82F6"
+                StrokeThickness="0"
+                HorizontalOptions="End" VerticalOptions="End"
+                Margin="0,0,22,26">
+            <Border.Shadow>
+                <Shadow Brush="#3B82F6" Offset="0,6" Radius="18" Opacity="0.45" />
+            </Border.Shadow>
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnFabTapped" />
+            </Border.GestureRecognizers>
+            <Path Data="M12,5 V19 M5,12 H19"
+                  Stroke="White" StrokeThickness="2.6"
+                  StrokeLineCap="Round"
+                  Aspect="Uniform" WidthRequest="24" HeightRequest="24"
+                  HorizontalOptions="Center" VerticalOptions="Center" />
+        </Border>
+    </Grid>
+</ContentPage>

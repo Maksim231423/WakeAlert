@@ -1,0 +1,141 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="AppTitle" xml:space="preserve"><value>WakeAlert</value></data>
+  <data name="LanguageTitle" xml:space="preserve"><value>Язык интерфейса</value></data>
+  <data name="PermissionsHeader" xml:space="preserve"><value>Разрешения Android</value></data>
+  <data name="PermNotifications" xml:space="preserve"><value>1. Разрешить уведомления</value></data>
+  <data name="PermNotificationsOk" xml:space="preserve"><value>1. Уведомления: разрешено ✓</value></data>
+  <data name="PermFullScreen" xml:space="preserve"><value>2. Показ поверх блокировки</value></data>
+  <data name="PermFullScreenOk" xml:space="preserve"><value>2. Поверх блокировки: разрешено ✓</value></data>
+  <data name="PermListener" xml:space="preserve"><value>3. Доступ к чтению уведомлений</value></data>
+  <data name="PermListenerOk" xml:space="preserve"><value>3. Чтение уведомлений: разрешено ✓</value></data>
+
+  <data name="RulesHeader" xml:space="preserve"><value>Правила тревоги (SQLite)</value></data>
+  <data name="RuleAppPlaceholder" xml:space="preserve"><value>Приложение-источник</value></data>
+  <data name="RuleKeywordsPlaceholder" xml:space="preserve"><value>Ключевые слова (через запятую: BTC, памп, срочно)</value></data>
+  <data name="RuleExcludePlaceholder" xml:space="preserve"><value>Слова-исключения (необязательно: реклама, акция)</value></data>
+  <data name="RuleNightOnly" xml:space="preserve"><value>Только ночью (23:00 – 07:00)</value></data>
+  <data name="AddRuleButton" xml:space="preserve"><value>Добавить правило</value></data>
+  <data name="DeleteButton" xml:space="preserve"><value>Удалить</value></data>
+  <data name="AnyAppLabel" xml:space="preserve"><value>Любое приложение</value></data>
+  <data name="NoRulesText" xml:space="preserve"><value>Правил пока нет. Добавь первое, чтобы проверить перехват уведомлений.</value></data>
+
+  <data name="StatusWaiting" xml:space="preserve"><value>Статус: ожидание</value></data>
+  <data name="StatusActive" xml:space="preserve"><value>СИРЕНА АКТИВНА (звук + вибро)</value></data>
+  <data name="TestSirenButton" xml:space="preserve"><value>Тест сирены (через 5 сек)</value></data>
+  <data name="StopButton" xml:space="preserve"><value>ОСТАНОВИТЬ / ОТМЕНИТЬ</value></data>
+
+  <data name="AlarmBadge" xml:space="preserve"><value>WAKEALERT — ТРЕВОГА</value></data>
+  <data name="StopSirenButton" xml:space="preserve"><value>ОСТАНОВИТЬ СИРЕНУ</value></data>
+  <data name="NotifChannelName" xml:space="preserve"><value>Сирена WakeAlert</value></data>
+  <data name="NotifChannelDesc" xml:space="preserve"><value>Критические тревоги поверх экрана блокировки</value></data>
+  <data name="NotifTapToStop" xml:space="preserve"><value>Нажмите, чтобы отключить сирену</value></data>
+  <data name="ErrorEmptyRule" xml:space="preserve"><value>Укажи хотя бы одно ключевое слово или выбери конкретное приложение.</value></data>
+
+  <data name="SelectAppTitle" xml:space="preserve"><value>Выбор приложения</value></data>
+  <data name="SearchAppsPlaceholder" xml:space="preserve"><value>Поиск среди установленных...</value></data>
+  <data name="LoadingAppsText" xml:space="preserve"><value>Загрузка установленных приложений...</value></data>
+  <data name="CancelButton" xml:space="preserve"><value>Отмена</value></data>
+
+  <data name="GuardActiveTitle" xml:space="preserve"><value>Защита активна</value></data>
+  <data name="GuardActiveSubtitle" xml:space="preserve"><value>Активных правил: {0}</value></data>
+  <data name="GuardSetupTitle" xml:space="preserve"><value>Требуется настройка</value></data>
+  <data name="GuardSetupSubtitle" xml:space="preserve"><value>Выдайте разрешения Android, чтобы сирена пробивала DND</value></data>
+  <data name="GuardIdleTitle" xml:space="preserve"><value>Нет активных правил</value></data>
+  <data name="GuardIdleSubtitle" xml:space="preserve"><value>Добавьте или включите правило, чтобы поставить на охрану</value></data>
+  <data name="FixNowButton" xml:space="preserve"><value>Настроить</value></data>
+  <data name="RulesSectionTitle" xml:space="preserve"><value>Правила тревоги</value></data>
+  <data name="CreateFirstRuleButton" xml:space="preserve"><value>Создать первое правило</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>Настройки</value></data>
+  <data name="PermissionsSubtitle" xml:space="preserve"><value>Нужны для экрана блокировки и перехвата уведомлений</value></data>
+  <data name="SirenTestHeader" xml:space="preserve"><value>Проверка сирены</value></data>
+  <data name="SirenTestDesc" xml:space="preserve"><value>Запуск через 5 сек — успеете заблокировать экран и проверить DND</value></data>
+  <data name="EditorNewTitle" xml:space="preserve"><value>Новое правило</value></data>
+  <data name="EditorEditTitle" xml:space="preserve"><value>Редактирование</value></data>
+  <data name="SourceNotifTab" xml:space="preserve"><value>Уведомления</value></data>
+  <data name="SourceCryptoTab" xml:space="preserve"><value>Крипто 24/7</value></data>
+  <data name="CryptoSoonTitle" xml:space="preserve"><value>Облачные крипто-алерты (24/7)</value></data>
+  <data name="CryptoSoonDesc" xml:space="preserve"><value>Пробитие цены, памп/дамп % и аномальные объёмы отслеживаются сервером, пока телефон спит. Подключим на следующем этапе.</value></data>
+  <data name="RuleNameLabel" xml:space="preserve"><value>Название правила (необязательно)</value></data>
+  <data name="RuleNamePlaceholder" xml:space="preserve"><value>Например: Ночной BTC</value></data>
+  <data name="SenderFilterLabel" xml:space="preserve"><value>Отправитель / канал (необязательно)</value></data>
+  <data name="SenderFilterPlaceholder" xml:space="preserve"><value>Например: Мама, Сигналы VIP</value></data>
+  <data name="KeywordsLabel" xml:space="preserve"><value>Ключевые слова (необязательно)</value></data>
+  <data name="ExcludeLabel" xml:space="preserve"><value>Слова-исключения (необязательно)</value></data>
+  <data name="ScheduleLabel" xml:space="preserve"><value>Расписание работы</value></data>
+  <data name="ScheduleFrom" xml:space="preserve"><value>С</value></data>
+  <data name="ScheduleTo" xml:space="preserve"><value>До</value></data>
+  <data name="CooldownLabel" xml:space="preserve"><value>Анти-спам пауза</value></data>
+  <data name="SaveRuleButton" xml:space="preserve"><value>Сохранить правило</value></data>
+  <data name="DeleteRuleConfirm" xml:space="preserve"><value>Удалить это правило?</value></data>
+  <data name="YesDelete" xml:space="preserve"><value>Удалить</value></data>
+  <data name="GrantedBadge" xml:space="preserve"><value>Выдано</value></data>
+  <data name="RequiredBadge" xml:space="preserve"><value>Требуется</value></data>
+
+  <data name="VolumeHeader" xml:space="preserve"><value>Громкость сирены</value></data>
+  <data name="VolumeDesc" xml:space="preserve"><value>Минимум ограничен на 35%, чтобы будильник оставался слышимым в режиме DND</value></data>
+  <data name="LegalHeader" xml:space="preserve"><value>Правовая информация</value></data>
+  <data name="UserAgreementTitle" xml:space="preserve"><value>Пользовательское соглашение</value></data>
+  <data name="UserAgreementSubtitle" xml:space="preserve"><value>Ознакомьтесь и примите условия для начала работы с WakeAlert</value></data>
+  <data name="UserAgreementAcceptCheck" xml:space="preserve"><value>Я прочитал(а) и принимаю Пользовательское соглашение</value></data>
+  <data name="ContinueButton" xml:space="preserve"><value>Продолжить</value></data>
+  <data name="CloseButton" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="UserAgreementBody" xml:space="preserve"><value>1. Назначение приложения
+WakeAlert — вспомогательный инструмент оповещения, который запускает звуковую сирену по выбранным вами уведомлениям и правилам.
+
+2. Отказ от гарантий и риски
+Срабатывание тревоги зависит от настроек Android, ограничений энергосбережения, связи и работы сторонних приложений. Приложение не даёт финансовых рекомендаций и не гарантирует 100% доставку каждого события. Пользователь самостоятельно несёт ответственность за любые торговые и иные решения.
+
+3. Конфиденциальность
+Текст перехваченных уведомлений проверяется локально на вашем устройстве исключительно по вашим правилам. Мы не передаём и не продаём личные сообщения третьим лицам.
+
+4. Безопасность для слуха
+Сирена обходит беззвучный режим и режим «Не беспокоить» через системный канал будильника. Выбирайте комфортную громкость, особенно при использовании наушников.
+
+5. Принятие условий
+Отмечая галочку ниже и нажимая «Продолжить», вы подтверждаете согласие с настоящим соглашением.</value></data>
+
+  <data name="CryptoTypeLabel" xml:space="preserve"><value>Тип триггера</value></data>
+  <data name="CryptoSymbolLabel" xml:space="preserve"><value>Торговая пара (Binance)</value></data>
+  <data name="CryptoWalletLabel" xml:space="preserve"><value>Публичный адрес кошелька</value></data>
+  <data name="CryptoWalletPlaceholder" xml:space="preserve"><value>Например: bc1..., 0x..., T...</value></data>
+  <data name="CryptoWindowLabel" xml:space="preserve"><value>Интервал расчёта</value></data>
+  <data name="CryptoTypePriceAbove" xml:space="preserve"><value>Пробитие цены вверх ($)</value></data>
+  <data name="CryptoTypePriceBelow" xml:space="preserve"><value>Падение цены ниже ($)</value></data>
+  <data name="CryptoTypePumpDump" xml:space="preserve"><value>Резкий памп / дамп (%)</value></data>
+  <data name="CryptoTypeWall" xml:space="preserve"><value>Крупная стенка в стакане ($)</value></data>
+  <data name="CryptoTypeDepthSpike" xml:space="preserve"><value>Всплеск объёма в стакане (%)</value></data>
+  <data name="CryptoTypeWhale" xml:space="preserve"><value>Движение кошелька кита</value></data>
+  <data name="TargetPriceLabel" xml:space="preserve"><value>Целевая цена (USDT)</value></data>
+  <data name="TargetPercentLabel" xml:space="preserve"><value>Порог изменения (%)</value></data>
+  <data name="TargetWallUsdLabel" xml:space="preserve"><value>Мин. размер стенки (USD)</value></data>
+  <data name="TargetBtcAmountLabel" xml:space="preserve"><value>Мин. сумма перевода (BTC)</value></data>
+  <data name="ErrorInvalidCryptoRule" xml:space="preserve"><value>Укажите корректное число больше 0 и пару (или BTC-адрес).</value></data>
+  <data name="ErrorCloudSync" xml:space="preserve"><value>Нет связи с WakeAlert.Server. Проверьте запуск сервера и adb reverse.</value></data>
+
+  <data name="CryptoSheetTitle" xml:space="preserve"><value>Выберите тип триггера</value></data>
+  <data name="CryptoDescPriceAbove" xml:space="preserve"><value>Сработает при росте цены до указанного уровня</value></data>
+  <data name="CryptoDescPriceBelow" xml:space="preserve"><value>Сработает при падении цены ниже уровня</value></data>
+  <data name="CryptoDescPumpDump" xml:space="preserve"><value>Резкое движение цены на % за выбранное время</value></data>
+  <data name="CryptoDescWall" xml:space="preserve"><value>Крупная заявка в топ-20 стакана Binance</value></data>
+  <data name="CryptoDescDepthSpike" xml:space="preserve"><value>Резкий приток ликвидности в стакане</value></data>
+  <data name="CryptoDescWhale" xml:space="preserve"><value>Переводы с крупного кошелька по выбранной монете</value></data>
+  <data name="CryptoCoinLabel" xml:space="preserve"><value>Монета (например: BTC, ETH, SOL, BNB, TRX)</value></data>
+  <data name="CryptoCoinPlaceholder" xml:space="preserve"><value>Введите монету, например ETH или SOL</value></data>
+  <data name="TargetCoinAmountFormat" xml:space="preserve"><value>Мин. сумма перевода ({0})</value></data>
+  <data name="ProRequiredTitle" xml:space="preserve"><value>WakeAlert PRO</value></data>
+  <data name="ProRequiredMessage" xml:space="preserve"><value>Этот триггер доступен в подписке WakeAlert PRO. В бесплатной версии доступны пробития цены вверх и вниз.</value></data>
+</root>

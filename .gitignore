@@ -1,0 +1,36 @@
+# --- Секреты и ключи безопасности ---
+*firebase-adminsdk*.json
+firebase-adminsdk.json
+google-services.json
+appsettings.Development.json
+*.jks
+*.keystore
+*.p12
+*.pfx
+.env
+.env.*
+
+# --- Локальные базы SQLite ---
+*.db3
+*.db3-shm
+*.db3-wal
+*.db
+*.sqlite
+
+# --- Visual Studio и .NET ---
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.log
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]64/
+TestResults/
+*.nupkg
+*.apk
+*.aab
