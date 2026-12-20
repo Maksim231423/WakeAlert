@@ -1,11 +1,13 @@
-using System.Text.Json.Serialization;
+п»їusing System.Text.Json.Serialization;
 using WakeAlert.Server.Models;
 using WakeAlert.Server.Services;
 using WakeAlert.Server.Workers;
+using FirebaseAdmin;
+using Google.Apis.Auth.OAuth2;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Принимаем и отдаём enum строками (PriceAbove, OrderBookWallUsd, WhaleWalletMove и т.д.)
+// РџСЂРёРЅРёРјР°РµРј Рё РѕС‚РґР°С‘Рј enum СЃС‚СЂРѕРєР°РјРё (PriceAbove, OrderBookWallUsd, WhaleWalletMove Рё С‚.Рґ.)
 builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(o =>
@@ -14,8 +16,20 @@ builder.Services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(o =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+var firebaseKeyPath = Path.Combine(builder.Environment.ContentRootPath, "firebase-adminsdk.json");
+if (!File.Exists(firebaseKeyPath))
+    firebaseKeyPath = Path.Combine(AppContext.BaseDirectory, "firebase-adminsdk.json");
+
+if (File.Exists(firebaseKeyPath) && FirebaseApp.DefaultInstance is null)
+{
+    FirebaseApp.Create(new AppOptions
+    {
+        Credential = GoogleCredential.FromFile(firebaseKeyPath)
+    });
+}
+
 builder.Services.AddSingleton<ServerDatabase>();
-builder.Services.AddSingleton<IAlertDispatcher, ConsoleAndDbAlertDispatcher>();
+builder.Services.AddSingleton<IAlertDispatcher, FcmAlertDispatcher>();
 
 builder.Services.AddHttpClient("Mempool", client =>
 {
@@ -29,7 +43,7 @@ builder.Services.AddHttpClient("BlockchainRpc", client =>
     client.Timeout = TimeSpan.FromSeconds(15);
 });
 
-// Регистрируем BinanceMarketWorker так, чтобы и API мог его дёрнуть для мгновенной подписки на новую монету
+// Р РµРіРёСЃС‚СЂРёСЂСѓРµРј BinanceMarketWorker С‚Р°Рє, С‡С‚РѕР±С‹ Рё API РјРѕРі РµРіРѕ РґС‘СЂРЅСѓС‚СЊ РґР»СЏ РјРіРЅРѕРІРµРЅРЅРѕР№ РїРѕРґРїРёСЃРєРё РЅР° РЅРѕРІСѓСЋ РјРѕРЅРµС‚Сѓ
 builder.Services.AddSingleton<BinanceMarketWorker>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<BinanceMarketWorker>());
 builder.Services.AddHostedService<WhaleWalletWorker>();
@@ -39,17 +53,21 @@ var app = builder.Build();
 app.UseSwagger();
 app.UseSwaggerUI();
 
-// 1. Живой статус сервера (текущие цены Binance и объём стакана)
+// 1. Р–РёРІРѕР№ СЃС‚Р°С‚СѓСЃ СЃРµСЂРІРµСЂР° (С‚РµРєСѓС‰РёРµ С†РµРЅС‹ Binance Рё РѕР±СЉС‘Рј СЃС‚Р°РєР°РЅР°)
 app.MapGet("/api/status", (BinanceMarketWorker binance) => Results.Ok(new
 {
     Status = "Running",
     ServerTimeUtc = DateTime.UtcNow,
     BinanceLastPrices = binance.LastPrices,
-    BinanceTop20DepthUsd = binance.LastDepthUsd
+    BinanceTop20DepthUsd = binance.LastDepthUsd,
+    FirebaseReady = FirebaseApp.DefaultInstance is not null
 }));
 
-// 2. Регистрация телефона (DeviceId + FCM-токен + статус Pro)
-app.MapPost("/api/devices/register", async (RegisterDeviceRequest req, ServerDatabase db) =>
+// 2. Р РµРіРёСЃС‚СЂР°С†РёСЏ С‚РµР»РµС„РѕРЅР° (DeviceId + FCM-С‚РѕРєРµРЅ + СЃС‚Р°С‚СѓСЃ Pro)
+app.MapPost("/api/devices/register", async (
+    RegisterDeviceRequest req,
+    ServerDatabase db,
+    ILogger<Program> logger) =>
 {
     if (string.IsNullOrWhiteSpace(req.DeviceId))
         return Results.BadRequest(new { Error = "DeviceId is required" });
@@ -63,17 +81,24 @@ app.MapPost("/api/devices/register", async (RegisterDeviceRequest req, ServerDat
     };
 
     await db.UpsertDeviceAsync(device);
+
+    var tokenPreview = device.FcmToken.Length > 14
+        ? device.FcmToken[..14] + "..."
+        : device.FcmToken;
+    logger.LogInformation("Device registered: {DeviceId} | IsPro={IsPro} | Token={Token}",
+        device.DeviceId, device.IsPro, tokenPreview);
+
     return Results.Ok(device);
 });
 
-// 3. Список облачных правил устройства
+// 3. РЎРїРёСЃРѕРє РѕР±Р»Р°С‡РЅС‹С… РїСЂР°РІРёР» СѓСЃС‚СЂРѕР№СЃС‚РІР°
 app.MapGet("/api/rules/{deviceId}", async (string deviceId, ServerDatabase db) =>
 {
     var rules = await db.GetRulesByDeviceAsync(deviceId);
     return Results.Ok(rules);
 });
 
-// 4. Создание облачного правила (цена / памп / стакан / китовый кошелёк)
+// 4. РЎРѕР·РґР°РЅРёРµ РѕР±Р»Р°С‡РЅРѕРіРѕ РїСЂР°РІРёР»Р° (С†РµРЅР° / РїР°РјРї / СЃС‚Р°РєР°РЅ / РєРёС‚РѕРІС‹Р№ РєРѕС€РµР»С‘Рє)
 app.MapPost("/api/rules", async (
     CreateCloudRuleRequest req,
     ServerDatabase db,
@@ -119,7 +144,7 @@ app.MapPost("/api/rules", async (
     return Results.Created($"/api/rules/{rule.Id}", rule);
 });
 
-// 5. Удаление правила
+// 5. РЈРґР°Р»РµРЅРёРµ РїСЂР°РІРёР»Р°
 app.MapDelete("/api/rules/{id:int}", async (int id, ServerDatabase db, BinanceMarketWorker binance) =>
 {
     var deleted = await db.DeleteRuleAsync(id);
@@ -129,14 +154,14 @@ app.MapDelete("/api/rules/{id:int}", async (int id, ServerDatabase db, BinanceMa
     return Results.NoContent();
 });
 
-// 6. Лог сработавших тревог (для проверки до подключения FCM)
+// 6. Р›РѕРі СЃСЂР°Р±РѕС‚Р°РІС€РёС… С‚СЂРµРІРѕРі (РґР»СЏ РїСЂРѕРІРµСЂРєРё РґРѕ РїРѕРґРєР»СЋС‡РµРЅРёСЏ FCM)
 app.MapGet("/api/events/{deviceId}", async (string deviceId, ServerDatabase db) =>
 {
     var events = await db.GetRecentEventsAsync(deviceId);
     return Results.Ok(events);
 });
 
-// 7. Включение / отключение правила (для тестирования без удаления)
+// 7. Р’РєР»СЋС‡РµРЅРёРµ / РѕС‚РєР»СЋС‡РµРЅРёРµ РїСЂР°РІРёР»Р° (РґР»СЏ С‚РµСЃС‚РёСЂРѕРІР°РЅРёСЏ Р±РµР· СѓРґР°Р»РµРЅРёСЏ)
 app.MapPatch("/api/rules/{id:int}/enabled/{isEnabled:bool}", async (
     int id,
     bool isEnabled,
@@ -148,6 +173,23 @@ app.MapPatch("/api/rules/{id:int}/enabled/{isEnabled:bool}", async (
 
     binance.NotifyRulesChanged();
     return Results.NoContent();
+});
+
+// 8. РњРіРЅРѕРІРµРЅРЅС‹Р№ С‚РµСЃС‚РѕРІС‹Р№ РїСѓС€-С‚СЂРµРІРѕРіР° РЅР° С‚РµР»РµС„РѕРЅ С‡РµСЂРµР· Firebase
+app.MapPost("/api/devices/{deviceId}/test-push", async (
+    string deviceId,
+    IAlertDispatcher dispatcher,
+    CancellationToken ct) =>
+{
+    var (sent, info) = await dispatcher.SendTestPushAsync(
+        deviceId.Trim(),
+        "BTC/USDT в‰Ґ $100,000",
+        "Cloud FCM push test вЂ” Doze & DND breakthrough",
+        ct);
+
+    return sent
+        ? Results.Ok(new { Sent = true, Info = info })
+        : Results.BadRequest(new { Sent = false, Error = info });
 });
 
 app.Run();

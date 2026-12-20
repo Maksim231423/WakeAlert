@@ -12,6 +12,7 @@ public partial class MainPage : ContentPage
     private readonly IRuleRepository _ruleRepository;
     private readonly IInstalledAppsService _installedAppsService;
     private readonly ICloudAlertClient _cloudClient;
+    private readonly IPushTokenService _pushTokenService;
 
     private Window? _attachedWindow;
     private CancellationTokenSource? _pulseCts;
@@ -23,7 +24,8 @@ public partial class MainPage : ContentPage
         IAlarmPermissionsService permissionsService,
         IRuleRepository ruleRepository,
         IInstalledAppsService installedAppsService,
-        ICloudAlertClient cloudClient)
+        ICloudAlertClient cloudClient,
+        IPushTokenService pushTokenService)
     {
         InitializeComponent();
         _sirenService = sirenService;
@@ -31,6 +33,8 @@ public partial class MainPage : ContentPage
         _ruleRepository = ruleRepository;
         _installedAppsService = installedAppsService;
         _cloudClient = cloudClient;
+        _pushTokenService = pushTokenService;
+
 
         _sirenService.StateChanged += OnSirenStateChanged;
         LocalizationManager.Instance.LanguageChanged += OnLanguageChanged;
@@ -75,6 +79,7 @@ public partial class MainPage : ContentPage
             _appsByPackage = apps.ToDictionary(a => a.PackageName, StringComparer.OrdinalIgnoreCase);
         }
 
+        _ = _pushTokenService.SyncTokenWithServerAsync();
         await LoadRulesAsync();
         StartPulseAnimation();
     }
