@@ -109,7 +109,7 @@ The siren overrides silent and Do Not Disturb modes using the Android alarm chan
 By checking the box below and continuing, you confirm that you understand and accept these terms.</value></data>
 
   <data name="CryptoTypeLabel" xml:space="preserve"><value>Trigger type</value></data>
-  <data name="CryptoSymbolLabel" xml:space="preserve"><value>Trading pair (Binance)</value></data>
+  <data name="CryptoSymbolLabel" xml:space="preserve"><value>Trading pair</value></data>
   <data name="CryptoWalletLabel" xml:space="preserve"><value>Public wallet address</value></data>
   <data name="CryptoWalletPlaceholder" xml:space="preserve"><value>e.g. bc1..., 0x..., T...</value></data>
   <data name="CryptoWindowLabel" xml:space="preserve"><value>Time window</value></data>
@@ -138,4 +138,34 @@ By checking the box below and continuing, you confirm that you understand and ac
   <data name="TargetCoinAmountFormat" xml:space="preserve"><value>Min movement ({0})</value></data>
   <data name="ProRequiredTitle" xml:space="preserve"><value>WakeAlert PRO</value></data>
   <data name="ProRequiredMessage" xml:space="preserve"><value>This trigger is part of WakeAlert PRO. On Free, Price Above and Price Below are available.</value></data>
+
+  <data name="ExchangeLabel" xml:space="preserve"><value>Exchange</value></data>
+  <data name="ExchangeSheetTitle" xml:space="preserve"><value>Select Exchange</value></data>
+  <data name="MarketTypeLabel" xml:space="preserve"><value>Market type</value></data>
+  <data name="MarketSpot" xml:space="preserve"><value>Spot</value></data>
+  <data name="MarketFutures" xml:space="preserve"><value>Futures (USDT-M)</value></data>
+  <data name="ExchangeInstalledBadge" xml:space="preserve"><value>Installed</value></data>
+  <data name="ExchangeNotInstalledHint" xml:space="preserve"><value>(not installed — tap to install)</value></data>
+  <data name="ExchangeSoonBadge" xml:space="preserve"><value>SOON</value></data>
+  <data name="ExchangeUseAnywayBtn" xml:space="preserve"><value>Use</value></data>
+  <data name="ExchangeInstallBtn" xml:space="preserve"><value>Install ↗</value></data>
+  <data name="NoExchangePopupTitle" xml:space="preserve"><value>No crypto exchange detected</value></data>
+  <data name="NoExchangePopupDesc" xml:space="preserve"><value>Install one of the supported exchanges to trade directly from your phone, or continue setting up server alerts.</value></data>
+  <data name="ContinueWithoutInstallBtn" xml:space="preserve"><value>Continue without installing</value></data>
+
+  <data name="SourceCallTab" xml:space="preserve"><value>Calls</value></data>
+  <data name="CallContactLabel" xml:space="preserve"><value>Contact name or phone number</value></data>
+  <data name="CallContactPlaceholder" xml:space="preserve"><value>e.g. Mom, +15551234567 (empty = any caller)</value></data>
+  <data name="CallChannelsLabel" xml:space="preserve"><value>Call sources (select one or more)</value></data>
+  <data name="CallChannelGsm" xml:space="preserve"><value>Phone (GSM)</value></data>
+  <data name="CallChannelOther" xml:space="preserve"><value>Other apps</value></data>
+  <data name="CallAutoStopLabel" xml:space="preserve"><value>Auto-stop siren when answered or ended</value></data>
+  <data name="CallAnyCallerChip" xml:space="preserve"><value>Any caller</value></data>
+  <data name="ErrorNoCallChannel" xml:space="preserve"><value>Select at least one call source (GSM, Telegram, etc.).</value></data>
+  <data name="SearchRulesPlaceholder" xml:space="preserve"><value>Search alerts...</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="FilterNotifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="FilterCalls" xml:space="preserve"><value>Calls</value></data>
+  <data name="FilterCrypto" xml:space="preserve"><value>Crypto</value></data>
+  <data name="NoFilteredRulesText" xml:space="preserve"><value>No alerts match your search or filter</value></data>
 </root>

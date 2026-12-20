@@ -64,6 +64,8 @@ public sealed class CloudAlertClient : ICloudAlertClient
                 DeviceId = AppSettings.DeviceId,
                 Name = rule.Name,
                 AlertType = config.AlertType,
+                Exchange = config.Exchange,
+                Market = config.Market,
                 Symbol = config.Symbol,
                 TargetValue = config.TargetValue,
                 WindowMinutes = config.WindowMinutes,
@@ -96,15 +98,19 @@ public sealed class CloudAlertClient : ICloudAlertClient
     {
         try
         {
-            using var req = new HttpRequestMessage(
-                HttpMethod.Patch,
-                $"{AppSettings.ServerBaseUrl}/api/rules/{serverRuleId}/enabled/{isEnabled.ToString().ToLowerInvariant()}");
+            using var resp = await _http.PostAsync(
+                $"{AppSettings.ServerBaseUrl}/api/rules/{serverRuleId}/enabled/{isEnabled.ToString().ToLowerInvariant()}",
+                content: null,
+                ct);
 
-            using var resp = await _http.SendAsync(req, ct);
+            if (!resp.IsSuccessStatusCode)
+                System.Diagnostics.Debug.WriteLine($"[WakeAlert Cloud] SetRuleEnabled HTTP {(int)resp.StatusCode}");
+
             return resp.IsSuccessStatusCode;
         }
-        catch
+        catch (Exception ex)
         {
+            System.Diagnostics.Debug.WriteLine($"[WakeAlert Cloud] SetRuleEnabled error: {ex.Message}");
             return false;
         }
     }

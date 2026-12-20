@@ -25,17 +25,22 @@ public sealed class FcmAlertDispatcher(
             TriggeredAtUtc = DateTime.UtcNow
         });
 
+        var exchangeTag = rule.AlertType == CloudAlertType.WhaleWalletMove
+            ? string.Empty
+            : rule.Exchange.ToString();
+
         var (sent, info) = await SendDataPushCoreAsync(
             rule.DeviceId,
             title,
             message,
             rule.Id,
             rule.Symbol,
+            exchangeTag,
             ct);
 
         logger.LogWarning(
-            "ALARM FIRED | Device={DeviceId} | Rule=#{RuleId} | FCM={Sent} ({Info}) | {Title} - {Message}",
-            rule.DeviceId, rule.Id, sent, info, title, message);
+            "ALARM FIRED | Device={DeviceId} | Rule=#{RuleId} | {Exchange}/{Market} | FCM={Sent} ({Info}) | {Title} - {Message}",
+            rule.DeviceId, rule.Id, rule.Exchange, rule.Market, sent, info, title, message);
     }
 
     public Task<(bool Sent, string Info)> SendTestPushAsync(
@@ -43,7 +48,7 @@ public sealed class FcmAlertDispatcher(
         string title,
         string message,
         CancellationToken ct) =>
-        SendDataPushCoreAsync(deviceId, title, message, ruleId: 0, symbol: "TEST", ct);
+        SendDataPushCoreAsync(deviceId, title, message, ruleId: 0, symbol: "BTCUSDT", exchange: "Binance", ct);
 
     private async Task<(bool Sent, string Info)> SendDataPushCoreAsync(
         string deviceId,
@@ -51,6 +56,7 @@ public sealed class FcmAlertDispatcher(
         string message,
         int ruleId,
         string? symbol,
+        string? exchange,
         CancellationToken ct)
     {
         if (FirebaseApp.DefaultInstance is null)
@@ -67,7 +73,6 @@ public sealed class FcmAlertDispatcher(
             return (false, "Device has no real FCM token yet");
         }
 
-        // Data-only + Priority.High будит Android из режима Doze и передаёт управление в WakeFirebaseMessagingService
         var fcmMessage = new Message
         {
             Token = device.FcmToken,
@@ -82,7 +87,8 @@ public sealed class FcmAlertDispatcher(
                 ["title"] = title,
                 ["message"] = message,
                 ["ruleId"] = ruleId.ToString(),
-                ["symbol"] = symbol ?? string.Empty
+                ["symbol"] = symbol ?? string.Empty,
+                ["exchange"] = exchange ?? string.Empty
             }
         };
 

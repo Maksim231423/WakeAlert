@@ -12,12 +12,19 @@ public partial class RuleEditorPage : ContentPage
     private readonly ICloudAlertClient _cloudClient;
     private readonly AlertRule? _editingRule;
 
+    private Dictionary<string, InstalledAppInfo> _appsByPackage = new(StringComparer.OrdinalIgnoreCase);
+    private bool _appsLoaded;
+    private bool _noExchangePopupShownThisVisit;
+
     private InstalledAppInfo? _selectedApp;
-    private bool _isCryptoMode;
+    private RuleSourceType _activeSource = RuleSourceType.Notification;
+    private CallRuleConfig _callConfig = new();
     private CloudAlertType _selectedCryptoType = CloudAlertType.PriceAbove;
+    private CryptoExchange _selectedExchange = CryptoExchange.Binance;
+    private MarketType _selectedMarket = MarketType.Spot;
     private int _cooldownSeconds = 60;
     private int _windowMinutes = 5;
-    private bool _isSheetAnimating;
+    private bool _isOverlayAnimating;
 
     private sealed record TriggerOptionMeta(
         CloudAlertType Type,
@@ -56,15 +63,29 @@ public partial class RuleEditorPage : ContentPage
 
         StartTimePicker.Time = new TimeSpan(23, 0, 0);
         EndTimePicker.Time = new TimeSpan(7, 0, 0);
+        CallStartTimePicker.Time = new TimeSpan(23, 0, 0);
+        CallEndTimePicker.Time = new TimeSpan(7, 0, 0);
 
         PopulateFromEditingRule();
         UpdateCryptoDynamicFields();
+        RefreshMarketButtons();
         RefreshCooldownButtons();
         RefreshWindowButtons();
+        RefreshCallChannelButtons();
     }
 
     protected override bool OnBackButtonPressed()
     {
+        if (NoExchangePopupOverlay.IsVisible)
+        {
+            _ = CloseNoExchangePopupAsync();
+            return true;
+        }
+        if (ExchangeSheetOverlay.IsVisible)
+        {
+            _ = CloseExchangeSheetAsync();
+            return true;
+        }
         if (TriggerSheetOverlay.IsVisible)
         {
             _ = CloseTriggerSheetAsync();
@@ -77,23 +98,41 @@ public partial class RuleEditorPage : ContentPage
     {
         base.OnAppearing();
 
+        // Обновляем список приложений (пользователь мог только что установить биржу по ссылке)
+        var apps = await _installedAppsService.GetInstalledAppsAsync(forceRefresh: _appsLoaded);
+        _appsByPackage = apps.ToDictionary(a => a.PackageName, StringComparer.OrdinalIgnoreCase);
+        _appsLoaded = true;
+
+        // Для нового крипто-правила автоматически выбираем первую установленную поддерживаемую биржу
+        if (_editingRule is null)
+        {
+            var firstInstalled = ExchangeCatalog.All.FirstOrDefault(ex =>
+                ex.IsMonitoringSupported && ExchangeCatalog.FindInstalledApp(ex, _appsByPackage) is not null);
+            if (firstInstalled is not null)
+                _selectedExchange = firstInstalled.Exchange;
+        }
+
         if (_editingRule is not null &&
             _editingRule.SourceType == RuleSourceType.Notification &&
             !string.IsNullOrWhiteSpace(_editingRule.PackageName) &&
-            _selectedApp is null)
+            _selectedApp is null &&
+            _appsByPackage.TryGetValue(_editingRule.PackageName, out var foundApp))
         {
-            var apps = await _installedAppsService.GetInstalledAppsAsync();
-            _selectedApp = apps.FirstOrDefault(a =>
-                string.Equals(a.PackageName, _editingRule.PackageName, StringComparison.OrdinalIgnoreCase));
+            _selectedApp = foundApp;
             UpdateSelectedAppUi();
         }
+
+        UpdateSelectedExchangeUi();
+
+        if (_activeSource == RuleSourceType.CloudCrypto)
+            await MaybeShowNoExchangePopupAsync();
     }
 
     private void PopulateFromEditingRule()
     {
         if (_editingRule is null)
         {
-            SelectSourceTab(isCrypto: false);
+            SelectSourceTab(RuleSourceType.Notification);
             UpdateSelectedAppUi();
             return;
         }
@@ -102,14 +141,18 @@ public partial class RuleEditorPage : ContentPage
 
         if (_editingRule.SourceType == RuleSourceType.CloudCrypto)
         {
-            SelectSourceTab(isCrypto: true);
+            SelectSourceTab(RuleSourceType.CloudCrypto);
             SourceNotifBtn.IsEnabled = false;
+            SourceCallBtn.IsEnabled = false;
 
             CryptoNameEntry.Text = _editingRule.Name;
             var cfg = CloudRuleConfig.FromJson(_editingRule.CloudConfigJson);
             if (cfg is not null)
             {
                 _selectedCryptoType = cfg.AlertType;
+                _selectedExchange = cfg.Exchange;
+                _selectedMarket = cfg.Market;
+
                 if (cfg.AlertType == CloudAlertType.WhaleWalletMove)
                 {
                     CryptoCoinEntry.Text = string.IsNullOrWhiteSpace(cfg.Symbol) ? "BTC" : cfg.Symbol;
@@ -126,7 +169,29 @@ public partial class RuleEditorPage : ContentPage
             return;
         }
 
-        SelectSourceTab(isCrypto: false);
+        if (_editingRule.SourceType == RuleSourceType.IncomingCall)
+        {
+            SelectSourceTab(RuleSourceType.IncomingCall);
+            SourceNotifBtn.IsEnabled = false;
+            SourceCryptoBtn.IsEnabled = false;
+
+            CallNameEntry.Text = _editingRule.Name;
+            CallContactEntry.Text = _editingRule.SenderFilter;
+            _callConfig = CallRuleConfig.FromJson(_editingRule.CallConfigJson);
+
+            CallScheduleSwitch.IsToggled = _editingRule.UseSchedule;
+            CallScheduleTimesGrid.IsVisible = _editingRule.UseSchedule;
+
+            if (TimeSpan.TryParseExact(_editingRule.ScheduleStart, @"hh\:mm", CultureInfo.InvariantCulture, out var cStart))
+                CallStartTimePicker.Time = cStart;
+            if (TimeSpan.TryParseExact(_editingRule.ScheduleEnd, @"hh\:mm", CultureInfo.InvariantCulture, out var cEnd))
+                CallEndTimePicker.Time = cEnd;
+
+            return;
+        }
+
+        SelectSourceTab(RuleSourceType.Notification);
+        SourceCallBtn.IsEnabled = false;
         SourceCryptoBtn.IsEnabled = false;
 
         NameEntry.Text = _editingRule.Name;
@@ -145,30 +210,531 @@ public partial class RuleEditorPage : ContentPage
         UpdateSelectedAppUi();
     }
 
-    private void SelectSourceTab(bool isCrypto)
+    private void SelectSourceTab(RuleSourceType source)
     {
-        _isCryptoMode = isCrypto;
+        _activeSource = source;
 
-        SourceNotifBtn.BackgroundColor = !isCrypto ? Color.FromArgb("#3B82F6") : Colors.Transparent;
-        SourceNotifBtn.TextColor = !isCrypto ? Colors.White : Color.FromArgb("#94A3B8");
+        SourceNotifBtn.BackgroundColor = source == RuleSourceType.Notification ? Color.FromArgb("#3B82F6") : Colors.Transparent;
+        SourceNotifBtn.TextColor = source == RuleSourceType.Notification ? Colors.White : Color.FromArgb("#94A3B8");
 
-        SourceCryptoBtn.BackgroundColor = isCrypto ? Color.FromArgb("#1E3A8A") : Colors.Transparent;
-        SourceCryptoBtn.TextColor = isCrypto ? Color.FromArgb("#93C5FD") : Color.FromArgb("#94A3B8");
+        SourceCallBtn.BackgroundColor = source == RuleSourceType.IncomingCall ? Color.FromArgb("#065F46") : Colors.Transparent;
+        SourceCallBtn.TextColor = source == RuleSourceType.IncomingCall ? Color.FromArgb("#6EE7B7") : Color.FromArgb("#94A3B8");
 
-        NotificationFormContainer.IsVisible = !isCrypto;
-        CryptoFormContainer.IsVisible = isCrypto;
+        SourceCryptoBtn.BackgroundColor = source == RuleSourceType.CloudCrypto ? Color.FromArgb("#1E3A8A") : Colors.Transparent;
+        SourceCryptoBtn.TextColor = source == RuleSourceType.CloudCrypto ? Color.FromArgb("#93C5FD") : Color.FromArgb("#94A3B8");
+
+        NotificationFormContainer.IsVisible = source == RuleSourceType.Notification;
+        CallFormContainer.IsVisible = source == RuleSourceType.IncomingCall;
+        CryptoFormContainer.IsVisible = source == RuleSourceType.CloudCrypto;
         SaveFooter.IsVisible = true;
     }
 
-    private void OnSourceNotifClicked(object? sender, EventArgs e) { TriggerHaptic(); SelectSourceTab(false); }
-    private void OnSourceCryptoClicked(object? sender, EventArgs e) { TriggerHaptic(); SelectSourceTab(true); }
+    private void OnSourceNotifClicked(object? sender, EventArgs e) { TriggerHaptic(); SelectSourceTab(RuleSourceType.Notification); }
+    private void OnSourceCallClicked(object? sender, EventArgs e) { TriggerHaptic(); SelectSourceTab(RuleSourceType.IncomingCall); }
+
+    private async void OnSourceCryptoClicked(object? sender, EventArgs e)
+    {
+        TriggerHaptic();
+        SelectSourceTab(RuleSourceType.CloudCrypto);
+        await MaybeShowNoExchangePopupAsync();
+    }
 
     // ============================================================
-    // КАСТОМНЫЙ BOTTOM SHEET ВЫБОРА ТРИГГЕРА
+    // ФОРМА ЗВОНКОВ: КАНАЛЫ И РАСПИСАНИЕ
+    // ============================================================
+    private void OnToggleCallGsmClicked(object? sender, EventArgs e) { TriggerHaptic(); _callConfig.AllowGsm = !_callConfig.AllowGsm; RefreshCallChannelButtons(); }
+    private void OnToggleCallTelegramClicked(object? sender, EventArgs e) { TriggerHaptic(); _callConfig.AllowTelegram = !_callConfig.AllowTelegram; RefreshCallChannelButtons(); }
+    private void OnToggleCallWhatsAppClicked(object? sender, EventArgs e) { TriggerHaptic(); _callConfig.AllowWhatsApp = !_callConfig.AllowWhatsApp; RefreshCallChannelButtons(); }
+    private void OnToggleCallViberClicked(object? sender, EventArgs e) { TriggerHaptic(); _callConfig.AllowViber = !_callConfig.AllowViber; RefreshCallChannelButtons(); }
+    private void OnToggleCallInstagramClicked(object? sender, EventArgs e) { TriggerHaptic(); _callConfig.AllowInstagram = !_callConfig.AllowInstagram; RefreshCallChannelButtons(); }
+    private void OnToggleCallOtherClicked(object? sender, EventArgs e) { TriggerHaptic(); _callConfig.AllowOtherSocial = !_callConfig.AllowOtherSocial; RefreshCallChannelButtons(); }
+
+    private void RefreshCallChannelButtons()
+    {
+        StyleCallChip(CallGsmBtn, _callConfig.AllowGsm);
+        StyleCallChip(CallTelegramBtn, _callConfig.AllowTelegram);
+        StyleCallChip(CallWhatsAppBtn, _callConfig.AllowWhatsApp);
+        StyleCallChip(CallViberBtn, _callConfig.AllowViber);
+        StyleCallChip(CallInstagramBtn, _callConfig.AllowInstagram);
+        StyleCallChip(CallOtherBtn, _callConfig.AllowOtherSocial);
+    }
+
+    private static void StyleCallChip(Button btn, bool active)
+    {
+        btn.BackgroundColor = active ? Color.FromArgb("#064E3B") : Color.FromArgb("#131822");
+        btn.TextColor = active ? Color.FromArgb("#6EE7B7") : Color.FromArgb("#94A3B8");
+        btn.BorderColor = active ? Color.FromArgb("#10B981") : Color.FromArgb("#242D3D");
+        btn.BorderWidth = 1;
+    }
+
+    private void OnCallScheduleToggled(object? sender, ToggledEventArgs e)
+    {
+        TriggerHaptic();
+        CallScheduleTimesGrid.IsVisible = e.Value;
+    }
+
+    // ============================================================
+    // POPUP: ПРЕДЛОЖЕНИЕ УСТАНОВИТЬ БИРЖУ, ЕСЛИ НИ ОДНА НЕ НАЙДЕНА
+    // ============================================================
+    private async Task MaybeShowNoExchangePopupAsync()
+    {
+        if (!_appsLoaded || _noExchangePopupShownThisVisit || _editingRule is not null)
+            return;
+
+        if (ExchangeCatalog.HasAnyInstalledExchange(_appsByPackage))
+            return;
+
+        _noExchangePopupShownThisVisit = true;
+        RenderNoExchangePopupItems();
+        await OpenNoExchangePopupAsync();
+    }
+
+    private void RenderNoExchangePopupItems()
+    {
+        var loc = LocalizationManager.Instance;
+        NoExchangePopupList.Children.Clear();
+
+        foreach (var ex in ExchangeCatalog.All)
+        {
+            var grid = new Grid
+            {
+                ColumnDefinitions =
+                {
+                    new ColumnDefinition(38),
+                    new ColumnDefinition(GridLength.Star),
+                    new ColumnDefinition(GridLength.Auto)
+                },
+                ColumnSpacing = 12,
+                Padding = new Thickness(12, 10)
+            };
+
+            var iconBox = new Border
+            {
+                WidthRequest = 38,
+                HeightRequest = 38,
+                StrokeShape = new RoundRectangle { CornerRadius = 11 },
+                BackgroundColor = Color.FromArgb(ex.AccentBgHex),
+                StrokeThickness = 0,
+                VerticalOptions = LayoutOptions.Center,
+                Content = new Label
+                {
+                    Text = ex.ShortGlyph,
+                    TextColor = Color.FromArgb(ex.AccentFgHex),
+                    FontSize = 14,
+                    FontAttributes = FontAttributes.Bold,
+                    HorizontalOptions = LayoutOptions.Center,
+                    VerticalOptions = LayoutOptions.Center
+                }
+            };
+
+            var textStack = new VerticalStackLayout { Spacing = 2, VerticalOptions = LayoutOptions.Center };
+            textStack.Children.Add(new Label
+            {
+                Text = ex.DisplayName,
+                FontSize = 14,
+                FontAttributes = FontAttributes.Bold,
+                TextColor = Color.FromArgb("#F8FAFC")
+            });
+            textStack.Children.Add(new Label
+            {
+                Text = ex.IsMonitoringSupported ? "Spot & Futures" : loc["ExchangeSoonBadge"],
+                FontSize = 11,
+                TextColor = Color.FromArgb("#94A3B8")
+            });
+
+            var installPill = new Border
+            {
+                StrokeShape = new RoundRectangle { CornerRadius = 10 },
+                BackgroundColor = Color.FromArgb("#1D4ED8"),
+                StrokeThickness = 0,
+                Padding = new Thickness(12, 7),
+                VerticalOptions = LayoutOptions.Center,
+                Content = new Label
+                {
+                    Text = loc["ExchangeInstallBtn"],
+                    FontSize = 12,
+                    FontAttributes = FontAttributes.Bold,
+                    TextColor = Colors.White
+                }
+            };
+
+            grid.Add(iconBox, 0, 0);
+            grid.Add(textStack, 1, 0);
+            grid.Add(installPill, 2, 0);
+
+            var card = new Border
+            {
+                StrokeShape = new RoundRectangle { CornerRadius = 14 },
+                BackgroundColor = Color.FromArgb("#151C28"),
+                Stroke = Color.FromArgb("#222C3E"),
+                StrokeThickness = 1,
+                Content = grid
+            };
+
+            var tap = new TapGestureRecognizer();
+            tap.Tapped += async (_, _) =>
+            {
+                TriggerHaptic();
+                await OpenReferralLinkAsync(ex.ReferralUrl);
+            };
+            card.GestureRecognizers.Add(tap);
+
+            NoExchangePopupList.Children.Add(card);
+        }
+    }
+
+    private async Task OpenNoExchangePopupAsync()
+    {
+        if (_isOverlayAnimating) return;
+        _isOverlayAnimating = true;
+
+        NoExchangePopupBackdrop.Opacity = 0;
+        NoExchangePopupCard.Opacity = 0;
+        NoExchangePopupCard.Scale = 0.92;
+        NoExchangePopupOverlay.IsVisible = true;
+
+        await Task.WhenAll(
+            NoExchangePopupBackdrop.FadeTo(1.0, 200, Easing.CubicOut),
+            NoExchangePopupCard.FadeTo(1.0, 220, Easing.CubicOut),
+            NoExchangePopupCard.ScaleTo(1.0, 240, Easing.CubicOut));
+
+        _isOverlayAnimating = false;
+    }
+
+    private async Task CloseNoExchangePopupAsync()
+    {
+        if (_isOverlayAnimating || !NoExchangePopupOverlay.IsVisible) return;
+        _isOverlayAnimating = true;
+
+        await Task.WhenAll(
+            NoExchangePopupBackdrop.FadeTo(0, 160, Easing.CubicIn),
+            NoExchangePopupCard.FadeTo(0, 160, Easing.CubicIn),
+            NoExchangePopupCard.ScaleTo(0.94, 160, Easing.CubicIn));
+
+        NoExchangePopupOverlay.IsVisible = false;
+        _isOverlayAnimating = false;
+    }
+
+    private async void OnCloseNoExchangePopupTapped(object? sender, TappedEventArgs e)
+    {
+        TriggerHaptic();
+        await CloseNoExchangePopupAsync();
+    }
+
+    private async void OnContinueWithoutInstallClicked(object? sender, EventArgs e)
+    {
+        TriggerHaptic();
+        await CloseNoExchangePopupAsync();
+    }
+
+    // ============================================================
+    // BOTTOM SHEET: ВЫБОР БИРЖИ (ИКОНКИ УСТАНОВЛЕННЫХ + РЕФ-ССЫЛКИ)
+    // ============================================================
+    private async void OnOpenExchangeSheetTapped(object? sender, TappedEventArgs e)
+    {
+        if (_isOverlayAnimating) return;
+        TriggerHaptic();
+
+        RenderExchangeSheetItems();
+        await OpenExchangeSheetAsync();
+    }
+
+    private async void OnCloseExchangeSheetTapped(object? sender, TappedEventArgs e)
+    {
+        TriggerHaptic();
+        await CloseExchangeSheetAsync();
+    }
+
+    private async Task OpenExchangeSheetAsync()
+    {
+        _isOverlayAnimating = true;
+        ExchangeSheetBackdrop.Opacity = 0;
+        ExchangeSheetPanel.TranslationY = 480;
+        ExchangeSheetOverlay.IsVisible = true;
+
+        await Task.WhenAll(
+            ExchangeSheetBackdrop.FadeTo(1.0, 220, Easing.CubicOut),
+            ExchangeSheetPanel.TranslateTo(0, 0, 280, Easing.CubicOut));
+
+        _isOverlayAnimating = false;
+    }
+
+    private async Task CloseExchangeSheetAsync()
+    {
+        if (_isOverlayAnimating || !ExchangeSheetOverlay.IsVisible) return;
+        _isOverlayAnimating = true;
+
+        await Task.WhenAll(
+            ExchangeSheetBackdrop.FadeTo(0, 180, Easing.CubicIn),
+            ExchangeSheetPanel.TranslateTo(0, 480, 220, Easing.CubicIn));
+
+        ExchangeSheetOverlay.IsVisible = false;
+        _isOverlayAnimating = false;
+    }
+
+    private void RenderExchangeSheetItems()
+    {
+        var loc = LocalizationManager.Instance;
+        ExchangeSheetList.Children.Clear();
+
+        // Установленные биржи показываем выше в списке
+        var ordered = ExchangeCatalog.All
+            .OrderByDescending(ex => ExchangeCatalog.FindInstalledApp(ex, _appsByPackage) is not null)
+            .ThenByDescending(ex => ex.IsMonitoringSupported)
+            .ToList();
+
+        foreach (var ex in ordered)
+        {
+            var installedApp = ExchangeCatalog.FindInstalledApp(ex, _appsByPackage);
+            bool isInstalled = installedApp is not null;
+            bool isSelected = ex.Exchange == _selectedExchange && ex.IsMonitoringSupported;
+
+            var rowGrid = new Grid
+            {
+                ColumnDefinitions =
+                {
+                    new ColumnDefinition(42),
+                    new ColumnDefinition(GridLength.Star),
+                    new ColumnDefinition(GridLength.Auto)
+                },
+                ColumnSpacing = 12,
+                Padding = new Thickness(12, 12)
+            };
+
+            // Иконка: реальная для установленной биржи, запасная для неустановленной
+            View iconView;
+            if (isInstalled && installedApp!.HasIcon)
+            {
+                iconView = new Border
+                {
+                    WidthRequest = 42,
+                    HeightRequest = 42,
+                    StrokeShape = new RoundRectangle { CornerRadius = 12 },
+                    BackgroundColor = Color.FromArgb("#1B2230"),
+                    StrokeThickness = 0,
+                    Padding = 5,
+                    VerticalOptions = LayoutOptions.Center,
+                    Content = new Image { Source = installedApp.IconSource, Aspect = Aspect.AspectFit }
+                };
+            }
+            else
+            {
+                iconView = new Border
+                {
+                    WidthRequest = 42,
+                    HeightRequest = 42,
+                    StrokeShape = new RoundRectangle { CornerRadius = 12 },
+                    BackgroundColor = Color.FromArgb(ex.AccentBgHex),
+                    StrokeThickness = 0,
+                    VerticalOptions = LayoutOptions.Center,
+                    Content = new Label
+                    {
+                        Text = ex.ShortGlyph,
+                        TextColor = Color.FromArgb(ex.AccentFgHex),
+                        FontSize = 15,
+                        FontAttributes = FontAttributes.Bold,
+                        HorizontalOptions = LayoutOptions.Center,
+                        VerticalOptions = LayoutOptions.Center
+                    }
+                };
+            }
+
+            var textStack = new VerticalStackLayout { Spacing = 2, VerticalOptions = LayoutOptions.Center };
+            textStack.Children.Add(new Label
+            {
+                Text = ex.DisplayName,
+                FontSize = 15,
+                FontAttributes = FontAttributes.Bold,
+                TextColor = Color.FromArgb("#F8FAFC")
+            });
+
+            var statusText = isInstalled
+                ? (ex.IsMonitoringSupported ? loc["ExchangeInstalledBadge"] : $"{loc["ExchangeInstalledBadge"]} • {loc["ExchangeSoonBadge"]}")
+                : loc["ExchangeNotInstalledHint"];
+
+            textStack.Children.Add(new Label
+            {
+                Text = statusText,
+                FontSize = 11,
+                TextColor = Color.FromArgb(isInstalled ? "#34D399" : "#F59E0B"),
+                LineBreakMode = LineBreakMode.TailTruncation,
+                MaxLines = 2
+            });
+
+            // Правая часть карточки: галочка / кнопка «Выбрать» / бейдж СКОРО
+            View rightView;
+            if (!ex.IsMonitoringSupported)
+            {
+                rightView = new Border
+                {
+                    StrokeShape = new RoundRectangle { CornerRadius = 8 },
+                    BackgroundColor = Color.FromArgb("#1E293B"),
+                    StrokeThickness = 0,
+                    Padding = new Thickness(9, 4),
+                    VerticalOptions = LayoutOptions.Center,
+                    Content = new Label
+                    {
+                        Text = loc["ExchangeSoonBadge"],
+                        FontSize = 10,
+                        FontAttributes = FontAttributes.Bold,
+                        TextColor = Color.FromArgb("#94A3B8")
+                    }
+                };
+            }
+            else if (isInstalled)
+            {
+                rightView = new Border
+                {
+                    WidthRequest = 22,
+                    HeightRequest = 22,
+                    StrokeShape = new RoundRectangle { CornerRadius = 11 },
+                    BackgroundColor = isSelected ? Color.FromArgb("#3B82F6") : Colors.Transparent,
+                    Stroke = Color.FromArgb(isSelected ? "#3B82F6" : "#334155"),
+                    StrokeThickness = 1.5,
+                    VerticalOptions = LayoutOptions.Center,
+                    Content = new Label
+                    {
+                        Text = isSelected ? "✓" : string.Empty,
+                        FontSize = 12,
+                        FontAttributes = FontAttributes.Bold,
+                        TextColor = Colors.White,
+                        HorizontalOptions = LayoutOptions.Center,
+                        VerticalOptions = LayoutOptions.Center
+                    }
+                };
+            }
+            else
+            {
+                var useBtn = new Button
+                {
+                    Text = isSelected ? "✓" : loc["ExchangeUseAnywayBtn"],
+                    HeightRequest = 32,
+                    Padding = new Thickness(11, 0),
+                    CornerRadius = 10,
+                    FontSize = 11,
+                    FontAttributes = FontAttributes.Bold,
+                    BackgroundColor = Color.FromArgb(isSelected ? "#3B82F6" : "#1E293B"),
+                    TextColor = Colors.White,
+                    VerticalOptions = LayoutOptions.Center
+                };
+                useBtn.Clicked += async (_, _) =>
+                {
+                    TriggerHaptic();
+                    _selectedExchange = ex.Exchange;
+                    UpdateSelectedExchangeUi();
+                    await CloseExchangeSheetAsync();
+                };
+                rightView = useBtn;
+            }
+
+            rowGrid.Add(iconView, 0, 0);
+            rowGrid.Add(textStack, 1, 0);
+            rowGrid.Add(rightView, 2, 0);
+
+            var card = new Border
+            {
+                StrokeShape = new RoundRectangle { CornerRadius = 16 },
+                BackgroundColor = Color.FromArgb(isSelected ? "#172235" : "#151C28"),
+                Stroke = Color.FromArgb(isSelected ? "#3B82F6" : "#222C3E"),
+                StrokeThickness = isSelected ? 1.5 : 1,
+                Content = rowGrid
+            };
+
+            var tap = new TapGestureRecognizer();
+            tap.Tapped += async (_, _) =>
+            {
+                TriggerHaptic();
+                await card.ScaleTo(0.97, 70, Easing.CubicOut);
+                await card.ScaleTo(1.0, 90, Easing.CubicIn);
+
+                if (!isInstalled)
+                {
+                    await OpenReferralLinkAsync(ex.ReferralUrl);
+                    return;
+                }
+
+                if (!ex.IsMonitoringSupported)
+                    return;
+
+                _selectedExchange = ex.Exchange;
+                UpdateSelectedExchangeUi();
+                await CloseExchangeSheetAsync();
+            };
+            card.GestureRecognizers.Add(tap);
+
+            ExchangeSheetList.Children.Add(card);
+        }
+    }
+
+    private void UpdateSelectedExchangeUi()
+    {
+        var loc = LocalizationManager.Instance;
+        var ex = ExchangeCatalog.Get(_selectedExchange);
+        var installedApp = ExchangeCatalog.FindInstalledApp(ex, _appsByPackage);
+        bool isInstalled = installedApp is not null;
+
+        SelectedExchangeNameLabel.Text = ex.DisplayName;
+
+        if (isInstalled && installedApp!.HasIcon)
+        {
+            SelectedExchangeAppIcon.Source = installedApp.IconSource;
+            SelectedExchangeAppIconWrap.IsVisible = true;
+            SelectedExchangeFallbackBox.IsVisible = false;
+        }
+        else
+        {
+            SelectedExchangeAppIconWrap.IsVisible = false;
+            SelectedExchangeFallbackBox.IsVisible = true;
+            SelectedExchangeFallbackBox.BackgroundColor = Color.FromArgb(ex.AccentBgHex);
+            SelectedExchangeFallbackLabel.Text = ex.ShortGlyph;
+            SelectedExchangeFallbackLabel.TextColor = Color.FromArgb(ex.AccentFgHex);
+        }
+
+        if (isInstalled)
+        {
+            SelectedExchangeStatusLabel.Text = loc["ExchangeInstalledBadge"];
+            SelectedExchangeStatusLabel.TextColor = Color.FromArgb("#34D399");
+            SelectedExchangeBadge.BackgroundColor = Color.FromArgb("#064E3B");
+            SelectedExchangeBadgeLabel.Text = "LIVE";
+            SelectedExchangeBadgeLabel.TextColor = Color.FromArgb("#34D399");
+        }
+        else
+        {
+            SelectedExchangeStatusLabel.Text = loc["ExchangeNotInstalledHint"];
+            SelectedExchangeStatusLabel.TextColor = Color.FromArgb("#F59E0B");
+            SelectedExchangeBadge.BackgroundColor = Color.FromArgb("#451A03");
+            SelectedExchangeBadgeLabel.Text = "WEB";
+            SelectedExchangeBadgeLabel.TextColor = Color.FromArgb("#FBBF24");
+        }
+    }
+
+    private static async Task OpenReferralLinkAsync(string url)
+    {
+        try
+        {
+            await Launcher.Default.OpenAsync(new Uri(url));
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[WakeAlert RefLink] {ex.Message}");
+        }
+    }
+
+    private void OnMarketSpotClicked(object? sender, EventArgs e) { TriggerHaptic(); _selectedMarket = MarketType.Spot; RefreshMarketButtons(); }
+    private void OnMarketFuturesClicked(object? sender, EventArgs e) { TriggerHaptic(); _selectedMarket = MarketType.Futures; RefreshMarketButtons(); }
+
+    private void RefreshMarketButtons()
+    {
+        StyleChip(MarketSpotBtn, _selectedMarket == MarketType.Spot);
+        StyleChip(MarketFuturesBtn, _selectedMarket == MarketType.Futures);
+    }
+
+    // ============================================================
+    // BOTTOM SHEET: ВЫБОР ТИПА ТРИГГЕРА
     // ============================================================
     private async void OnOpenTriggerSheetTapped(object? sender, TappedEventArgs e)
     {
-        if (_isSheetAnimating) return;
+        if (_isOverlayAnimating) return;
         TriggerHaptic();
 
         RenderTriggerSheetItems();
@@ -183,7 +749,7 @@ public partial class RuleEditorPage : ContentPage
 
     private async Task OpenTriggerSheetAsync()
     {
-        _isSheetAnimating = true;
+        _isOverlayAnimating = true;
         TriggerSheetBackdrop.Opacity = 0;
         TriggerSheetPanel.TranslationY = 480;
         TriggerSheetOverlay.IsVisible = true;
@@ -192,20 +758,20 @@ public partial class RuleEditorPage : ContentPage
             TriggerSheetBackdrop.FadeTo(1.0, 220, Easing.CubicOut),
             TriggerSheetPanel.TranslateTo(0, 0, 280, Easing.CubicOut));
 
-        _isSheetAnimating = false;
+        _isOverlayAnimating = false;
     }
 
     private async Task CloseTriggerSheetAsync()
     {
-        if (_isSheetAnimating || !TriggerSheetOverlay.IsVisible) return;
-        _isSheetAnimating = true;
+        if (_isOverlayAnimating || !TriggerSheetOverlay.IsVisible) return;
+        _isOverlayAnimating = true;
 
         await Task.WhenAll(
             TriggerSheetBackdrop.FadeTo(0, 180, Easing.CubicIn),
             TriggerSheetPanel.TranslateTo(0, 480, 220, Easing.CubicIn));
 
         TriggerSheetOverlay.IsVisible = false;
-        _isSheetAnimating = false;
+        _isOverlayAnimating = false;
     }
 
     private void RenderTriggerSheetItems()
@@ -322,8 +888,6 @@ public partial class RuleEditorPage : ContentPage
             tap.Tapped += async (_, _) =>
             {
                 TriggerHaptic();
-
-                // Лёгкая анимация отклика карточки
                 await card.ScaleTo(0.97, 70, Easing.CubicOut);
                 await card.ScaleTo(1.0, 90, Easing.CubicIn);
 
@@ -349,7 +913,6 @@ public partial class RuleEditorPage : ContentPage
         var loc = LocalizationManager.Instance;
         var meta = TriggerOptions.First(o => o.Type == _selectedCryptoType);
 
-        // Обновляем карточку выбранного триггера
         SelectedTriggerIconBox.BackgroundColor = Color.FromArgb(meta.IconBgHex);
         SelectedTriggerIconLabel.Text = meta.IconGlyph;
         SelectedTriggerIconLabel.TextColor = Color.FromArgb(meta.IconFgHex);
@@ -363,6 +926,7 @@ public partial class RuleEditorPage : ContentPage
         bool isWhale = _selectedCryptoType == CloudAlertType.WhaleWalletMove;
         bool usesWindow = _selectedCryptoType is CloudAlertType.PumpDumpPercent or CloudAlertType.OrderBookVolumeSpike;
 
+        CryptoExchangeAndMarketGroup.IsVisible = !isWhale;
         CryptoSymbolGroup.IsVisible = !isWhale;
         CryptoWalletGroup.IsVisible = isWhale;
         CryptoWindowGroup.IsVisible = usesWindow;
@@ -462,6 +1026,10 @@ public partial class RuleEditorPage : ContentPage
         StyleChip(Cooldown15Btn, _cooldownSeconds == 15);
         StyleChip(Cooldown60Btn, _cooldownSeconds == 60);
         StyleChip(Cooldown300Btn, _cooldownSeconds == 300);
+
+        StyleCallChip(CallCooldown15Btn, _cooldownSeconds == 15);
+        StyleCallChip(CallCooldown60Btn, _cooldownSeconds == 60);
+        StyleCallChip(CallCooldown300Btn, _cooldownSeconds == 300);
     }
 
     private static void StyleChip(Button btn, bool active)
@@ -472,17 +1040,61 @@ public partial class RuleEditorPage : ContentPage
         btn.BorderWidth = 1;
     }
 
+    // ============================================================
+    // СОХРАНЕНИЕ ПРАВИЛ (УВЕДОМЛЕНИЯ / ЗВОНКИ / КРИПТО)
+    // ============================================================
     private async void OnSaveClicked(object? sender, EventArgs e)
     {
         TriggerHaptic();
 
-        if (_isCryptoMode)
+        switch (_activeSource)
         {
-            await SaveCloudCryptoRuleAsync();
+            case RuleSourceType.CloudCrypto:
+                await SaveCloudCryptoRuleAsync();
+                break;
+            case RuleSourceType.IncomingCall:
+                await SaveCallRuleAsync();
+                break;
+            default:
+                await SaveNotificationRuleAsync();
+                break;
+        }
+    }
+
+    private async Task SaveCallRuleAsync()
+    {
+        var loc = LocalizationManager.Instance;
+
+        if (!_callConfig.HasAnyChannel)
+        {
+            await DisplayAlert(loc["AppTitle"], loc["ErrorNoCallChannel"], "OK");
             return;
         }
 
-        await SaveNotificationRuleAsync();
+        _callConfig.AutoStopOnCallEnd = true;
+
+        var contactFilter = CallContactEntry.Text?.Trim() ?? string.Empty;
+        var customName = CallNameEntry.Text?.Trim();
+        var autoName = string.IsNullOrWhiteSpace(contactFilter)
+            ? $"{loc["SourceCallTab"]}: {loc["CallAnyCallerChip"]}"
+            : $"{loc["SourceCallTab"]}: {contactFilter}";
+
+        var rule = _editingRule ?? new AlertRule();
+        rule.Name = string.IsNullOrWhiteSpace(customName) ? autoName : customName;
+        rule.SourceType = RuleSourceType.IncomingCall;
+        rule.PackageName = string.Empty;
+        rule.SenderFilter = contactFilter;
+        rule.IncludeKeywords = string.Empty;
+        rule.ExcludeKeywords = string.Empty;
+        rule.CallConfigJson = _callConfig.ToJson();
+        rule.UseSchedule = CallScheduleSwitch.IsToggled;
+        rule.ScheduleStart = CallStartTimePicker.Time.ToString(@"hh\:mm", CultureInfo.InvariantCulture);
+        rule.ScheduleEnd = CallEndTimePicker.Time.ToString(@"hh\:mm", CultureInfo.InvariantCulture);
+        rule.CooldownSeconds = _cooldownSeconds;
+        rule.IsEnabled = true;
+
+        await _ruleRepository.SaveAsync(rule);
+        await Navigation.PopAsync();
     }
 
     private async Task SaveCloudCryptoRuleAsync()
@@ -500,7 +1112,7 @@ public partial class RuleEditorPage : ContentPage
         var isWhale = alertType == CloudAlertType.WhaleWalletMove;
         var symbol = isWhale
             ? NormalizeCoinTicker(CryptoCoinEntry.Text)
-            : NormalizeBinancePair(CryptoSymbolEntry.Text);
+            : NormalizeTradingPair(CryptoSymbolEntry.Text);
 
         var wallet = (CryptoWalletEntry.Text ?? string.Empty).Trim();
         var rawTarget = (CryptoTargetEntry.Text ?? string.Empty).Trim().Replace(',', '.');
@@ -513,14 +1125,15 @@ public partial class RuleEditorPage : ContentPage
             return;
         }
 
+        var marketShort = _selectedMarket == MarketType.Futures ? "FUT" : "SPOT";
         var customName = CryptoNameEntry.Text?.Trim();
         var autoName = alertType switch
         {
-            CloudAlertType.PriceAbove => $"{symbol} ≥ ${targetValue:N2}",
-            CloudAlertType.PriceBelow => $"{symbol} ≤ ${targetValue:N2}",
-            CloudAlertType.PumpDumpPercent => $"{symbol} ±{targetValue}% ({_windowMinutes}m)",
-            CloudAlertType.OrderBookWallUsd => $"{symbol} Wall ≥ ${targetValue:N0}",
-            CloudAlertType.OrderBookVolumeSpike => $"{symbol} Depth +{targetValue}%",
+            CloudAlertType.PriceAbove => $"{_selectedExchange} {marketShort}: {symbol} ≥ ${targetValue:N2}",
+            CloudAlertType.PriceBelow => $"{_selectedExchange} {marketShort}: {symbol} ≤ ${targetValue:N2}",
+            CloudAlertType.PumpDumpPercent => $"{_selectedExchange} {marketShort}: {symbol} ±{targetValue}% ({_windowMinutes}m)",
+            CloudAlertType.OrderBookWallUsd => $"{_selectedExchange} {marketShort}: {symbol} Wall ≥ ${targetValue:N0}",
+            CloudAlertType.OrderBookVolumeSpike => $"{_selectedExchange} {marketShort}: {symbol} Depth +{targetValue}%",
             CloudAlertType.WhaleWalletMove => $"Whale {symbol} ≥ {targetValue} {symbol}",
             _ => symbol
         };
@@ -535,6 +1148,8 @@ public partial class RuleEditorPage : ContentPage
 
         var newCfg = new CloudRuleConfig
         {
+            Exchange = _selectedExchange,
+            Market = _selectedMarket,
             AlertType = alertType,
             Symbol = symbol,
             TargetValue = targetValue,
@@ -559,13 +1174,12 @@ public partial class RuleEditorPage : ContentPage
         await Navigation.PopAsync();
     }
 
-    private static string NormalizeBinancePair(string? raw)
+    private static string NormalizeTradingPair(string? raw)
     {
-        var s = (raw ?? string.Empty).Trim().Replace("/", "").Replace(" ", "").ToUpperInvariant();
+        var s = (raw ?? string.Empty).Trim().Replace("/", "").Replace("-", "").Replace(" ", "").ToUpperInvariant();
         if (string.IsNullOrEmpty(s))
             return string.Empty;
 
-        // Если пользователь ввёл просто "PEPE" или "SOL", автоматически дописываем USDT
         if (!s.EndsWith("USDT", StringComparison.Ordinal) &&
             !s.EndsWith("USDC", StringComparison.Ordinal) &&
             !s.EndsWith("FDUSD", StringComparison.Ordinal) &&

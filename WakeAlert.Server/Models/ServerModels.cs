@@ -2,14 +2,28 @@
 
 namespace WakeAlert.Server.Models;
 
+public enum CryptoExchange
+{
+    Binance = 0,
+    Bybit = 1,
+    OKX = 2,
+    WhiteBIT = 3
+}
+
+public enum MarketType
+{
+    Spot = 0,
+    Futures = 1
+}
+
 public enum CloudAlertType
 {
-    PriceAbove = 0,          // Цена >= TargetValue (USDT)
-    PriceBelow = 1,          // Цена <= TargetValue (USDT)
-    PumpDumpPercent = 2,     // Изменение цены на ±TargetValue (%) за WindowMinutes
-    OrderBookWallUsd = 3,    // Крупная заявка (стенка) в топ-20 стакана >= TargetValue (USD)
-    OrderBookVolumeSpike = 4,// Всплеск суммарного объёма топ-20 стакана на +TargetValue (%) за WindowMinutes
-    WhaleWalletMove = 5      // Движение с/на BTC-кошелёк >= TargetValue (BTC) [PRO]
+    PriceAbove = 0,           // Цена >= TargetValue (USDT)
+    PriceBelow = 1,           // Цена <= TargetValue (USDT)
+    PumpDumpPercent = 2,      // Изменение цены на ±TargetValue (%) за WindowMinutes
+    OrderBookWallUsd = 3,     // Крупная заявка (стенка) в топ-20 стакана >= TargetValue (USD)
+    OrderBookVolumeSpike = 4, // Всплеск суммарного объёма топ-20 стакана на +TargetValue (%) за WindowMinutes
+    WhaleWalletMove = 5       // Движение с/на кошелёк кита >= TargetValue [PRO]
 }
 
 [Table("Devices")]
@@ -35,20 +49,13 @@ public sealed class CloudAlertRule
 
     public string Name { get; set; } = string.Empty;
     public CloudAlertType AlertType { get; set; }
+    public CryptoExchange Exchange { get; set; } = CryptoExchange.Binance;
+    public MarketType Market { get; set; } = MarketType.Spot;
 
-    // Для Binance: например "BTCUSDT", "ETHUSDT", "SOLUSDT"
     public string Symbol { get; set; } = "BTCUSDT";
-
-    // Порог: цена ($), процент (%), размер стенки ($) или объём движения (BTC)
     public decimal TargetValue { get; set; }
-
-    // Окно в минутах для PumpDumpPercent и OrderBookVolumeSpike
     public int WindowMinutes { get; set; } = 5;
-
-    // Для WhaleWalletMove: публичный BTC-адрес (1..., 3..., bc1...)
     public string WalletAddress { get; set; } = string.Empty;
-
-    // Последняя известная транзакция кошелька (чтобы не слать старые переводы)
     public string? LastSeenTxId { get; set; }
 
     public int CooldownSeconds { get; set; } = 60;
@@ -72,7 +79,6 @@ public sealed class FiredAlertEvent
     public DateTime TriggeredAtUtc { get; set; } = DateTime.UtcNow;
 }
 
-// DTO для REST API
 public sealed record RegisterDeviceRequest(
     string DeviceId,
     string FcmToken,
@@ -87,4 +93,6 @@ public sealed record CreateCloudRuleRequest(
     decimal TargetValue,
     int WindowMinutes = 5,
     string? WalletAddress = null,
-    int CooldownSeconds = 60);
+    int CooldownSeconds = 60,
+    CryptoExchange Exchange = CryptoExchange.Binance,
+    MarketType Market = MarketType.Spot);

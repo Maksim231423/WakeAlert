@@ -97,6 +97,69 @@ namespace WakeAlertApp.Resources.Strings {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Any caller.
+        /// </summary>
+        internal static string CallAnyCallerChip {
+            get {
+                return ResourceManager.GetString("CallAnyCallerChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Auto-stop siren when answered or ended.
+        /// </summary>
+        internal static string CallAutoStopLabel {
+            get {
+                return ResourceManager.GetString("CallAutoStopLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Phone (GSM).
+        /// </summary>
+        internal static string CallChannelGsm {
+            get {
+                return ResourceManager.GetString("CallChannelGsm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Other apps.
+        /// </summary>
+        internal static string CallChannelOther {
+            get {
+                return ResourceManager.GetString("CallChannelOther", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Call sources (select one or more).
+        /// </summary>
+        internal static string CallChannelsLabel {
+            get {
+                return ResourceManager.GetString("CallChannelsLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Contact name or phone number.
+        /// </summary>
+        internal static string CallContactLabel {
+            get {
+                return ResourceManager.GetString("CallContactLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на e.g. Mom, +15551234567 (empty = any caller).
+        /// </summary>
+        internal static string CallContactPlaceholder {
+            get {
+                return ResourceManager.GetString("CallContactPlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Cancel.
         /// </summary>
         internal static string CancelButton {
@@ -120,6 +183,15 @@ namespace WakeAlertApp.Resources.Strings {
         internal static string ContinueButton {
             get {
                 return ResourceManager.GetString("ContinueButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Continue without installing.
+        /// </summary>
+        internal static string ContinueWithoutInstallBtn {
+            get {
+                return ResourceManager.GetString("ContinueWithoutInstallBtn", resourceCulture);
             }
         }
         
@@ -241,7 +313,7 @@ namespace WakeAlertApp.Resources.Strings {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Trading pair (Binance).
+        ///   Ищет локализованную строку, похожую на Trading pair.
         /// </summary>
         internal static string CryptoSymbolLabel {
             get {
@@ -403,11 +475,119 @@ namespace WakeAlertApp.Resources.Strings {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Select at least one call source (GSM, Telegram, etc.)..
+        /// </summary>
+        internal static string ErrorNoCallChannel {
+            get {
+                return ResourceManager.GetString("ErrorNoCallChannel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Install ↗.
+        /// </summary>
+        internal static string ExchangeInstallBtn {
+            get {
+                return ResourceManager.GetString("ExchangeInstallBtn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Installed.
+        /// </summary>
+        internal static string ExchangeInstalledBadge {
+            get {
+                return ResourceManager.GetString("ExchangeInstalledBadge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Exchange.
+        /// </summary>
+        internal static string ExchangeLabel {
+            get {
+                return ResourceManager.GetString("ExchangeLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на (not installed — tap to install).
+        /// </summary>
+        internal static string ExchangeNotInstalledHint {
+            get {
+                return ResourceManager.GetString("ExchangeNotInstalledHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Select Exchange.
+        /// </summary>
+        internal static string ExchangeSheetTitle {
+            get {
+                return ResourceManager.GetString("ExchangeSheetTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на SOON.
+        /// </summary>
+        internal static string ExchangeSoonBadge {
+            get {
+                return ResourceManager.GetString("ExchangeSoonBadge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Use.
+        /// </summary>
+        internal static string ExchangeUseAnywayBtn {
+            get {
+                return ResourceManager.GetString("ExchangeUseAnywayBtn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Exclude words (optional).
         /// </summary>
         internal static string ExcludeLabel {
             get {
                 return ResourceManager.GetString("ExcludeLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на All.
+        /// </summary>
+        internal static string FilterAll {
+            get {
+                return ResourceManager.GetString("FilterAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Calls.
+        /// </summary>
+        internal static string FilterCalls {
+            get {
+                return ResourceManager.GetString("FilterCalls", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Crypto.
+        /// </summary>
+        internal static string FilterCrypto {
+            get {
+                return ResourceManager.GetString("FilterCrypto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Notifications.
+        /// </summary>
+        internal static string FilterNotifications {
+            get {
+                return ResourceManager.GetString("FilterNotifications", resourceCulture);
             }
         }
         
@@ -516,6 +696,60 @@ namespace WakeAlertApp.Resources.Strings {
         internal static string LoadingAppsText {
             get {
                 return ResourceManager.GetString("LoadingAppsText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Futures (USDT-M).
+        /// </summary>
+        internal static string MarketFutures {
+            get {
+                return ResourceManager.GetString("MarketFutures", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Spot.
+        /// </summary>
+        internal static string MarketSpot {
+            get {
+                return ResourceManager.GetString("MarketSpot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Market type.
+        /// </summary>
+        internal static string MarketTypeLabel {
+            get {
+                return ResourceManager.GetString("MarketTypeLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Install one of the supported exchanges to trade directly from your phone, or continue setting up server alerts..
+        /// </summary>
+        internal static string NoExchangePopupDesc {
+            get {
+                return ResourceManager.GetString("NoExchangePopupDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на No crypto exchange detected.
+        /// </summary>
+        internal static string NoExchangePopupTitle {
+            get {
+                return ResourceManager.GetString("NoExchangePopupTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на No alerts match your search or filter.
+        /// </summary>
+        internal static string NoFilteredRulesText {
+            get {
+                return ResourceManager.GetString("NoFilteredRulesText", resourceCulture);
             }
         }
         
@@ -772,6 +1006,15 @@ namespace WakeAlertApp.Resources.Strings {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Search alerts....
+        /// </summary>
+        internal static string SearchRulesPlaceholder {
+            get {
+                return ResourceManager.GetString("SearchRulesPlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Select App.
         /// </summary>
         internal static string SelectAppTitle {
@@ -822,6 +1065,15 @@ namespace WakeAlertApp.Resources.Strings {
         internal static string SirenTestHeader {
             get {
                 return ResourceManager.GetString("SirenTestHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Calls.
+        /// </summary>
+        internal static string SourceCallTab {
+            get {
+                return ResourceManager.GetString("SourceCallTab", resourceCulture);
             }
         }
         

@@ -1,13 +1,12 @@
 ﻿using System.Text.Json.Serialization;
+using FirebaseAdmin;
+using Google.Apis.Auth.OAuth2;
 using WakeAlert.Server.Models;
 using WakeAlert.Server.Services;
 using WakeAlert.Server.Workers;
-using FirebaseAdmin;
-using Google.Apis.Auth.OAuth2;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Принимаем и отдаём enum строками (PriceAbove, OrderBookWallUsd, WhaleWalletMove и т.д.)
 builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(o =>
@@ -30,6 +29,7 @@ if (File.Exists(firebaseKeyPath) && FirebaseApp.DefaultInstance is null)
 
 builder.Services.AddSingleton<ServerDatabase>();
 builder.Services.AddSingleton<IAlertDispatcher, FcmAlertDispatcher>();
+builder.Services.AddSingleton<MarketAlertEngine>();
 
 builder.Services.AddHttpClient("Mempool", client =>
 {
@@ -43,9 +43,8 @@ builder.Services.AddHttpClient("BlockchainRpc", client =>
     client.Timeout = TimeSpan.FromSeconds(15);
 });
 
-// Регистрируем BinanceMarketWorker так, чтобы и API мог его дёрнуть для мгновенной подписки на новую монету
-builder.Services.AddSingleton<BinanceMarketWorker>();
-builder.Services.AddHostedService(sp => sp.GetRequiredService<BinanceMarketWorker>());
+builder.Services.AddHostedService<BinanceMarketWorker>();
+builder.Services.AddHostedService<BybitMarketWorker>();
 builder.Services.AddHostedService<WhaleWalletWorker>();
 
 var app = builder.Build();
@@ -53,17 +52,17 @@ var app = builder.Build();
 app.UseSwagger();
 app.UseSwaggerUI();
 
-// 1. Живой статус сервера (текущие цены Binance и объём стакана)
-app.MapGet("/api/status", (BinanceMarketWorker binance) => Results.Ok(new
+// 1. Живой статус сервера (цены и стакан по всем активным биржам и рынкам)
+app.MapGet("/api/status", (MarketAlertEngine engine) => Results.Ok(new
 {
     Status = "Running",
     ServerTimeUtc = DateTime.UtcNow,
-    BinanceLastPrices = binance.LastPrices,
-    BinanceTop20DepthUsd = binance.LastDepthUsd,
-    FirebaseReady = FirebaseApp.DefaultInstance is not null
+    FirebaseReady = FirebaseApp.DefaultInstance is not null,
+    LastPrices = engine.LastPrices,
+    Top20DepthUsd = engine.LastDepthUsd
 }));
 
-// 2. Регистрация телефона (DeviceId + FCM-токен + статус Pro)
+// 2. Регистрация телефона
 app.MapPost("/api/devices/register", async (
     RegisterDeviceRequest req,
     ServerDatabase db,
@@ -82,9 +81,7 @@ app.MapPost("/api/devices/register", async (
 
     await db.UpsertDeviceAsync(device);
 
-    var tokenPreview = device.FcmToken.Length > 14
-        ? device.FcmToken[..14] + "..."
-        : device.FcmToken;
+    var tokenPreview = device.FcmToken.Length > 14 ? device.FcmToken[..14] + "..." : device.FcmToken;
     logger.LogInformation("Device registered: {DeviceId} | IsPro={IsPro} | Token={Token}",
         device.DeviceId, device.IsPro, tokenPreview);
 
@@ -93,16 +90,13 @@ app.MapPost("/api/devices/register", async (
 
 // 3. Список облачных правил устройства
 app.MapGet("/api/rules/{deviceId}", async (string deviceId, ServerDatabase db) =>
-{
-    var rules = await db.GetRulesByDeviceAsync(deviceId);
-    return Results.Ok(rules);
-});
+    Results.Ok(await db.GetRulesByDeviceAsync(deviceId)));
 
-// 4. Создание облачного правила (цена / памп / стакан / китовый кошелёк)
+// 4. Создание облачного правила (Binance / Bybit, Spot / Futures, Whale)
 app.MapPost("/api/rules", async (
     CreateCloudRuleRequest req,
     ServerDatabase db,
-    BinanceMarketWorker binance) =>
+    MarketAlertEngine engine) =>
 {
     if (string.IsNullOrWhiteSpace(req.DeviceId))
         return Results.BadRequest(new { Error = "DeviceId is required" });
@@ -118,18 +112,27 @@ app.MapPost("/api/rules", async (
             statusCode: StatusCodes.Status402PaymentRequired);
     }
 
+    if (req.AlertType != CloudAlertType.WhaleWalletMove &&
+        req.Exchange is not (CryptoExchange.Binance or CryptoExchange.Bybit))
+    {
+        return Results.BadRequest(new { Error = $"Exchange {req.Exchange} is coming soon. Supported now: Binance, Bybit." });
+    }
+
     if (req.AlertType == CloudAlertType.WhaleWalletMove && string.IsNullOrWhiteSpace(req.WalletAddress))
         return Results.BadRequest(new { Error = "WalletAddress is required for WhaleWalletMove" });
 
-    var normalizedSymbol = (req.Symbol ?? "BTCUSDT").Trim().Replace("/", "").ToUpperInvariant();
+    var normalizedSymbol = MarketAlertEngine.NormalizeSymbol(
+        string.IsNullOrWhiteSpace(req.Symbol) ? "BTCUSDT" : req.Symbol);
 
     var rule = new CloudAlertRule
     {
         DeviceId = req.DeviceId.Trim(),
         Name = string.IsNullOrWhiteSpace(req.Name)
-            ? $"{req.AlertType}: {(req.AlertType == CloudAlertType.WhaleWalletMove ? req.WalletAddress : normalizedSymbol)}"
+            ? $"{req.Exchange} {req.Market} {normalizedSymbol}"
             : req.Name.Trim(),
         AlertType = req.AlertType,
+        Exchange = req.Exchange,
+        Market = req.Market,
         Symbol = normalizedSymbol,
         TargetValue = req.TargetValue,
         WindowMinutes = Math.Clamp(req.WindowMinutes, 1, 60),
@@ -139,43 +142,42 @@ app.MapPost("/api/rules", async (
     };
 
     await db.CreateRuleAsync(rule);
-    binance.NotifyRulesChanged();
+    await engine.NotifyRulesChangedAsync();
 
     return Results.Created($"/api/rules/{rule.Id}", rule);
 });
 
 // 5. Удаление правила
-app.MapDelete("/api/rules/{id:int}", async (int id, ServerDatabase db, BinanceMarketWorker binance) =>
+app.MapDelete("/api/rules/{id:int}", async (int id, ServerDatabase db, MarketAlertEngine engine) =>
 {
     var deleted = await db.DeleteRuleAsync(id);
     if (!deleted) return Results.NotFound();
 
-    binance.NotifyRulesChanged();
+    await engine.NotifyRulesChangedAsync();
     return Results.NoContent();
 });
 
-// 6. Лог сработавших тревог (для проверки до подключения FCM)
+// 6. Лог сработавших тревог
 app.MapGet("/api/events/{deviceId}", async (string deviceId, ServerDatabase db) =>
-{
-    var events = await db.GetRecentEventsAsync(deviceId);
-    return Results.Ok(events);
-});
+    Results.Ok(await db.GetRecentEventsAsync(deviceId)));
 
-// 7. Включение / отключение правила (для тестирования без удаления)
-app.MapPatch("/api/rules/{id:int}/enabled/{isEnabled:bool}", async (
+// 7. Включение / отключение правила
+app.MapPost("/api/rules/{id:int}/enabled/{isEnabled:bool}", async (
     int id,
     bool isEnabled,
     ServerDatabase db,
-    BinanceMarketWorker binance) =>
+    MarketAlertEngine engine,
+    ILogger<Program> logger) =>
 {
     var updated = await db.SetRuleEnabledAsync(id, isEnabled);
     if (!updated) return Results.NotFound();
 
-    binance.NotifyRulesChanged();
+    logger.LogInformation("Rule #{RuleId} set IsEnabled={IsEnabled}", id, isEnabled);
+    await engine.NotifyRulesChangedAsync();
     return Results.NoContent();
 });
 
-// 8. Мгновенный тестовый пуш-тревога на телефон через Firebase
+// 8. Тестовый пуш через Firebase
 app.MapPost("/api/devices/{deviceId}/test-push", async (
     string deviceId,
     IAlertDispatcher dispatcher,

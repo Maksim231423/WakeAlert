@@ -116,6 +116,68 @@
                         </Border>
                     </Grid>
 
+                    <!-- Поиск и фильтры по категориям -->
+                    <VerticalStackLayout x:Name="SearchFilterSection" IsVisible="False" Spacing="10">
+                        <Border StrokeShape="RoundRectangle 14"
+                                BackgroundColor="#131822"
+                                Stroke="#242D3D" StrokeThickness="1"
+                                Padding="12,3">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                <Path Grid.Column="0"
+                                      Data="M11,19 A8,8 0 1,1 11,3 A8,8 0 1,1 11,19 Z M21,21 L16.65,16.65"
+                                      Stroke="#64748B" StrokeThickness="2"
+                                      StrokeLineCap="Round" StrokeLineJoin="Round"
+                                      Aspect="Uniform" WidthRequest="16" HeightRequest="16"
+                                      VerticalOptions="Center" />
+
+                                <Entry x:Name="SearchRulesEntry" Grid.Column="1"
+                                       Placeholder="{Binding [SearchRulesPlaceholder], Source={x:Static services:LocalizationManager.Instance}}"
+                                       TextColor="#F8FAFC" PlaceholderColor="#475569"
+                                       FontSize="14"
+                                       TextChanged="OnSearchRulesTextChanged" />
+
+                                <Border x:Name="ClearSearchBtn" Grid.Column="2"
+                                        IsVisible="False"
+                                        WidthRequest="26" HeightRequest="26"
+                                        StrokeShape="RoundRectangle 13"
+                                        BackgroundColor="#1E293B" StrokeThickness="0"
+                                        VerticalOptions="Center">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnClearSearchTapped" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="✕" FontSize="11" FontAttributes="Bold"
+                                           TextColor="#94A3B8"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                            <HorizontalStackLayout Spacing="8">
+                                <Button x:Name="FilterAllBtn"
+                                        Text="{Binding [FilterAll], Source={x:Static services:LocalizationManager.Instance}}"
+                                        HeightRequest="34" Padding="14,0" CornerRadius="10"
+                                        FontSize="12" FontAttributes="Bold"
+                                        Clicked="OnFilterAllClicked" />
+                                <Button x:Name="FilterNotifBtn"
+                                        Text="{Binding [FilterNotifications], Source={x:Static services:LocalizationManager.Instance}}"
+                                        HeightRequest="34" Padding="14,0" CornerRadius="10"
+                                        FontSize="12" FontAttributes="Bold"
+                                        Clicked="OnFilterNotifClicked" />
+                                <Button x:Name="FilterCallBtn"
+                                        Text="{Binding [FilterCalls], Source={x:Static services:LocalizationManager.Instance}}"
+                                        HeightRequest="34" Padding="14,0" CornerRadius="10"
+                                        FontSize="12" FontAttributes="Bold"
+                                        Clicked="OnFilterCallClicked" />
+                                <Button x:Name="FilterCryptoBtn"
+                                        Text="{Binding [FilterCrypto], Source={x:Static services:LocalizationManager.Instance}}"
+                                        HeightRequest="34" Padding="14,0" CornerRadius="10"
+                                        FontSize="12" FontAttributes="Bold"
+                                        Clicked="OnFilterCryptoClicked" />
+                            </HorizontalStackLayout>
+                        </ScrollView>
+                    </VerticalStackLayout>
+                    
                     <!-- Пустое состояние -->
                     <Border x:Name="EmptyStateCard"
                             IsVisible="False"
@@ -135,6 +197,18 @@
                         </VerticalStackLayout>
                     </Border>
 
+                    <!-- Пустой результат поиска / фильтра -->
+                    <Border x:Name="NoFilterMatchesCard"
+                            IsVisible="False"
+                            StrokeShape="RoundRectangle 18"
+                            BackgroundColor="#131822"
+                            Stroke="#242D3D" StrokeThickness="1"
+                            Padding="20,22">
+                        <Label Text="{Binding [NoFilteredRulesText], Source={x:Static services:LocalizationManager.Instance}}"
+                               FontSize="14" TextColor="#94A3B8"
+                               HorizontalTextAlignment="Center" />
+                    </Border>
+                    
                     <!-- Контейнер карточек правил -->
                     <VerticalStackLayout x:Name="RulesListContainer" Spacing="12" />
 

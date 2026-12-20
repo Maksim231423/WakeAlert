@@ -1,16 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using SQLite;
+﻿using SQLite;
 
 namespace WakeAlertApp.Models;
 
 public enum RuleSourceType
 {
     Notification = 0,
-    CloudCrypto = 1
+    CloudCrypto = 1,
+    IncomingCall = 2
 }
 
 [Table("AlertRules")]
@@ -25,10 +21,10 @@ public sealed class AlertRule
 
     public bool IsEnabled { get; set; } = true;
 
-    // Например: "org.telegram.messenger" (пусто = любое приложение)
+    // Для уведомлений: пакет приложения (пусто = любое приложение)
     public string PackageName { get; set; } = string.Empty;
 
-    // Необязательный фильтр заголовка / отправителя (через запятую)
+    // Для уведомлений: отправитель; для звонков: имя контакта и/или номер телефона (через запятую)
     public string SenderFilter { get; set; } = string.Empty;
 
     // Ключевые слова для срабатывания (через запятую)
@@ -48,8 +44,11 @@ public sealed class AlertRule
 
     public string? SoundId { get; set; }
 
-    // Резерв под серверные крипто-правила (Этап 2)
+    // Конфиг облачных крипто-правил (JSON)
     public string? CloudConfigJson { get; set; }
+
+    // Конфиг правил для входящих звонков (JSON)
+    public string? CallConfigJson { get; set; }
 
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 }

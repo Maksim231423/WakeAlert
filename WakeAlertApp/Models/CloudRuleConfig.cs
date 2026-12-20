@@ -2,6 +2,20 @@
 
 namespace WakeAlertApp.Models;
 
+public enum CryptoExchange
+{
+    Binance = 0,
+    Bybit = 1,
+    OKX = 2,
+    WhiteBIT = 3
+}
+
+public enum MarketType
+{
+    Spot = 0,
+    Futures = 1
+}
+
 public enum CloudAlertType
 {
     PriceAbove = 0,
@@ -15,6 +29,8 @@ public enum CloudAlertType
 public sealed class CloudRuleConfig
 {
     public int? ServerRuleId { get; set; }
+    public CryptoExchange Exchange { get; set; } = CryptoExchange.Binance;
+    public MarketType Market { get; set; } = MarketType.Spot;
     public CloudAlertType AlertType { get; set; } = CloudAlertType.PriceAbove;
     public string Symbol { get; set; } = "BTCUSDT";
     public decimal TargetValue { get; set; }

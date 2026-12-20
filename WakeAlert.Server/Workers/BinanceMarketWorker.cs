@@ -1,5 +1,4 @@
-﻿using System.Collections.Concurrent;
-using System.Globalization;
+﻿using System.Globalization;
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
@@ -9,125 +8,120 @@ using WakeAlert.Server.Services;
 namespace WakeAlert.Server.Workers;
 
 public sealed class BinanceMarketWorker(
-    ServerDatabase database,
-    IAlertDispatcher dispatcher,
+    MarketAlertEngine engine,
     ILogger<BinanceMarketWorker> logger) : BackgroundService
 {
-    // Храним живые цены и состояние для эндпоинта /api/status
-    public ConcurrentDictionary<string, decimal> LastPrices { get; } = new(StringComparer.OrdinalIgnoreCase);
-    public ConcurrentDictionary<string, decimal> LastDepthUsd { get; } = new(StringComparer.OrdinalIgnoreCase);
-
-    private readonly ConcurrentDictionary<string, Queue<(DateTime Utc, decimal Price)>> _priceHistory = new(StringComparer.OrdinalIgnoreCase);
-    private readonly ConcurrentDictionary<string, Queue<(DateTime Utc, decimal DepthUsd)>> _depthHistory = new(StringComparer.OrdinalIgnoreCase);
-
-    private volatile List<CloudAlertRule> _cachedRules = [];
-    private volatile bool _streamsNeedReload;
-
-    public void NotifyRulesChanged() => _streamsNeedReload = true;
-
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        // Фоновый цикл обновления правил из SQLite каждые 5 секунд
-        _ = RefreshRulesLoopAsync(stoppingToken);
+        await engine.RefreshRulesAsync(force: true);
+
+        await Task.WhenAll(
+            RunMarketLoopAsync(MarketType.Spot, keepDefaultBtc: true, stoppingToken),
+            RunMarketLoopAsync(MarketType.Futures, keepDefaultBtc: false, stoppingToken));
+    }
+
+    private async Task RunMarketLoopAsync(MarketType market, bool keepDefaultBtc, CancellationToken stoppingToken)
+    {
+        var baseWs = market == MarketType.Futures
+            ? "wss://fstream.binance.com/stream?streams="
+            : "wss://stream.binance.com:9443/stream?streams=";
+
+        var depthSuffix = market == MarketType.Futures ? "@depth20@500ms" : "@depth20@1000ms";
 
         while (!stoppingToken.IsCancellationRequested)
         {
+            using var reloadCts = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+            List<string> activeSymbols = [];
+
+            void OnRulesChanged()
+            {
+                var updated = BuildDesiredSymbols(market, keepDefaultBtc);
+                if (!updated.SequenceEqual(activeSymbols, StringComparer.OrdinalIgnoreCase))
+                {
+                    try { reloadCts.Cancel(); } catch { }
+                }
+            }
+
+            engine.RulesChanged += OnRulesChanged;
             try
             {
-                await ReloadRulesAsync();
+                await engine.RefreshRulesAsync();
+                activeSymbols = BuildDesiredSymbols(market, keepDefaultBtc);
 
-                var symbols = _cachedRules
-                    .Where(IsBinanceRule)
-                    .Select(r => NormalizeSymbol(r.Symbol))
-                    .Where(s => !string.IsNullOrEmpty(s))
-                    .Distinct(StringComparer.OrdinalIgnoreCase)
-                    .OrderBy(s => s)
-                    .ToList();
-
-                // Даже если правил пока нет — слушаем BTCUSDT для живого статуса /api/status
-                if (symbols.Count == 0)
-                    symbols.Add("btcusdt");
+                if (activeSymbols.Count == 0)
+                {
+                    // Нет активных правил для этого рынка — ждём события создания правила
+                    await Task.Delay(TimeSpan.FromSeconds(10), reloadCts.Token);
+                    continue;
+                }
 
                 var streamQuery = string.Join(
                     "/",
-                    symbols.SelectMany(s => new[] { $"{s}@miniTicker", $"{s}@depth20@1000ms" }));
+                    activeSymbols.SelectMany(s =>
+                    {
+                        var lower = s.ToLowerInvariant();
+                        return new[] { $"{lower}@miniTicker", $"{lower}{depthSuffix}" };
+                    }));
 
-                var uri = new Uri($"wss://stream.binance.com:9443/stream?streams={streamQuery}");
-                _streamsNeedReload = false;
-
-                await RunWebSocketSessionAsync(uri, symbols, stoppingToken);
+                var uri = new Uri(baseWs + streamQuery);
+                await RunWebSocketSessionAsync(uri, market, activeSymbols, reloadCts.Token);
+            }
+            catch (OperationCanceledException) when (!stoppingToken.IsCancellationRequested)
+            {
+                // Переподписка при изменении списка монет
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
                 break;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is WebSocketException or IOException)
             {
-                logger.LogError(ex, "Binance WebSocket error. Reconnecting in 5s...");
+                logger.LogWarning("Binance {Market} WS disconnected ({Message}). Reconnecting in 5s...", market, ex.Message);
                 await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
             }
-        }
-    }
-
-    private async Task RefreshRulesLoopAsync(CancellationToken ct)
-    {
-        while (!ct.IsCancellationRequested)
-        {
-            try
-            {
-                await Task.Delay(TimeSpan.FromSeconds(5), ct);
-                await ReloadRulesAsync();
-            }
-            catch (OperationCanceledException)
-            {
-                break;
-            }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, "Error refreshing rules cache");
+                logger.LogError(ex, "Binance {Market} WebSocket error. Reconnecting in 5s...", market);
+                await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
+            }
+            finally
+            {
+                engine.RulesChanged -= OnRulesChanged;
             }
         }
     }
 
-    private async Task ReloadRulesAsync()
+    private List<string> BuildDesiredSymbols(MarketType market, bool keepDefaultBtc)
     {
-        var all = await database.GetAllActiveRulesAsync();
-        var binanceRules = all.Where(IsBinanceRule).ToList();
-
-        var oldSymbols = _cachedRules.Select(r => NormalizeSymbol(r.Symbol)).ToHashSet();
-        var newSymbols = binanceRules.Select(r => NormalizeSymbol(r.Symbol)).ToHashSet();
-
-        _cachedRules = binanceRules;
-
-        if (!oldSymbols.SetEquals(newSymbols))
-            _streamsNeedReload = true;
+        var symbols = engine.GetSubscribedSymbols(CryptoExchange.Binance, market);
+        if (symbols.Count == 0 && keepDefaultBtc)
+            symbols.Add("BTCUSDT");
+        return symbols;
     }
 
-    private async Task RunWebSocketSessionAsync(Uri uri, List<string> symbols, CancellationToken stoppingToken)
+    private async Task RunWebSocketSessionAsync(
+        Uri uri,
+        MarketType market,
+        List<string> symbols,
+        CancellationToken ct)
     {
         using var ws = new ClientWebSocket();
         ws.Options.KeepAliveInterval = TimeSpan.FromSeconds(20);
 
-        logger.LogInformation("Connecting to Binance WebSocket for: {Symbols}", string.Join(", ", symbols));
-        await ws.ConnectAsync(uri, stoppingToken);
-        logger.LogInformation("Binance WebSocket connected.");
+        logger.LogInformation("Connecting to Binance {Market} WS for: {Symbols}", market, string.Join(", ", symbols));
+        await ws.ConnectAsync(uri, ct);
+        logger.LogInformation("Binance {Market} WS connected.", market);
 
         var buffer = new byte[16 * 1024];
         using var messageStream = new MemoryStream();
 
-        while (ws.State == WebSocketState.Open && !stoppingToken.IsCancellationRequested)
+        while (ws.State == WebSocketState.Open && !ct.IsCancellationRequested)
         {
-            if (_streamsNeedReload)
-            {
-                logger.LogInformation("Symbols changed — reloading Binance WebSocket subscription...");
-                break;
-            }
-
             messageStream.SetLength(0);
             WebSocketReceiveResult result;
             do
             {
-                result = await ws.ReceiveAsync(buffer, stoppingToken);
+                result = await ws.ReceiveAsync(buffer, ct);
                 if (result.MessageType == WebSocketMessageType.Close)
                     return;
 
@@ -136,11 +130,11 @@ public sealed class BinanceMarketWorker(
             while (!result.EndOfMessage);
 
             var json = Encoding.UTF8.GetString(messageStream.GetBuffer(), 0, (int)messageStream.Length);
-            await ProcessBinanceMessageAsync(json, stoppingToken);
+            await ProcessBinanceMessageAsync(market, json, ct);
         }
     }
 
-    private async Task ProcessBinanceMessageAsync(string json, CancellationToken ct)
+    private async Task ProcessBinanceMessageAsync(MarketType market, string json, CancellationToken ct)
     {
         using var doc = JsonDocument.Parse(json);
         var root = doc.RootElement;
@@ -159,135 +153,29 @@ public sealed class BinanceMarketWorker(
         if (stream.EndsWith("@miniTicker", StringComparison.OrdinalIgnoreCase))
         {
             if (dataEl.TryGetProperty("c", out var closeEl) &&
-                decimal.TryParse(closeEl.GetString(), NumberStyles.Any, CultureInfo.InvariantCulture, out var price) &&
-                price > 0)
+                decimal.TryParse(closeEl.GetString(), NumberStyles.Any, CultureInfo.InvariantCulture, out var price))
             {
-                await HandlePriceTickAsync(symbol, price, utcNow, ct);
+                await engine.ProcessPriceTickAsync(CryptoExchange.Binance, market, symbol, price, utcNow, ct);
             }
         }
         else if (stream.Contains("@depth20", StringComparison.OrdinalIgnoreCase))
         {
-            await HandleOrderBookSnapshotAsync(symbol, dataEl, utcNow, ct);
+            // Spot отдаёт "bids"/"asks", Futures (fstream) — "b"/"a"
+            ParseSide(dataEl, "bids", "b", out var maxBidUsd, out var maxBidPrice, out var totalBidsUsd);
+            ParseSide(dataEl, "asks", "a", out var maxAskUsd, out var maxAskPrice, out var totalAsksUsd);
+
+            var metrics = new OrderBookMetrics(
+                maxBidUsd, maxBidPrice, totalBidsUsd,
+                maxAskUsd, maxAskPrice, totalAsksUsd);
+
+            await engine.ProcessOrderBookAsync(CryptoExchange.Binance, market, symbol, metrics, utcNow, ct);
         }
     }
 
-    private async Task HandlePriceTickAsync(string symbol, decimal price, DateTime utcNow, CancellationToken ct)
-    {
-        LastPrices[symbol] = price;
-
-        var history = _priceHistory.GetOrAdd(symbol, _ => new Queue<(DateTime, decimal)>());
-        history.Enqueue((utcNow, price));
-        while (history.Count > 0 && utcNow - history.Peek().Utc > TimeSpan.FromMinutes(65))
-            history.Dequeue();
-
-        var matchingRules = _cachedRules.Where(r =>
-            r.IsEnabled &&
-            string.Equals(r.Symbol, symbol, StringComparison.OrdinalIgnoreCase) &&
-            r.AlertType is CloudAlertType.PriceAbove or CloudAlertType.PriceBelow or CloudAlertType.PumpDumpPercent);
-
-        foreach (var rule in matchingRules)
-        {
-            if (!CanTrigger(rule, utcNow))
-                continue;
-
-            switch (rule.AlertType)
-            {
-                case CloudAlertType.PriceAbove when price >= rule.TargetValue:
-                    await FireRuleAsync(rule, utcNow,
-                        $"{symbol} ≥ ${rule.TargetValue:N2}",
-                        $"Price broke above target: current ${price:N2}", ct);
-                    break;
-
-                case CloudAlertType.PriceBelow when price <= rule.TargetValue:
-                    await FireRuleAsync(rule, utcNow,
-                        $"{symbol} ≤ ${rule.TargetValue:N2}",
-                        $"Price dropped below target: current ${price:N2}", ct);
-                    break;
-
-                case CloudAlertType.PumpDumpPercent:
-                    var window = TimeSpan.FromMinutes(Math.Clamp(rule.WindowMinutes, 1, 60));
-                    var baseline = FindBaselinePrice(history, utcNow - window);
-                    if (baseline is > 0)
-                    {
-                        var changePct = ((price - baseline.Value) / baseline.Value) * 100m;
-                        if (Math.Abs(changePct) >= rule.TargetValue)
-                        {
-                            var dir = changePct > 0 ? "PUMP 🚀" : "DUMP 🔻";
-                            await FireRuleAsync(rule, utcNow,
-                                $"{symbol} {dir} {changePct:+0.00;-0.00}%",
-                                $"Moved from ${baseline.Value:N2} to ${price:N2} in {rule.WindowMinutes}m", ct);
-                        }
-                    }
-                    break;
-            }
-        }
-    }
-
-    private async Task HandleOrderBookSnapshotAsync(string symbol, JsonElement data, DateTime utcNow, CancellationToken ct)
-    {
-        decimal maxBidWallUsd = 0, maxBidWallPrice = 0, totalBidsUsd = 0;
-        decimal maxAskWallUsd = 0, maxAskWallPrice = 0, totalAsksUsd = 0;
-
-        ParseOrderBookSide(data, "bids", out maxBidWallUsd, out maxBidWallPrice, out totalBidsUsd);
-        ParseOrderBookSide(data, "asks", out maxAskWallUsd, out maxAskWallPrice, out totalAsksUsd);
-
-        var totalDepthUsd = totalBidsUsd + totalAsksUsd;
-        if (totalDepthUsd <= 0)
-            return;
-
-        LastDepthUsd[symbol] = totalDepthUsd;
-
-        var history = _depthHistory.GetOrAdd(symbol, _ => new Queue<(DateTime, decimal)>());
-        history.Enqueue((utcNow, totalDepthUsd));
-        while (history.Count > 0 && utcNow - history.Peek().Utc > TimeSpan.FromMinutes(65))
-            history.Dequeue();
-
-        var matchingRules = _cachedRules.Where(r =>
-            r.IsEnabled &&
-            string.Equals(r.Symbol, symbol, StringComparison.OrdinalIgnoreCase) &&
-            r.AlertType is CloudAlertType.OrderBookWallUsd or CloudAlertType.OrderBookVolumeSpike);
-
-        foreach (var rule in matchingRules)
-        {
-            if (!CanTrigger(rule, utcNow))
-                continue;
-
-            if (rule.AlertType == CloudAlertType.OrderBookWallUsd)
-            {
-                var biggestWall = Math.Max(maxBidWallUsd, maxAskWallUsd);
-                if (biggestWall >= rule.TargetValue)
-                {
-                    var isBid = maxBidWallUsd >= maxAskWallUsd;
-                    var side = isBid ? "BUY WALL (BID)" : "SELL WALL (ASK)";
-                    var wallPrice = isBid ? maxBidWallPrice : maxAskWallPrice;
-
-                    await FireRuleAsync(rule, utcNow,
-                        $"{symbol} {side}",
-                        $"Large order ${biggestWall:N0} detected at ${wallPrice:N2}", ct);
-                }
-            }
-            else if (rule.AlertType == CloudAlertType.OrderBookVolumeSpike)
-            {
-                var window = TimeSpan.FromMinutes(Math.Clamp(rule.WindowMinutes, 1, 60));
-                var baselineDepth = FindBaselinePrice(history, utcNow - window);
-                if (baselineDepth is > 0)
-                {
-                    var spikePct = ((totalDepthUsd - baselineDepth.Value) / baselineDepth.Value) * 100m;
-                    if (spikePct >= rule.TargetValue)
-                    {
-                        var bias = totalBidsUsd >= totalAsksUsd ? "Bids dominant" : "Asks dominant";
-                        await FireRuleAsync(rule, utcNow,
-                            $"{symbol} OrderBook +{spikePct:0.0}%",
-                            $"Top-20 liquidity surged to ${totalDepthUsd:N0} ({bias})", ct);
-                    }
-                }
-            }
-        }
-    }
-
-    private static void ParseOrderBookSide(
+    private static void ParseSide(
         JsonElement data,
-        string sideProperty,
+        string primaryProp,
+        string fallbackProp,
         out decimal maxWallUsd,
         out decimal maxWallPrice,
         out decimal totalUsd)
@@ -296,7 +184,11 @@ public sealed class BinanceMarketWorker(
         maxWallPrice = 0;
         totalUsd = 0;
 
-        if (!data.TryGetProperty(sideProperty, out var levels) || levels.ValueKind != JsonValueKind.Array)
+        if (!data.TryGetProperty(primaryProp, out var levels) &&
+            !data.TryGetProperty(fallbackProp, out levels))
+            return;
+
+        if (levels.ValueKind != JsonValueKind.Array)
             return;
 
         foreach (var level in levels.EnumerateArray())
@@ -317,39 +209,4 @@ public sealed class BinanceMarketWorker(
             }
         }
     }
-
-    private static decimal? FindBaselinePrice(Queue<(DateTime Utc, decimal Val)> history, DateTime cutoffUtc)
-    {
-        foreach (var entry in history)
-        {
-            if (entry.Utc >= cutoffUtc)
-                return entry.Val;
-        }
-        return null;
-    }
-
-    private static bool CanTrigger(CloudAlertRule rule, DateTime utcNow)
-    {
-        if (rule.CooldownSeconds <= 0 || !rule.LastTriggeredAtUtc.HasValue)
-            return true;
-
-        return (utcNow - rule.LastTriggeredAtUtc.Value).TotalSeconds >= rule.CooldownSeconds;
-    }
-
-    private async Task FireRuleAsync(CloudAlertRule rule, DateTime utcNow, string title, string message, CancellationToken ct)
-    {
-        rule.LastTriggeredAtUtc = utcNow;
-        await database.MarkRuleTriggeredAsync(rule.Id, utcNow);
-        await dispatcher.DispatchAsync(rule, title, message, ct);
-    }
-
-    private static bool IsBinanceRule(CloudAlertRule r) =>
-        r.AlertType is CloudAlertType.PriceAbove
-            or CloudAlertType.PriceBelow
-            or CloudAlertType.PumpDumpPercent
-            or CloudAlertType.OrderBookWallUsd
-            or CloudAlertType.OrderBookVolumeSpike;
-
-    private static string NormalizeSymbol(string? symbol) =>
-        (symbol ?? string.Empty).Trim().Replace("/", "").ToLowerInvariant();
 }

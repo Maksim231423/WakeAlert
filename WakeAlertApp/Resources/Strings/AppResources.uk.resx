@@ -109,7 +109,7 @@ WakeAlert — допоміжний інструмент сповіщення, я
 Позначаючи прапорець нижче та натискаючи «Продовжити», ви підтверджуєте згоду з цією угодою.</value></data>
 
   <data name="CryptoTypeLabel" xml:space="preserve"><value>Тип тригера</value></data>
-  <data name="CryptoSymbolLabel" xml:space="preserve"><value>Торгова пара (Binance)</value></data>
+  <data name="CryptoSymbolLabel" xml:space="preserve"><value>Торгова пара</value></data>
   <data name="CryptoWalletLabel" xml:space="preserve"><value>Публічна адреса гаманця</value></data>
   <data name="CryptoWalletPlaceholder" xml:space="preserve"><value>Наприклад: bc1..., 0x..., T...</value></data>
   <data name="CryptoWindowLabel" xml:space="preserve"><value>Інтервал розрахунку</value></data>
@@ -138,4 +138,34 @@ WakeAlert — допоміжний інструмент сповіщення, я
   <data name="TargetCoinAmountFormat" xml:space="preserve"><value>Мін. сума переказу ({0})</value></data>
   <data name="ProRequiredTitle" xml:space="preserve"><value>WakeAlert PRO</value></data>
   <data name="ProRequiredMessage" xml:space="preserve"><value>Цей тригер доступний у підписці WakeAlert PRO. У безкоштовній версії доступні пробиття ціни вгору та вниз.</value></data>
+
+  <data name="ExchangeLabel" xml:space="preserve"><value>Біржа</value></data>
+  <data name="ExchangeSheetTitle" xml:space="preserve"><value>Оберіть біржу</value></data>
+  <data name="MarketTypeLabel" xml:space="preserve"><value>Тип ринку</value></data>
+  <data name="MarketSpot" xml:space="preserve"><value>Спот</value></data>
+  <data name="MarketFutures" xml:space="preserve"><value>Ф'ючерси (USDT-M)</value></data>
+  <data name="ExchangeInstalledBadge" xml:space="preserve"><value>Встановлено</value></data>
+  <data name="ExchangeNotInstalledHint" xml:space="preserve"><value>(не встановлено — натисніть, щоб встановити)</value></data>
+  <data name="ExchangeSoonBadge" xml:space="preserve"><value>СКОРО</value></data>
+  <data name="ExchangeUseAnywayBtn" xml:space="preserve"><value>Обрати</value></data>
+  <data name="ExchangeInstallBtn" xml:space="preserve"><value>Встановити ↗</value></data>
+  <data name="NoExchangePopupTitle" xml:space="preserve"><value>Біржі не знайдені на пристрої</value></data>
+  <data name="NoExchangePopupDesc" xml:space="preserve"><value>Встановіть одну з підтримуваних бірж за посиланням нижче, або продовжіть налаштування хмарних алертів.</value></data>
+  <data name="ContinueWithoutInstallBtn" xml:space="preserve"><value>Продовжити без встановлення</value></data>
+
+  <data name="SourceCallTab" xml:space="preserve"><value>Дзвінки</value></data>
+  <data name="CallContactLabel" xml:space="preserve"><value>Ім'я контакту або номер телефону</value></data>
+  <data name="CallContactPlaceholder" xml:space="preserve"><value>Напр. Мама, +1234567890 (пусто = будь-хто)</value></data>
+  <data name="CallChannelsLabel" xml:space="preserve"><value>Звідки ловити дзвінки (можна кілька)</value></data>
+  <data name="CallChannelGsm" xml:space="preserve"><value>Звичайні (GSM)</value></data>
+  <data name="CallChannelOther" xml:space="preserve"><value>Інші соцмережі</value></data>
+  <data name="CallAutoStopLabel" xml:space="preserve"><value>Вимикати сирену при відповіді чи скиданні</value></data>
+  <data name="CallAnyCallerChip" xml:space="preserve"><value>Будь-хто</value></data>
+  <data name="ErrorNoCallChannel" xml:space="preserve"><value>Оберіть хоча б одне джерело дзвінків (GSM, Telegram тощо).</value></data>
+  <data name="SearchRulesPlaceholder" xml:space="preserve"><value>Пошук за назвою алерту...</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>Усі</value></data>
+  <data name="FilterNotifications" xml:space="preserve"><value>Сповіщення</value></data>
+  <data name="FilterCalls" xml:space="preserve"><value>Дзвінки</value></data>
+  <data name="FilterCrypto" xml:space="preserve"><value>Крипто</value></data>
+  <data name="NoFilteredRulesText" xml:space="preserve"><value>За цим запитом алерти не знайдено</value></data>
 </root>

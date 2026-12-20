@@ -4,7 +4,8 @@ public enum AlarmSource
 {
     Test,
     NotificationListener,
-    CloudCryptoPush
+    CloudCryptoPush,
+    IncomingCall
 }
 
 public sealed class AlarmPayload

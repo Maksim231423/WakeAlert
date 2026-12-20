@@ -30,6 +30,7 @@ public sealed class SirenForegroundService : Service
     private Vibrator? _vibrator;
     private PowerManager.WakeLock? _wakeLock;
     private int? _previousAlarmVolume;
+    private CancellationTokenSource? _callMonitorCts;
 
     public static bool IsRunning { get; private set; }
     public static AlarmPayload? ActivePayload { get; private set; }
@@ -82,6 +83,17 @@ public sealed class SirenForegroundService : Service
 
         AndroidX.Core.Content.ContextCompat.StartForegroundService(context, intent);
     }
+
+    public static void StopSiren(Context context)
+    {
+        if (!IsRunning)
+            return;
+
+        var intent = new Intent(context, typeof(SirenForegroundService));
+        intent.SetAction(ActionStop);
+        context.StartService(intent);
+    }
+
     private static AlarmPayload ParsePayload(Intent? intent)
     {
         var sourceRaw = intent?.GetStringExtra(ExtraSource);
@@ -157,22 +169,30 @@ public sealed class SirenForegroundService : Service
             ? LocalizationManager.Instance["NotifTapToStop"]
             : payload.Message;
 
-        return new NotificationCompat.Builder(this, ChannelId)
+        var isIncomingCall = payload.Source == AlarmSource.IncomingCall;
+
+        var builder = new NotificationCompat.Builder(this, ChannelId)
             .SetSmallIcon(Android.Resource.Drawable.IcLockIdleAlarm)
             .SetContentTitle(payload.Title)
             .SetContentText(text)
-            .SetPriority(NotificationCompat.PriorityMax)
+            .SetPriority(isIncomingCall ? NotificationCompat.PriorityHigh : NotificationCompat.PriorityMax)
             .SetCategory(NotificationCompat.CategoryAlarm)
             .SetVisibility(NotificationCompat.VisibilityPublic)
             .SetOngoing(true)
             .SetAutoCancel(false)
-            .SetContentIntent(fullScreenPendingIntent)
-            .SetFullScreenIntent(fullScreenPendingIntent, true)
+            .SetContentIntent(isIncomingCall ? stopPendingIntent : fullScreenPendingIntent)
             .AddAction(
                 Android.Resource.Drawable.IcMenuCloseClearCancel,
                 LocalizationManager.Instance["StopSirenButton"],
-                stopPendingIntent)
-            .Build()!;
+                stopPendingIntent);
+
+        // Для звонков НЕ открываем полноэкранный AlarmActivity, чтобы не закрывать кнопки ответа/сброса
+        if (!isIncomingCall)
+        {
+            builder.SetFullScreenIntent(fullScreenPendingIntent, true);
+        }
+
+        return builder.Build()!;
     }
 
     private void StartSirenEngine(AlarmPayload payload)
@@ -233,6 +253,11 @@ public sealed class SirenForegroundService : Service
 
             StartVibration();
             IsRunning = true;
+
+            if (payload.Source == AlarmSource.IncomingCall)
+            {
+                StartCallAnswerMonitor();
+            }
         }
 
         RunningStateChanged?.Invoke(null, true);
@@ -263,6 +288,9 @@ public sealed class SirenForegroundService : Service
         lock (_syncLock)
         {
             wasRunning = IsRunning;
+            _callMonitorCts?.Cancel();
+            _callMonitorCts?.Dispose();
+            _callMonitorCts = null;
 
             if (_mediaPlayer is not null)
             {
@@ -295,6 +323,50 @@ public sealed class SirenForegroundService : Service
         {
             RunningStateChanged?.Invoke(null, false);
         }
+    }
+
+    private void StartCallAnswerMonitor()
+    {
+        _callMonitorCts?.Cancel();
+        _callMonitorCts?.Dispose();
+        _callMonitorCts = new CancellationTokenSource();
+        var ct = _callMonitorCts.Token;
+
+        var initialMode = _audioManager?.Mode ?? Mode.Normal;
+        bool startedInCommunication = initialMode == Mode.InCommunication;
+
+        _ = Task.Run(async () =>
+        {
+            var startedAt = DateTime.UtcNow;
+            while (!ct.IsCancellationRequested && IsRunning)
+            {
+                try
+                {
+                    await Task.Delay(250, ct);
+
+                    var mode = _audioManager?.Mode ?? Mode.Normal;
+                    bool answeredGsm = mode == Mode.InCall;
+                    bool answeredVoip = mode == Mode.InCommunication && !startedInCommunication;
+                    bool timedOut = (DateTime.UtcNow - startedAt) > TimeSpan.FromSeconds(90);
+
+                    if (answeredGsm || answeredVoip || timedOut)
+                    {
+                        System.Diagnostics.Debug.WriteLine(
+                            $"[WakeAlert Call] Auto-stop siren (mode={mode}, timeout={timedOut})");
+                        new Handler(Looper.MainLooper!).Post(StopSirenAndSelf);
+                        break;
+                    }
+                }
+                catch (System.OperationCanceledException)
+                {
+                    break;
+                }
+                catch
+                {
+                    break;
+                }
+            }
+        }, ct);
     }
 
     private void StartVibration()

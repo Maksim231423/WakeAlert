@@ -53,25 +53,32 @@
             <ScrollView Grid.Row="1">
                 <VerticalStackLayout Padding="20,8,20,28" Spacing="18">
 
-                    <!-- Переключатель источника -->
+                    <!-- Переключатель источника (3 раздела) -->
                     <Border StrokeShape="RoundRectangle 14"
                             BackgroundColor="#131822"
                             Stroke="#242D3D" StrokeThickness="1"
                             Padding="5">
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="5">
                             <Button x:Name="SourceNotifBtn" Grid.Column="0"
                                     Text="{Binding [SourceNotifTab], Source={x:Static services:LocalizationManager.Instance}}"
-                                    FontSize="13" FontAttributes="Bold"
-                                    HeightRequest="40" CornerRadius="10"
+                                    FontSize="12" FontAttributes="Bold"
+                                    HeightRequest="40" CornerRadius="10" Padding="4,0"
                                     Clicked="OnSourceNotifClicked" />
-                            <Button x:Name="SourceCryptoBtn" Grid.Column="1"
+                            <Button x:Name="SourceCallBtn" Grid.Column="1"
+                                    Text="{Binding [SourceCallTab], Source={x:Static services:LocalizationManager.Instance}}"
+                                    FontSize="12" FontAttributes="Bold"
+                                    HeightRequest="40" CornerRadius="10" Padding="4,0"
+                                    Clicked="OnSourceCallClicked" />
+                            <Button x:Name="SourceCryptoBtn" Grid.Column="2"
                                     Text="{Binding [SourceCryptoTab], Source={x:Static services:LocalizationManager.Instance}}"
-                                    FontSize="13" FontAttributes="Bold"
-                                    HeightRequest="40" CornerRadius="10"
+                                    FontSize="12" FontAttributes="Bold"
+                                    HeightRequest="40" CornerRadius="10" Padding="4,0"
                                     Clicked="OnSourceCryptoClicked" />
                         </Grid>
                     </Border>
-
+                    
+                    
+                    
                     <!-- ФОРМА 1: ОБЛАЧНОЕ КРИПТО-ПРАВИЛО (24/7) -->
                     <VerticalStackLayout x:Name="CryptoFormContainer" IsVisible="False" Spacing="16">
 
@@ -86,7 +93,7 @@
                             </Border>
                         </VerticalStackLayout>
 
-                        <!-- Кастомная карточка выбора типа триггера (открывает Bottom Sheet) -->
+                        <!-- Тип триггера (открывает Bottom Sheet) -->
                         <VerticalStackLayout Spacing="6">
                             <Label Text="{Binding [CryptoTypeLabel], Source={x:Static services:LocalizationManager.Instance}}"
                                    FontSize="12" FontAttributes="Bold" TextColor="#94A3B8" Margin="4,0,0,0" />
@@ -135,7 +142,85 @@
                             </Border>
                         </VerticalStackLayout>
 
-                        <!-- Торговая пара (для всех монет Binance) -->
+                        <!-- Биржа + Тип рынка (Spot / Futures) — скрывается для WhaleWalletMove -->
+                        <VerticalStackLayout x:Name="CryptoExchangeAndMarketGroup" Spacing="14">
+
+                            <!-- Выбор биржи -->
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{Binding [ExchangeLabel], Source={x:Static services:LocalizationManager.Instance}}"
+                                       FontSize="12" FontAttributes="Bold" TextColor="#94A3B8" Margin="4,0,0,0" />
+
+                                <Border StrokeShape="RoundRectangle 16"
+                                        BackgroundColor="#131822"
+                                        Stroke="#242D3D" StrokeThickness="1"
+                                        Padding="14,12">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnOpenExchangeSheetTapped" />
+                                    </Border.GestureRecognizers>
+                                    <Grid ColumnDefinitions="40,*,Auto,Auto" ColumnSpacing="12">
+                                        <!-- Реальная иконка установленной биржи -->
+                                        <Border x:Name="SelectedExchangeAppIconWrap" Grid.Column="0"
+                                                IsVisible="False"
+                                                WidthRequest="40" HeightRequest="40"
+                                                StrokeShape="RoundRectangle 12"
+                                                BackgroundColor="#1B2230" StrokeThickness="0"
+                                                Padding="5" VerticalOptions="Center">
+                                            <Image x:Name="SelectedExchangeAppIcon" Aspect="AspectFit" />
+                                        </Border>
+
+                                        <!-- Запасная иконка для неустановленной биржи -->
+                                        <Border x:Name="SelectedExchangeFallbackBox" Grid.Column="0"
+                                                WidthRequest="40" HeightRequest="40"
+                                                StrokeShape="RoundRectangle 12"
+                                                StrokeThickness="0" VerticalOptions="Center">
+                                            <Label x:Name="SelectedExchangeFallbackLabel"
+                                                   FontSize="15" FontAttributes="Bold"
+                                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                                        </Border>
+
+                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                            <Label x:Name="SelectedExchangeNameLabel"
+                                                   FontSize="15" FontAttributes="Bold" TextColor="#F8FAFC" />
+                                            <Label x:Name="SelectedExchangeStatusLabel"
+                                                   FontSize="11" TextColor="#94A3B8"
+                                                   LineBreakMode="TailTruncation" />
+                                        </VerticalStackLayout>
+
+                                        <Border x:Name="SelectedExchangeBadge" Grid.Column="2"
+                                                StrokeShape="RoundRectangle 7" StrokeThickness="0"
+                                                Padding="8,3" VerticalOptions="Center">
+                                            <Label x:Name="SelectedExchangeBadgeLabel"
+                                                   FontSize="10" FontAttributes="Bold" />
+                                        </Border>
+
+                                        <Path Grid.Column="3" Data="M6,9 L12,15 L18,9"
+                                              Stroke="#64748B" StrokeThickness="2"
+                                              StrokeLineCap="Round" StrokeLineJoin="Round"
+                                              Aspect="Uniform" WidthRequest="15" HeightRequest="15"
+                                              VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <!-- Переключатель Spot / Futures -->
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{Binding [MarketTypeLabel], Source={x:Static services:LocalizationManager.Instance}}"
+                                       FontSize="12" FontAttributes="Bold" TextColor="#94A3B8" Margin="4,0,0,0" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                    <Button x:Name="MarketSpotBtn" Grid.Column="0"
+                                            Text="{Binding [MarketSpot], Source={x:Static services:LocalizationManager.Instance}}"
+                                            HeightRequest="40" CornerRadius="12" FontSize="13" FontAttributes="Bold"
+                                            Clicked="OnMarketSpotClicked" />
+                                    <Button x:Name="MarketFuturesBtn" Grid.Column="1"
+                                            Text="{Binding [MarketFutures], Source={x:Static services:LocalizationManager.Instance}}"
+                                            HeightRequest="40" CornerRadius="12" FontSize="13" FontAttributes="Bold"
+                                            Clicked="OnMarketFuturesClicked" />
+                                </Grid>
+                            </VerticalStackLayout>
+
+                        </VerticalStackLayout>
+
+                        <!-- Торговая пара -->
                         <VerticalStackLayout x:Name="CryptoSymbolGroup" Spacing="8">
                             <Label Text="{Binding [CryptoSymbolLabel], Source={x:Static services:LocalizationManager.Instance}}"
                                    FontSize="12" FontAttributes="Bold" TextColor="#94A3B8" Margin="4,0,0,0" />
@@ -158,7 +243,7 @@
                             </HorizontalStackLayout>
                         </VerticalStackLayout>
 
-                        <!-- Монета + Адрес кошелька (для движения кошелька кита — ЛЮБАЯ монета) -->
+                        <!-- Монета + Адрес кошелька (WhaleWalletMove) -->
                         <VerticalStackLayout x:Name="CryptoWalletGroup" IsVisible="False" Spacing="14">
                             <VerticalStackLayout Spacing="8">
                                 <Label Text="{Binding [CryptoCoinLabel], Source={x:Static services:LocalizationManager.Instance}}"
@@ -226,7 +311,113 @@
 
                     </VerticalStackLayout>
 
-                    <!-- ФОРМА 2: ЛОКАЛЬНОЕ ПРАВИЛО УВЕДОМЛЕНИЙ -->
+                    <!-- ФОРМА 2: ВХОДЯЩИЕ ЗВОНКИ (GSM + СОЦСЕТИ) -->
+                    <VerticalStackLayout x:Name="CallFormContainer" IsVisible="False" Spacing="16">
+
+                        <!-- Название -->
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{Binding [RuleNameLabel], Source={x:Static services:LocalizationManager.Instance}}"
+                                   FontSize="12" FontAttributes="Bold" TextColor="#94A3B8" Margin="4,0,0,0" />
+                            <Border StrokeShape="RoundRectangle 14" BackgroundColor="#131822" Stroke="#242D3D" StrokeThickness="1" Padding="12,4">
+                                <Entry x:Name="CallNameEntry"
+                                       Placeholder="{Binding [RuleNamePlaceholder], Source={x:Static services:LocalizationManager.Instance}}"
+                                       TextColor="#F8FAFC" PlaceholderColor="#475569" FontSize="14" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <!-- Контакт или номер телефона -->
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{Binding [CallContactLabel], Source={x:Static services:LocalizationManager.Instance}}"
+                                   FontSize="12" FontAttributes="Bold" TextColor="#94A3B8" Margin="4,0,0,0" />
+                            <Border StrokeShape="RoundRectangle 14" BackgroundColor="#131822" Stroke="#242D3D" StrokeThickness="1" Padding="12,4">
+                                <Entry x:Name="CallContactEntry"
+                                       Placeholder="{Binding [CallContactPlaceholder], Source={x:Static services:LocalizationManager.Instance}}"
+                                       TextColor="#F8FAFC" PlaceholderColor="#475569" FontSize="14" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <!-- Источники звонков (мультивыбор) -->
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{Binding [CallChannelsLabel], Source={x:Static services:LocalizationManager.Instance}}"
+                                   FontSize="12" FontAttributes="Bold" TextColor="#94A3B8" Margin="4,0,0,0" />
+                            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,*,*" RowSpacing="8" ColumnSpacing="8">
+                                <Button x:Name="CallGsmBtn" Grid.Row="0" Grid.Column="0"
+                                        Text="{Binding [CallChannelGsm], Source={x:Static services:LocalizationManager.Instance}}"
+                                        HeightRequest="40" CornerRadius="12" FontSize="11" FontAttributes="Bold" Padding="4,0"
+                                        Clicked="OnToggleCallGsmClicked" />
+                                <Button x:Name="CallTelegramBtn" Grid.Row="0" Grid.Column="1"
+                                        Text="Telegram"
+                                        HeightRequest="40" CornerRadius="12" FontSize="12" FontAttributes="Bold" Padding="4,0"
+                                        Clicked="OnToggleCallTelegramClicked" />
+                                <Button x:Name="CallWhatsAppBtn" Grid.Row="0" Grid.Column="2"
+                                        Text="WhatsApp"
+                                        HeightRequest="40" CornerRadius="12" FontSize="12" FontAttributes="Bold" Padding="4,0"
+                                        Clicked="OnToggleCallWhatsAppClicked" />
+
+                                <Button x:Name="CallViberBtn" Grid.Row="1" Grid.Column="0"
+                                        Text="Viber"
+                                        HeightRequest="40" CornerRadius="12" FontSize="12" FontAttributes="Bold" Padding="4,0"
+                                        Clicked="OnToggleCallViberClicked" />
+                                <Button x:Name="CallInstagramBtn" Grid.Row="1" Grid.Column="1"
+                                        Text="Instagram"
+                                        HeightRequest="40" CornerRadius="12" FontSize="12" FontAttributes="Bold" Padding="4,0"
+                                        Clicked="OnToggleCallInstagramClicked" />
+                                <Button x:Name="CallOtherBtn" Grid.Row="1" Grid.Column="2"
+                                        Text="{Binding [CallChannelOther], Source={x:Static services:LocalizationManager.Instance}}"
+                                        HeightRequest="40" CornerRadius="12" FontSize="11" FontAttributes="Bold" Padding="4,0"
+                                        Clicked="OnToggleCallOtherClicked" />
+                            </Grid>
+                        </VerticalStackLayout>
+
+                        <!-- Расписание для звонков -->
+                        <Border StrokeShape="RoundRectangle 16" BackgroundColor="#131822" Stroke="#242D3D" StrokeThickness="1" Padding="16,14">
+                            <VerticalStackLayout Spacing="12">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding [ScheduleLabel], Source={x:Static services:LocalizationManager.Instance}}"
+                                           FontSize="14" FontAttributes="Bold" TextColor="#F8FAFC" VerticalOptions="Center" />
+                                    <Switch x:Name="CallScheduleSwitch" Grid.Column="1"
+                                            OnColor="#10B981" ThumbColor="White"
+                                            Toggled="OnCallScheduleToggled" />
+                                </Grid>
+
+                                <Grid x:Name="CallScheduleTimesGrid" IsVisible="False" ColumnDefinitions="*,*" ColumnSpacing="12">
+                                    <Border Grid.Column="0" StrokeShape="RoundRectangle 12" BackgroundColor="#1B2230" StrokeThickness="0" Padding="12,8">
+                                        <VerticalStackLayout Spacing="2">
+                                            <Label Text="{Binding [ScheduleFrom], Source={x:Static services:LocalizationManager.Instance}}" FontSize="11" TextColor="#94A3B8" />
+                                            <TimePicker x:Name="CallStartTimePicker" Format="HH:mm" TextColor="#F8FAFC" FontSize="16" FontAttributes="Bold" />
+                                        </VerticalStackLayout>
+                                    </Border>
+
+                                    <Border Grid.Column="1" StrokeShape="RoundRectangle 12" BackgroundColor="#1B2230" StrokeThickness="0" Padding="12,8">
+                                        <VerticalStackLayout Spacing="2">
+                                            <Label Text="{Binding [ScheduleTo], Source={x:Static services:LocalizationManager.Instance}}" FontSize="11" TextColor="#94A3B8" />
+                                            <TimePicker x:Name="CallEndTimePicker" Format="HH:mm" TextColor="#F8FAFC" FontSize="16" FontAttributes="Bold" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Кулдаун -->
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{Binding [CooldownLabel], Source={x:Static services:LocalizationManager.Instance}}"
+                                   FontSize="12" FontAttributes="Bold" TextColor="#94A3B8" Margin="4,0,0,0" />
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                                <Button x:Name="CallCooldown15Btn" Grid.Column="0" Text="15 sec"
+                                        HeightRequest="40" CornerRadius="12" FontSize="13" FontAttributes="Bold"
+                                        Clicked="OnCooldown15Clicked" />
+                                <Button x:Name="CallCooldown60Btn" Grid.Column="1" Text="1 min"
+                                        HeightRequest="40" CornerRadius="12" FontSize="13" FontAttributes="Bold"
+                                        Clicked="OnCooldown60Clicked" />
+                                <Button x:Name="CallCooldown300Btn" Grid.Column="2" Text="5 min"
+                                        HeightRequest="40" CornerRadius="12" FontSize="13" FontAttributes="Bold"
+                                        Clicked="OnCooldown300Clicked" />
+                            </Grid>
+                        </VerticalStackLayout>
+
+                    </VerticalStackLayout>
+                    
+                    <!-- ФОРМА 3: ЛОКАЛЬНОЕ ПРАВИЛО УВЕДОМЛЕНИЙ -->
                     <VerticalStackLayout x:Name="NotificationFormContainer" Spacing="16">
 
                         <VerticalStackLayout Spacing="6">
@@ -364,60 +555,113 @@
             </Grid>
         </Grid>
 
-        <!-- КАСТОМНЫЙ АНИМИРОВАННЫЙ BOTTOM SHEET (ВМЕСТО СИСТЕМНОГО PICKER) -->
+        <!-- BOTTOM SHEET 1: ВЫБОР ТИПА ТРИГГЕРА -->
         <Grid x:Name="TriggerSheetOverlay" IsVisible="False" InputTransparent="False">
-            <!-- Затемнение фона -->
-            <BoxView x:Name="TriggerSheetBackdrop"
-                     BackgroundColor="#CC04070D"
-                     Opacity="0">
+            <BoxView x:Name="TriggerSheetBackdrop" BackgroundColor="#CC04070D" Opacity="0">
                 <BoxView.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnCloseTriggerSheetTapped" />
                 </BoxView.GestureRecognizers>
             </BoxView>
 
-            <!-- Выезжающая панель снизу в стиле Telegram iOS -->
             <Border x:Name="TriggerSheetPanel"
-                    VerticalOptions="End"
-                    TranslationY="480"
+                    VerticalOptions="End" TranslationY="480"
                     StrokeShape="RoundRectangle 26,26,0,0"
-                    BackgroundColor="#111824"
-                    Stroke="#243044"
-                    StrokeThickness="1"
+                    BackgroundColor="#111824" Stroke="#243044" StrokeThickness="1"
                     Padding="18,10,18,26">
                 <VerticalStackLayout Spacing="12">
+                    <BoxView WidthRequest="40" HeightRequest="4" CornerRadius="2"
+                             Color="#334155" HorizontalOptions="Center" Margin="0,2,0,4" />
 
-                    <!-- Полоска-ручка iOS -->
-                    <BoxView WidthRequest="40" HeightRequest="4"
-                             CornerRadius="2"
-                             Color="#334155"
-                             HorizontalOptions="Center"
-                             Margin="0,2,0,4" />
-
-                    <!-- Шапка шторки -->
                     <Grid ColumnDefinitions="*,Auto" Margin="4,0,4,2">
                         <Label Grid.Column="0"
                                Text="{Binding [CryptoSheetTitle], Source={x:Static services:LocalizationManager.Instance}}"
-                               FontSize="18" FontAttributes="Bold" TextColor="#F8FAFC"
-                               VerticalOptions="Center" />
+                               FontSize="18" FontAttributes="Bold" TextColor="#F8FAFC" VerticalOptions="Center" />
 
-                        <Border Grid.Column="1"
-                                WidthRequest="32" HeightRequest="32"
-                                StrokeShape="RoundRectangle 16"
-                                BackgroundColor="#1E293B" StrokeThickness="0">
+                        <Border Grid.Column="1" WidthRequest="32" HeightRequest="32"
+                                StrokeShape="RoundRectangle 16" BackgroundColor="#1E293B" StrokeThickness="0">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnCloseTriggerSheetTapped" />
                             </Border.GestureRecognizers>
-                            <Label Text="✕" FontSize="13" FontAttributes="Bold"
-                                   TextColor="#94A3B8"
+                            <Label Text="✕" FontSize="13" FontAttributes="Bold" TextColor="#94A3B8"
                                    HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
                     </Grid>
 
-                    <!-- Список карточек триггеров -->
                     <ScrollView MaximumHeightRequest="460">
                         <VerticalStackLayout x:Name="TriggerSheetList" Spacing="8" />
                     </ScrollView>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
 
+        <!-- BOTTOM SHEET 2: ВЫБОР БИРЖИ (С ИКОНКАМИ И РЕФ-ССЫЛКАМИ) -->
+        <Grid x:Name="ExchangeSheetOverlay" IsVisible="False" InputTransparent="False">
+            <BoxView x:Name="ExchangeSheetBackdrop" BackgroundColor="#CC04070D" Opacity="0">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnCloseExchangeSheetTapped" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+
+            <Border x:Name="ExchangeSheetPanel"
+                    VerticalOptions="End" TranslationY="480"
+                    StrokeShape="RoundRectangle 26,26,0,0"
+                    BackgroundColor="#111824" Stroke="#243044" StrokeThickness="1"
+                    Padding="18,10,18,26">
+                <VerticalStackLayout Spacing="12">
+                    <BoxView WidthRequest="40" HeightRequest="4" CornerRadius="2"
+                             Color="#334155" HorizontalOptions="Center" Margin="0,2,0,4" />
+
+                    <Grid ColumnDefinitions="*,Auto" Margin="4,0,4,2">
+                        <Label Grid.Column="0"
+                               Text="{Binding [ExchangeSheetTitle], Source={x:Static services:LocalizationManager.Instance}}"
+                               FontSize="18" FontAttributes="Bold" TextColor="#F8FAFC" VerticalOptions="Center" />
+
+                        <Border Grid.Column="1" WidthRequest="32" HeightRequest="32"
+                                StrokeShape="RoundRectangle 16" BackgroundColor="#1E293B" StrokeThickness="0">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnCloseExchangeSheetTapped" />
+                            </Border.GestureRecognizers>
+                            <Label Text="✕" FontSize="13" FontAttributes="Bold" TextColor="#94A3B8"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
+
+                    <ScrollView MaximumHeightRequest="440">
+                        <VerticalStackLayout x:Name="ExchangeSheetList" Spacing="8" />
+                    </ScrollView>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+        <!-- POPUP: ЕСЛИ НА УСТРОЙСТВЕ НЕ УСТАНОВЛЕНА НИ ОДНА БИРЖА -->
+        <Grid x:Name="NoExchangePopupOverlay" IsVisible="False" InputTransparent="False" Padding="20">
+            <BoxView x:Name="NoExchangePopupBackdrop" BackgroundColor="#D904070D" Opacity="0">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnCloseNoExchangePopupTapped" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+
+            <Border x:Name="NoExchangePopupCard"
+                    VerticalOptions="Center"
+                    Scale="0.92" Opacity="0"
+                    StrokeShape="RoundRectangle 24"
+                    BackgroundColor="#111824" Stroke="#243044" StrokeThickness="1"
+                    Padding="20">
+                <VerticalStackLayout Spacing="14">
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="{Binding [NoExchangePopupTitle], Source={x:Static services:LocalizationManager.Instance}}"
+                               FontSize="18" FontAttributes="Bold" TextColor="#F8FAFC" />
+                        <Label Text="{Binding [NoExchangePopupDesc], Source={x:Static services:LocalizationManager.Instance}}"
+                               FontSize="13" TextColor="#94A3B8" LineHeight="1.25" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout x:Name="NoExchangePopupList" Spacing="8" />
+
+                    <Button Text="{Binding [ContinueWithoutInstallBtn], Source={x:Static services:LocalizationManager.Instance}}"
+                            HeightRequest="44" CornerRadius="13"
+                            BackgroundColor="#1E293B" TextColor="#CBD5E1"
+                            FontSize="13" FontAttributes="Bold"
+                            Clicked="OnContinueWithoutInstallClicked" />
                 </VerticalStackLayout>
             </Border>
         </Grid>
