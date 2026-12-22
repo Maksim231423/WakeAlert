@@ -1,4 +1,5 @@
-﻿using System.Text.Json.Serialization;
+﻿using System.Text.Json;
+using System.Text.Json.Serialization;
 using FirebaseAdmin;
 using Google.Apis.Auth.OAuth2;
 using WakeAlert.Server.Models;
@@ -28,6 +29,9 @@ if (File.Exists(firebaseKeyPath) && FirebaseApp.DefaultInstance is null)
 }
 
 builder.Services.AddSingleton<ServerDatabase>();
+builder.Services.AddSingleton<BillingStore>();
+builder.Services.AddSingleton<CryptoPayClient>();
+builder.Services.AddSingleton<BillingService>();
 builder.Services.AddSingleton<IAlertDispatcher, FcmAlertDispatcher>();
 builder.Services.AddSingleton<MarketAlertEngine>();
 
@@ -42,6 +46,11 @@ builder.Services.AddHttpClient("BlockchainRpc", client =>
     client.DefaultRequestHeaders.UserAgent.ParseAdd("WakeAlertServer/1.0");
     client.Timeout = TimeSpan.FromSeconds(15);
 });
+builder.Services.AddHttpClient("CryptoPay", client =>
+{
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("WakeAlertServer/1.0");
+    client.Timeout = TimeSpan.FromSeconds(20);
+});
 
 builder.Services.AddHostedService<BinanceMarketWorker>();
 builder.Services.AddHostedService<BybitMarketWorker>();
@@ -52,31 +61,37 @@ var app = builder.Build();
 app.UseSwagger();
 app.UseSwaggerUI();
 
-// 1. Живой статус сервера (цены и стакан по всем активным биржам и рынкам)
-app.MapGet("/api/status", (MarketAlertEngine engine) => Results.Ok(new
+// 1. Живой статус сервера
+app.MapGet("/api/status", (MarketAlertEngine engine, CryptoPayClient cryptoPay) => Results.Ok(new
 {
     Status = "Running",
     ServerTimeUtc = DateTime.UtcNow,
     FirebaseReady = FirebaseApp.DefaultInstance is not null,
+    CryptoPayReady = cryptoPay.IsConfigured,
+    CryptoPayTestnet = cryptoPay.UseTestnet,
     LastPrices = engine.LastPrices,
     Top20DepthUsd = engine.LastDepthUsd
 }));
 
-// 2. Регистрация телефона
+// 2. Регистрация телефона (PRO-статус берётся с сервера, а не на слово от клиента)
 app.MapPost("/api/devices/register", async (
     RegisterDeviceRequest req,
     ServerDatabase db,
+    BillingService billing,
     ILogger<Program> logger) =>
 {
     if (string.IsNullOrWhiteSpace(req.DeviceId))
         return Results.BadRequest(new { Error = "DeviceId is required" });
 
+    var deviceId = req.DeviceId.Trim();
+    bool serverIsPro = await billing.IsDeviceProAsync(deviceId);
+
     var device = new DeviceRegistration
     {
-        DeviceId = req.DeviceId.Trim(),
+        DeviceId = deviceId,
         FcmToken = req.FcmToken?.Trim() ?? string.Empty,
         Platform = req.Platform,
-        IsPro = req.IsPro
+        IsPro = serverIsPro
     };
 
     await db.UpsertDeviceAsync(device);
@@ -92,23 +107,45 @@ app.MapPost("/api/devices/register", async (
 app.MapGet("/api/rules/{deviceId}", async (string deviceId, ServerDatabase db) =>
     Results.Ok(await db.GetRulesByDeviceAsync(deviceId)));
 
-// 4. Создание облачного правила (Binance / Bybit, Spot / Futures, Whale)
+// 4. Создание облачного правила с серверной проверкой PRO и лимитов
 app.MapPost("/api/rules", async (
     CreateCloudRuleRequest req,
     ServerDatabase db,
+    BillingService billing,
     MarketAlertEngine engine) =>
 {
     if (string.IsNullOrWhiteSpace(req.DeviceId))
         return Results.BadRequest(new { Error = "DeviceId is required" });
 
-    bool isProFeature = req.AlertType is not (CloudAlertType.PriceAbove or CloudAlertType.PriceBelow);
-    var device = await db.GetDeviceAsync(req.DeviceId.Trim());
+    var deviceId = req.DeviceId.Trim();
+    bool isPro = await billing.IsDeviceProAsync(deviceId);
 
-    if (isProFeature && (device is null || !device.IsPro))
+    bool isProFeature = req.AlertType is not (CloudAlertType.PriceAbove or CloudAlertType.PriceBelow);
+    if (isProFeature && !isPro)
     {
         return Results.Problem(
-            title: "WakeAlert Pro required",
-            detail: $"{req.AlertType} requires WakeAlert Pro. Only PriceAbove and PriceBelow are available on Free.",
+            title: "WakeAlert PRO required",
+            detail: $"{req.AlertType} requires WakeAlert PRO. Only PriceAbove and PriceBelow are available on Free.",
+            statusCode: StatusCodes.Status402PaymentRequired);
+    }
+
+    var existingRules = await db.GetRulesByDeviceAsync(deviceId);
+    int maxTotal = isPro ? 15 : 3;
+    int maxActive = isPro ? 15 : 1;
+
+    if (existingRules.Count >= maxTotal)
+    {
+        return Results.Problem(
+            title: "Alert slots limit reached",
+            detail: $"Your plan allows up to {maxTotal} saved alerts.",
+            statusCode: StatusCodes.Status402PaymentRequired);
+    }
+
+    if (existingRules.Count(r => r.IsEnabled) >= maxActive)
+    {
+        return Results.Problem(
+            title: "Active alerts limit reached",
+            detail: $"Your plan allows up to {maxActive} active alert(s) simultaneously.",
             statusCode: StatusCodes.Status402PaymentRequired);
     }
 
@@ -126,7 +163,7 @@ app.MapPost("/api/rules", async (
 
     var rule = new CloudAlertRule
     {
-        DeviceId = req.DeviceId.Trim(),
+        DeviceId = deviceId,
         Name = string.IsNullOrWhiteSpace(req.Name)
             ? $"{req.Exchange} {req.Market} {normalizedSymbol}"
             : req.Name.Trim(),
@@ -193,5 +230,103 @@ app.MapPost("/api/devices/{deviceId}/test-push", async (
         ? Results.Ok(new { Sent = true, Info = info })
         : Results.BadRequest(new { Sent = false, Error = info });
 });
+
+// ============================================================
+// БИЛЛИНГ: CRYPTO PAY API (@CryptoBot) + КЛЮЧ ВОССТАНОВЛЕНИЯ
+// ============================================================
+
+app.MapGet("/api/billing/status/{deviceId}", async (string deviceId, BillingService billing) =>
+{
+    if (string.IsNullOrWhiteSpace(deviceId))
+        return Results.BadRequest(new { Error = "DeviceId is required" });
+
+    return Results.Ok(await billing.GetStatusAsync(deviceId));
+});
+
+app.MapPost("/api/billing/create-invoice", async (
+    CreateInvoiceRequest req,
+    BillingService billing,
+    CancellationToken ct) =>
+{
+    if (string.IsNullOrWhiteSpace(req.DeviceId))
+        return Results.BadRequest(new { Error = "DeviceId is required" });
+
+    var (data, error) = await billing.CreateInvoiceAsync(req.DeviceId, req.PlanId, ct);
+    return data is not null
+        ? Results.Ok(data)
+        : Results.BadRequest(new { Error = error });
+});
+
+app.MapGet("/api/billing/check-invoice/{invoiceId:long}", async (
+    long invoiceId,
+    BillingService billing,
+    CancellationToken ct) =>
+{
+    var (data, error) = await billing.CheckAndFulfillInvoiceAsync(invoiceId, ct);
+    return data is not null
+        ? Results.Ok(data)
+        : Results.NotFound(new { Error = error });
+});
+
+app.MapPost("/api/billing/restore", async (
+    RestoreKeyRequest req,
+    BillingService billing) =>
+{
+    if (string.IsNullOrWhiteSpace(req.DeviceId) || string.IsNullOrWhiteSpace(req.RecoveryKey))
+        return Results.BadRequest(new { Error = "DeviceId and RecoveryKey are required" });
+
+    var (status, error) = await billing.RestoreByKeyAsync(req.DeviceId, req.RecoveryKey);
+    return status is not null
+        ? Results.Ok(status)
+        : Results.BadRequest(new { Error = error });
+});
+
+// Webhook от Crypto Pay (заработает автоматически при выкате на VPS с HTTPS)
+app.MapPost("/api/billing/webhook", async (
+    HttpRequest request,
+    CryptoPayClient cryptoPay,
+    BillingService billing) =>
+{
+    using var reader = new StreamReader(request.Body);
+    var rawBody = await reader.ReadToEndAsync();
+    var signature = request.Headers["crypto-pay-api-signature"].FirstOrDefault();
+
+    if (!cryptoPay.VerifyWebhookSignature(rawBody, signature))
+        return Results.Unauthorized();
+
+    try
+    {
+        using var doc = JsonDocument.Parse(rawBody);
+        var root = doc.RootElement;
+        var updateType = root.TryGetProperty("update_type", out var ut) ? ut.GetString() : null;
+
+        if (string.Equals(updateType, "invoice_paid", StringComparison.OrdinalIgnoreCase) &&
+            root.TryGetProperty("payload", out var payloadEl) &&
+            payloadEl.TryGetProperty("invoice_id", out var idEl))
+        {
+            await billing.MarkInvoicePaidFromWebhookAsync(idEl.GetInt64());
+        }
+    }
+    catch
+    {
+        return Results.BadRequest();
+    }
+
+    return Results.Ok();
+});
+
+// Dev-переключатель Free/PRO (работает ТОЛЬКО в Development, в Production его нет)
+if (app.Environment.IsDevelopment())
+{
+    app.MapPost("/api/billing/dev-toggle", async (
+        DevToggleProRequest req,
+        BillingService billing) =>
+    {
+        if (string.IsNullOrWhiteSpace(req.DeviceId))
+            return Results.BadRequest();
+
+        return Results.Ok(await billing.DevSetProAsync(req.DeviceId, req.IsPro));
+    });
+}
 
 app.Run();

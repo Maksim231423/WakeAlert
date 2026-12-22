@@ -10,6 +10,7 @@ public partial class RuleEditorPage : ContentPage
     private readonly IRuleRepository _ruleRepository;
     private readonly IInstalledAppsService _installedAppsService;
     private readonly ICloudAlertClient _cloudClient;
+    private readonly IBillingClient _billingClient;
     private readonly AlertRule? _editingRule;
 
     private Dictionary<string, InstalledAppInfo> _appsByPackage = new(StringComparer.OrdinalIgnoreCase);
@@ -49,12 +50,14 @@ public partial class RuleEditorPage : ContentPage
         IRuleRepository ruleRepository,
         IInstalledAppsService installedAppsService,
         ICloudAlertClient cloudClient,
+        IBillingClient billingClient,
         AlertRule? editingRule = null)
     {
         InitializeComponent();
         _ruleRepository = ruleRepository;
         _installedAppsService = installedAppsService;
         _cloudClient = cloudClient;
+        _billingClient = billingClient;
         _editingRule = editingRule;
 
         var loc = LocalizationManager.Instance;
@@ -894,7 +897,7 @@ public partial class RuleEditorPage : ContentPage
                 if (opt.IsPro && !AppSettings.IsPro)
                 {
                     await CloseTriggerSheetAsync();
-                    await DisplayAlert(loc["ProRequiredTitle"], loc["ProRequiredMessage"], "OK");
+                    await Navigation.PushAsync(new ProPaywallPage(_billingClient, loc["ProRequiredMessage"]));
                     return;
                 }
 
@@ -1047,21 +1050,39 @@ public partial class RuleEditorPage : ContentPage
     {
         TriggerHaptic();
 
+        var existingRules = await _ruleRepository.GetAllAsync();
+        if (_editingRule is null && !PlanLimits.CanCreateNewRule(existingRules, AppSettings.IsPro))
+        {
+            var loc = LocalizationManager.Instance;
+            if (AppSettings.IsPro)
+                await DisplayAlert(loc["AppTitle"], loc["LimitProMaxReachedMsg"], "OK");
+            else
+                await Navigation.PushAsync(new ProPaywallPage(_billingClient, loc["LimitSlotsReachedMsg"]));
+            return;
+        }
+
+        bool canBeEnabled = PlanLimits.CanEnableRule(existingRules, _editingRule?.Id, AppSettings.IsPro);
+        if (_activeSource == RuleSourceType.CloudCrypto && !canBeEnabled)
+        {
+            await Navigation.PushAsync(new ProPaywallPage(_billingClient, LocalizationManager.Instance["LimitActiveReachedMsg"]));
+            return;
+        }
+
         switch (_activeSource)
         {
             case RuleSourceType.CloudCrypto:
                 await SaveCloudCryptoRuleAsync();
                 break;
             case RuleSourceType.IncomingCall:
-                await SaveCallRuleAsync();
+                await SaveCallRuleAsync(canBeEnabled);
                 break;
             default:
-                await SaveNotificationRuleAsync();
+                await SaveNotificationRuleAsync(canBeEnabled);
                 break;
         }
     }
 
-    private async Task SaveCallRuleAsync()
+    private async Task SaveCallRuleAsync(bool canBeEnabled)
     {
         var loc = LocalizationManager.Instance;
 
@@ -1091,7 +1112,7 @@ public partial class RuleEditorPage : ContentPage
         rule.ScheduleStart = CallStartTimePicker.Time.ToString(@"hh\:mm", CultureInfo.InvariantCulture);
         rule.ScheduleEnd = CallEndTimePicker.Time.ToString(@"hh\:mm", CultureInfo.InvariantCulture);
         rule.CooldownSeconds = _cooldownSeconds;
-        rule.IsEnabled = true;
+        rule.IsEnabled = _editingRule is null ? canBeEnabled : (_editingRule.IsEnabled && canBeEnabled);
 
         await _ruleRepository.SaveAsync(rule);
         await Navigation.PopAsync();
@@ -1105,7 +1126,7 @@ public partial class RuleEditorPage : ContentPage
         bool isProFeature = alertType is not (CloudAlertType.PriceAbove or CloudAlertType.PriceBelow);
         if (isProFeature && !AppSettings.IsPro)
         {
-            await DisplayAlert(loc["ProRequiredTitle"], loc["ProRequiredMessage"], "OK");
+            await Navigation.PushAsync(new ProPaywallPage(_billingClient, loc["ProRequiredMessage"]));
             return;
         }
 
@@ -1198,7 +1219,7 @@ public partial class RuleEditorPage : ContentPage
         return string.IsNullOrWhiteSpace(s) ? "BTC" : s;
     }
 
-    private async Task SaveNotificationRuleAsync()
+    private async Task SaveNotificationRuleAsync(bool canBeEnabled)
     {
         var loc = LocalizationManager.Instance;
 
@@ -1234,6 +1255,7 @@ public partial class RuleEditorPage : ContentPage
         rule.ScheduleStart = StartTimePicker.Time.ToString(@"hh\:mm", CultureInfo.InvariantCulture);
         rule.ScheduleEnd = EndTimePicker.Time.ToString(@"hh\:mm", CultureInfo.InvariantCulture);
         rule.CooldownSeconds = _cooldownSeconds;
+        rule.IsEnabled = _editingRule is null ? canBeEnabled : (_editingRule.IsEnabled && canBeEnabled);
 
         await _ruleRepository.SaveAsync(rule);
         await Navigation.PopAsync();

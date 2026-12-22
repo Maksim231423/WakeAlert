@@ -168,4 +168,43 @@ By checking the box below and continuing, you confirm that you understand and ac
   <data name="FilterCalls" xml:space="preserve"><value>Calls</value></data>
   <data name="FilterCrypto" xml:space="preserve"><value>Crypto</value></data>
   <data name="NoFilteredRulesText" xml:space="preserve"><value>No alerts match your search or filter</value></data>
+
+  <data name="PlanSectionTitle" xml:space="preserve"><value>Subscription</value></data>
+  <data name="PlanFreeName" xml:space="preserve"><value>WakeAlert Free</value></data>
+  <data name="PlanProName" xml:space="preserve"><value>WakeAlert PRO</value></data>
+  <data name="PlanFreeShortDesc" xml:space="preserve"><value>Up to 3 alerts • 1 active • Upgrade to unlock PRO</value></data>
+  <data name="PlanProActiveUntilFormat" xml:space="preserve"><value>Active until {0:dd MMM yyyy}</value></data>
+  <data name="UpgradeBadge" xml:space="preserve"><value>UPGRADE</value></data>
+  <data name="ProHeroTitle" xml:space="preserve"><value>Unlock full power of WakeAlert</value></data>
+  <data name="ProHeroSubtitle" xml:space="preserve"><value>Up to 15 simultaneous alerts and the full 24/7 crypto engine.</value></data>
+  <data name="CompareColFeature" xml:space="preserve"><value>Feature</value></data>
+  <data name="CompareRowSlots" xml:space="preserve"><value>Saved alerts</value></data>
+  <data name="CompareRowActive" xml:space="preserve"><value>Active at once</value></data>
+  <data name="CompareRowCrypto" xml:space="preserve"><value>Crypto 24/7</value></data>
+  <data name="CompareRowCalls" xml:space="preserve"><value>Calls &amp; Notifs</value></data>
+  <data name="CompareCryptoFree" xml:space="preserve"><value>Price only</value></data>
+  <data name="CompareCryptoPro" xml:space="preserve"><value>Full PRO</value></data>
+  <data name="ProCryptoListNote" xml:space="preserve"><value>PRO Crypto includes: Pump/Dump %, Order Book Walls &amp; Depth Spikes, Whale Wallets, Futures &amp; Liquidations.</value></data>
+  <data name="Plan1MonthTitle" xml:space="preserve"><value>1 Month</value></data>
+  <data name="Plan3MonthsTitle" xml:space="preserve"><value>3 Months</value></data>
+  <data name="PlanBestValueBadge" xml:space="preserve"><value>SAVE 20%</value></data>
+  <data name="PayWithCryptoBtn" xml:space="preserve"><value>Pay with Crypto (@CryptoBot)</value></data>
+  <data name="CheckPaymentBtn" xml:space="preserve"><value>I paid — Check status</value></data>
+  <data name="WaitingPaymentStatus" xml:space="preserve"><value>Waiting for payment in Telegram... Return here after paying.</value></data>
+  <data name="PaymentConfirmedMsg" xml:space="preserve"><value>Payment confirmed! WakeAlert PRO is now active. Save your recovery key below.</value></data>
+  <data name="RecoveryKeyTitle" xml:space="preserve"><value>Your PRO Recovery Key</value></data>
+  <data name="RecoveryKeyHint" xml:space="preserve"><value>Save this key. Use it to restore PRO if you change or reset your phone.</value></data>
+  <data name="CopyKeyBtn" xml:space="preserve"><value>Copy key</value></data>
+  <data name="CopiedToast" xml:space="preserve"><value>Copied!</value></data>
+  <data name="RestoreSectionTitle" xml:space="preserve"><value>Already have PRO? Restore by key</value></data>
+  <data name="RestoreKeyPlaceholder" xml:space="preserve"><value>WAKE-XXXX-XXXX-XXXX</value></data>
+  <data name="RestoreBtn" xml:space="preserve"><value>Restore</value></data>
+  <data name="RestoreSuccessMsg" xml:space="preserve"><value>WakeAlert PRO restored on this device!</value></data>
+  <data name="LimitSlotsReachedMsg" xml:space="preserve"><value>Free plan supports up to 3 saved alerts. Delete an old alert or upgrade to PRO (up to 15).</value></data>
+  <data name="LimitActiveReachedMsg" xml:space="preserve"><value>Free plan allows only 1 active alert at a time. Pause another alert or upgrade to PRO (up to 15 active).</value></data>
+  <data name="LimitProMaxReachedMsg" xml:space="preserve"><value>Maximum of 15 alerts reached.</value></data>
+  <data name="ApkRestrictedTitle" xml:space="preserve"><value>Installed via APK? (Android 13–15)</value></data>
+  <data name="ApkRestrictedDesc" xml:space="preserve"><value>If "Notification Access" is grayed out: tap "App Info" below → tap ⋮ (top right) → "Allow restricted settings", then return and enable it.</value></data>
+  <data name="OpenAppInfoBtn" xml:space="preserve"><value>Open App Info</value></data>
+  <data name="DebugProToggleLabel" xml:space="preserve"><value>[DEBUG] Simulate WakeAlert PRO</value></data>
 </root>

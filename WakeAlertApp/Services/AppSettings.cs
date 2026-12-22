@@ -17,6 +17,10 @@ public static class AppSettings
     private const string ServerUrlKey = "cloud_server_url";
     private const string FcmTokenKey = "cloud_fcm_token";
     private const string IsProKey = "entitlement_is_pro";
+    private const string ProExpiresKey = "entitlement_pro_expires_utc";
+    private const string RecoveryKeyPref = "entitlement_recovery_key";
+    private const string MonthPriceKey = "billing_month_price_usd";
+    private const string QuarterPriceKey = "billing_quarter_price_usd";
 
     public static int AlarmVolumePercent
     {
@@ -61,13 +65,64 @@ public static class AppSettings
         set => Preferences.Default.Set(FcmTokenKey, value ?? string.Empty);
     }
 
+    public static DateTime? ProExpiresAtUtc
+    {
+        get
+        {
+            var ticks = Preferences.Default.Get(ProExpiresKey, 0L);
+            return ticks > 0 ? new DateTime(ticks, DateTimeKind.Utc) : null;
+        }
+        set => Preferences.Default.Set(ProExpiresKey, value?.ToUniversalTime().Ticks ?? 0L);
+    }
+
+    public static string RecoveryKey
+    {
+        get => Preferences.Default.Get(RecoveryKeyPref, string.Empty);
+        set => Preferences.Default.Set(RecoveryKeyPref, (value ?? string.Empty).Trim());
+    }
+
+    public static string MonthPriceUsd
+    {
+        get => Preferences.Default.Get(MonthPriceKey, "5.00");
+        set => Preferences.Default.Set(MonthPriceKey, string.IsNullOrWhiteSpace(value) ? "5.00" : value.Trim());
+    }
+
+    public static string QuarterPriceUsd
+    {
+        get => Preferences.Default.Get(QuarterPriceKey, "12.00");
+        set => Preferences.Default.Set(QuarterPriceKey, string.IsNullOrWhiteSpace(value) ? "12.00" : value.Trim());
+    }
+
     public static bool IsPro
     {
-#if DEBUG
-        get => Preferences.Default.Get(IsProKey, true);
-#else
-        get => Preferences.Default.Get(IsProKey, false);
-#endif
+        get
+        {
+            var expires = ProExpiresAtUtc;
+            if (expires.HasValue)
+                return expires.Value > DateTime.UtcNow;
+
+            return Preferences.Default.Get(IsProKey, false);
+        }
         set => Preferences.Default.Set(IsProKey, value);
+    }
+
+    public static void ApplyServerBillingStatus(
+        bool isPro,
+        DateTime? expiresAtUtc,
+        string? recoveryKey,
+        string? monthPriceUsd = null,
+        string? quarterPriceUsd = null)
+    {
+        IsPro = isPro;
+        ProExpiresAtUtc = isPro ? expiresAtUtc : null;
+        if (!string.IsNullOrWhiteSpace(recoveryKey))
+            RecoveryKey = recoveryKey;
+        else if (!isPro)
+            RecoveryKey = string.Empty;
+
+        if (!string.IsNullOrWhiteSpace(monthPriceUsd))
+            MonthPriceUsd = monthPriceUsd;
+        if (!string.IsNullOrWhiteSpace(quarterPriceUsd))
+            QuarterPriceUsd = quarterPriceUsd;
     }
 }

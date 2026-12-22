@@ -168,4 +168,43 @@ WakeAlert — допоміжний інструмент сповіщення, я
   <data name="FilterCalls" xml:space="preserve"><value>Дзвінки</value></data>
   <data name="FilterCrypto" xml:space="preserve"><value>Крипто</value></data>
   <data name="NoFilteredRulesText" xml:space="preserve"><value>За цим запитом алерти не знайдено</value></data>
+
+  <data name="PlanSectionTitle" xml:space="preserve"><value>Тариф і підписка</value></data>
+  <data name="PlanFreeName" xml:space="preserve"><value>WakeAlert Free</value></data>
+  <data name="PlanProName" xml:space="preserve"><value>WakeAlert PRO</value></data>
+  <data name="PlanFreeShortDesc" xml:space="preserve"><value>До 3 алертів • 1 активний • Перейти на PRO</value></data>
+  <data name="PlanProActiveUntilFormat" xml:space="preserve"><value>Активна до {0:dd.MM.yyyy}</value></data>
+  <data name="UpgradeBadge" xml:space="preserve"><value>ПОКРАЩИТИ</value></data>
+  <data name="ProHeroTitle" xml:space="preserve"><value>Максимум можливостей WakeAlert</value></data>
+  <data name="ProHeroSubtitle" xml:space="preserve"><value>До 15 одночасних алертів і повний хмарний крипто-модуль 24/7.</value></data>
+  <data name="CompareColFeature" xml:space="preserve"><value>Функція</value></data>
+  <data name="CompareRowSlots" xml:space="preserve"><value>Збережено алертів</value></data>
+  <data name="CompareRowActive" xml:space="preserve"><value>Працює одночасно</value></data>
+  <data name="CompareRowCrypto" xml:space="preserve"><value>Крипто 24/7</value></data>
+  <data name="CompareRowCalls" xml:space="preserve"><value>Дзвінки та пуші</value></data>
+  <data name="CompareCryptoFree" xml:space="preserve"><value>Лише ціна</value></data>
+  <data name="CompareCryptoPro" xml:space="preserve"><value>Повний PRO</value></data>
+  <data name="ProCryptoListNote" xml:space="preserve"><value>PRO Крипто включає: Памп/Дамп %, Стінки та сплеск стакану, Гаманці китів, Ф'ючерси та Ліквідації.</value></data>
+  <data name="Plan1MonthTitle" xml:space="preserve"><value>1 місяць</value></data>
+  <data name="Plan3MonthsTitle" xml:space="preserve"><value>3 місяці</value></data>
+  <data name="PlanBestValueBadge" xml:space="preserve"><value>ВИГОДА 20%</value></data>
+  <data name="PayWithCryptoBtn" xml:space="preserve"><value>Оплатити криптою (@CryptoBot)</value></data>
+  <data name="CheckPaymentBtn" xml:space="preserve"><value>Я оплатив — Перевірити</value></data>
+  <data name="WaitingPaymentStatus" xml:space="preserve"><value>Очікуємо оплату в Telegram... Після оплати поверніться в додаток.</value></data>
+  <data name="PaymentConfirmedMsg" xml:space="preserve"><value>Оплату підтверджено! WakeAlert PRO активовано. Збережіть ваш ключ відновлення нижче.</value></data>
+  <data name="RecoveryKeyTitle" xml:space="preserve"><value>Ваш ключ відновлення PRO</value></data>
+  <data name="RecoveryKeyHint" xml:space="preserve"><value>Збережіть цей ключ — з ним можна перенести PRO на новий телефон.</value></data>
+  <data name="CopyKeyBtn" xml:space="preserve"><value>Скопіювати</value></data>
+  <data name="CopiedToast" xml:space="preserve"><value>Скопійовано!</value></data>
+  <data name="RestoreSectionTitle" xml:space="preserve"><value>Вже є PRO? Відновити за ключем</value></data>
+  <data name="RestoreKeyPlaceholder" xml:space="preserve"><value>WAKE-XXXX-XXXX-XXXX</value></data>
+  <data name="RestoreBtn" xml:space="preserve"><value>Відновити</value></data>
+  <data name="RestoreSuccessMsg" xml:space="preserve"><value>WakeAlert PRO успішно відновлено на цьому пристрої!</value></data>
+  <data name="LimitSlotsReachedMsg" xml:space="preserve"><value>У безкоштовній версії доступно до 3 збережених алертів. Видаліть старий або перейдіть на PRO (до 15).</value></data>
+  <data name="LimitActiveReachedMsg" xml:space="preserve"><value>У безкоштовній версії може працювати лише 1 алерт одночасно. Вимкніть інший або перейдіть на PRO (до 15).</value></data>
+  <data name="LimitProMaxReachedMsg" xml:space="preserve"><value>Досягнуто ліміт у 15 алертів.</value></data>
+  <data name="ApkRestrictedTitle" xml:space="preserve"><value>Встановлювали з APK? (Android 13–15)</value></data>
+  <data name="ApkRestrictedDesc" xml:space="preserve"><value>Якщо «Доступ до сповіщень» сірий: натисніть «Про додаток» → три крапки ⋮ вгорі праворуч → «Дозволити обмежені налаштування», потім поверніться і увімкніть.</value></data>
+  <data name="OpenAppInfoBtn" xml:space="preserve"><value>Про додаток</value></data>
+  <data name="DebugProToggleLabel" xml:space="preserve"><value>[DEBUG] Режим WakeAlert PRO</value></data>
 </root>

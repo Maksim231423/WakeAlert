@@ -13,6 +13,7 @@ public partial class MainPage : ContentPage
     private readonly IInstalledAppsService _installedAppsService;
     private readonly ICloudAlertClient _cloudClient;
     private readonly IPushTokenService _pushTokenService;
+    private readonly IBillingClient _billingClient;
 
     private Window? _attachedWindow;
     private CancellationTokenSource? _pulseCts;
@@ -27,7 +28,8 @@ public partial class MainPage : ContentPage
         IRuleRepository ruleRepository,
         IInstalledAppsService installedAppsService,
         ICloudAlertClient cloudClient,
-        IPushTokenService pushTokenService)
+        IPushTokenService pushTokenService,
+        IBillingClient billingClient)
     {
         InitializeComponent();
         _sirenService = sirenService;
@@ -36,6 +38,7 @@ public partial class MainPage : ContentPage
         _installedAppsService = installedAppsService;
         _cloudClient = cloudClient;
         _pushTokenService = pushTokenService;
+        _billingClient = billingClient;
 
         _sirenService.StateChanged += OnSirenStateChanged;
         LocalizationManager.Instance.LanguageChanged += OnLanguageChanged;
@@ -82,6 +85,7 @@ public partial class MainPage : ContentPage
         }
 
         _ = _pushTokenService.SyncTokenWithServerAsync();
+        _ = _billingClient.SyncStatusAsync();
         await LoadRulesAsync();
         StartPulseAnimation();
     }
@@ -473,6 +477,18 @@ public partial class MainPage : ContentPage
             TriggerHaptic();
             var newValue = args.Value;
 
+            // Проверка лимита одновременно активных правил (Free: 1 / PRO: 15)
+            if (newValue && !PlanLimits.CanEnableRule(_rules, rule.Id, AppSettings.IsPro))
+            {
+                suppressToggleEvent = true;
+                toggle.IsToggled = false;
+                suppressToggleEvent = false;
+
+                var loc = LocalizationManager.Instance;
+                await Navigation.PushAsync(new ProPaywallPage(_billingClient, loc["LimitActiveReachedMsg"]));
+                return;
+            }
+
             if (rule.SourceType == RuleSourceType.CloudCrypto &&
                 cloudConfig?.ServerRuleId is int serverId)
             {
@@ -502,7 +518,7 @@ public partial class MainPage : ContentPage
         async void OpenEditor(object? _, TappedEventArgs __)
         {
             TriggerHaptic();
-            await Navigation.PushAsync(new RuleEditorPage(_ruleRepository, _installedAppsService, _cloudClient, rule));
+            await Navigation.PushAsync(new RuleEditorPage(_ruleRepository, _installedAppsService, _cloudClient, _billingClient, rule));
         }
 
         var textTap = new TapGestureRecognizer();
@@ -518,6 +534,21 @@ public partial class MainPage : ContentPage
         cardGrid.Add(toggle, 2, 0);
 
         return cardBorder;
+    }
+
+    private async Task OpenNewRuleEditorWithLimitCheckAsync()
+    {
+        if (!PlanLimits.CanCreateNewRule(_rules, AppSettings.IsPro))
+        {
+            var loc = LocalizationManager.Instance;
+            if (AppSettings.IsPro)
+                await DisplayAlert(loc["AppTitle"], loc["LimitProMaxReachedMsg"], "OK");
+            else
+                await Navigation.PushAsync(new ProPaywallPage(_billingClient, loc["LimitSlotsReachedMsg"]));
+            return;
+        }
+
+        await Navigation.PushAsync(new RuleEditorPage(_ruleRepository, _installedAppsService, _cloudClient, _billingClient));
     }
 
     private static List<string> GetCallChannelLabels(CallRuleConfig callCfg)
@@ -589,7 +620,7 @@ public partial class MainPage : ContentPage
     private async void OnSettingsTapped(object? sender, TappedEventArgs e)
     {
         TriggerHaptic();
-        await Navigation.PushAsync(new SettingsPage(_sirenService, _permissionsService));
+        await Navigation.PushAsync(new SettingsPage(_sirenService, _permissionsService, _billingClient));
     }
 
     private async void OnGuardCardTapped(object? sender, TappedEventArgs e)
@@ -597,20 +628,20 @@ public partial class MainPage : ContentPage
         if (!HasAllPermissions())
         {
             TriggerHaptic();
-            await Navigation.PushAsync(new SettingsPage(_sirenService, _permissionsService));
+            await Navigation.PushAsync(new SettingsPage(_sirenService, _permissionsService, _billingClient));
         }
     }
 
     private async void OnFabTapped(object? sender, TappedEventArgs e)
     {
         TriggerHaptic();
-        await Navigation.PushAsync(new RuleEditorPage(_ruleRepository, _installedAppsService, _cloudClient));
+        await OpenNewRuleEditorWithLimitCheckAsync();
     }
 
     private async void OnAddRuleClicked(object? sender, EventArgs e)
     {
         TriggerHaptic();
-        await Navigation.PushAsync(new RuleEditorPage(_ruleRepository, _installedAppsService, _cloudClient));
+        await OpenNewRuleEditorWithLimitCheckAsync();
     }
 
     private async void OnStopSirenClicked(object? sender, EventArgs e)

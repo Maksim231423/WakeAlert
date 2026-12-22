@@ -7,15 +7,25 @@ public partial class SettingsPage : ContentPage
 {
     private readonly ISirenService _sirenService;
     private readonly IAlarmPermissionsService _permissionsService;
+    private readonly IBillingClient _billingClient;
     private CancellationTokenSource? _countdownCts;
     private Window? _attachedWindow;
     private bool _isLoadingVolume;
+    private bool _suppressDebugSwitch;
 
-    public SettingsPage(ISirenService sirenService, IAlarmPermissionsService permissionsService)
+    public SettingsPage(
+        ISirenService sirenService,
+        IAlarmPermissionsService permissionsService,
+        IBillingClient billingClient)
     {
         InitializeComponent();
         _sirenService = sirenService;
         _permissionsService = permissionsService;
+        _billingClient = billingClient;
+
+#if DEBUG
+        DebugProCard.IsVisible = true;
+#endif
 
         Loaded += OnPageLoaded;
         Unloaded += OnPageUnloaded;
@@ -45,7 +55,7 @@ public partial class SettingsPage : ContentPage
     private void OnWindowActivated(object? sender, EventArgs e) =>
         MainThread.BeginInvokeOnMainThread(RefreshPermissionsUi);
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
         _sirenService.StateChanged += OnSirenStateChanged;
@@ -53,6 +63,7 @@ public partial class SettingsPage : ContentPage
 
         RefreshLanguageButtons();
         RefreshPermissionsUi();
+        RefreshPlanBannerUi();
         UpdateTestUi(_sirenService.IsPlaying);
 
         _isLoadingVolume = true;
@@ -60,6 +71,9 @@ public partial class SettingsPage : ContentPage
         VolumeSlider.Value = savedVolume;
         VolumeValueLabel.Text = $"{savedVolume}%";
         _isLoadingVolume = false;
+
+        await _billingClient.SyncStatusAsync();
+        RefreshPlanBannerUi();
     }
 
     protected override void OnDisappearing()
@@ -75,8 +89,71 @@ public partial class SettingsPage : ContentPage
         {
             RefreshLanguageButtons();
             RefreshPermissionsUi();
+            RefreshPlanBannerUi();
             UpdateTestUi(_sirenService.IsPlaying);
         });
+    }
+
+    private void RefreshPlanBannerUi()
+    {
+        var loc = LocalizationManager.Instance;
+        bool isPro = AppSettings.IsPro;
+
+        if (isPro)
+        {
+            PlanBannerCard.BackgroundColor = Color.FromArgb("#06281E");
+            PlanBannerCard.Stroke = Color.FromArgb("#059669");
+            PlanBannerTitle.Text = loc["PlanProName"];
+            var until = AppSettings.ProExpiresAtUtc?.ToLocalTime() ?? DateTime.Now.AddDays(30);
+            PlanBannerSubtitle.Text = string.Format(loc["PlanProActiveUntilFormat"], until);
+
+            PlanBannerPill.BackgroundColor = Color.FromArgb("#065F46");
+            PlanBannerPill.Stroke = Color.FromArgb("#10B981");
+            PlanBannerPillLabel.Text = "PRO";
+            PlanBannerPillLabel.TextColor = Color.FromArgb("#34D399");
+        }
+        else
+        {
+            PlanBannerCard.BackgroundColor = Color.FromArgb("#151C2B");
+            PlanBannerCard.Stroke = Color.FromArgb("#334155");
+            PlanBannerTitle.Text = loc["PlanFreeName"];
+            PlanBannerSubtitle.Text = loc["PlanFreeShortDesc"];
+
+            PlanBannerPill.BackgroundColor = Color.FromArgb("#451A03");
+            PlanBannerPill.Stroke = Color.FromArgb("#B45309");
+            PlanBannerPillLabel.Text = loc["UpgradeBadge"];
+            PlanBannerPillLabel.TextColor = Color.FromArgb("#FBBF24");
+        }
+
+#if DEBUG
+        _suppressDebugSwitch = true;
+        DebugProSwitch.IsToggled = isPro;
+        _suppressDebugSwitch = false;
+#endif
+    }
+
+    private async void OnOpenPaywallTapped(object? sender, TappedEventArgs e)
+    {
+        TriggerHaptic();
+        await Navigation.PushAsync(new ProPaywallPage(_billingClient));
+    }
+
+    private async void OnDebugProToggled(object? sender, ToggledEventArgs e)
+    {
+        if (_suppressDebugSwitch) return;
+        TriggerHaptic();
+
+        bool ok = await _billingClient.DevToggleProAsync(e.Value);
+        if (!ok)
+        {
+            // Офлайн-фоллбэк, если сервер сейчас не запущен
+            AppSettings.ApplyServerBillingStatus(
+                e.Value,
+                e.Value ? DateTime.UtcNow.AddDays(30) : null,
+                e.Value ? "WAKE-DEV0-TEST-0001" : null);
+        }
+
+        RefreshPlanBannerUi();
     }
 
     private void RefreshLanguageButtons()
@@ -95,9 +172,13 @@ public partial class SettingsPage : ContentPage
 
     private void RefreshPermissionsUi()
     {
+        bool hasListener = _permissionsService.HasNotificationListenerAccess();
         SetBadge(NotifBadge, NotifBadgeLabel, _permissionsService.HasNotificationPermission());
         SetBadge(FullScreenBadge, FullScreenBadgeLabel, _permissionsService.CanUseFullScreenIntent());
-        SetBadge(ListenerBadge, ListenerBadgeLabel, _permissionsService.HasNotificationListenerAccess());
+        SetBadge(ListenerBadge, ListenerBadgeLabel, hasListener);
+
+        // Показываем подсказку про ограниченные настройки APK, только пока доступ не выдан
+        ApkRestrictedHintCard.IsVisible = !hasListener && OperatingSystem.IsAndroidVersionAtLeast(33);
     }
 
     private static void SetBadge(Border badge, Label label, bool granted)
@@ -115,6 +196,12 @@ public partial class SettingsPage : ContentPage
             label.TextColor = Color.FromArgb("#FBBF24");
             label.Text = loc["RequiredBadge"];
         }
+    }
+
+    private void OnOpenAppInfoClicked(object? sender, EventArgs e)
+    {
+        TriggerHaptic();
+        AppInfo.Current.ShowSettingsUI();
     }
 
     private async void OnBackTapped(object? sender, TappedEventArgs e)

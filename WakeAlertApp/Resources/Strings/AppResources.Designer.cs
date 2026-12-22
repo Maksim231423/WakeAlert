@@ -88,6 +88,24 @@ namespace WakeAlertApp.Resources.Strings {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на If &quot;Notification Access&quot; is grayed out: tap &quot;App Info&quot; below → tap ⋮ (top right) → &quot;Allow restricted settings&quot;, then return and enable it..
+        /// </summary>
+        internal static string ApkRestrictedDesc {
+            get {
+                return ResourceManager.GetString("ApkRestrictedDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Installed via APK? (Android 13–15).
+        /// </summary>
+        internal static string ApkRestrictedTitle {
+            get {
+                return ResourceManager.GetString("ApkRestrictedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на WakeAlert.
         /// </summary>
         internal static string AppTitle {
@@ -169,11 +187,83 @@ namespace WakeAlertApp.Resources.Strings {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на I paid — Check status.
+        /// </summary>
+        internal static string CheckPaymentBtn {
+            get {
+                return ResourceManager.GetString("CheckPaymentBtn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Close.
         /// </summary>
         internal static string CloseButton {
             get {
                 return ResourceManager.GetString("CloseButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Feature.
+        /// </summary>
+        internal static string CompareColFeature {
+            get {
+                return ResourceManager.GetString("CompareColFeature", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Price only.
+        /// </summary>
+        internal static string CompareCryptoFree {
+            get {
+                return ResourceManager.GetString("CompareCryptoFree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Full PRO.
+        /// </summary>
+        internal static string CompareCryptoPro {
+            get {
+                return ResourceManager.GetString("CompareCryptoPro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Active at once.
+        /// </summary>
+        internal static string CompareRowActive {
+            get {
+                return ResourceManager.GetString("CompareRowActive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Calls &amp; Notifs.
+        /// </summary>
+        internal static string CompareRowCalls {
+            get {
+                return ResourceManager.GetString("CompareRowCalls", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Crypto 24/7.
+        /// </summary>
+        internal static string CompareRowCrypto {
+            get {
+                return ResourceManager.GetString("CompareRowCrypto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Saved alerts.
+        /// </summary>
+        internal static string CompareRowSlots {
+            get {
+                return ResourceManager.GetString("CompareRowSlots", resourceCulture);
             }
         }
         
@@ -201,6 +291,24 @@ namespace WakeAlertApp.Resources.Strings {
         internal static string CooldownLabel {
             get {
                 return ResourceManager.GetString("CooldownLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Copied!.
+        /// </summary>
+        internal static string CopiedToast {
+            get {
+                return ResourceManager.GetString("CopiedToast", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Copy key.
+        /// </summary>
+        internal static string CopyKeyBtn {
+            get {
+                return ResourceManager.GetString("CopyKeyBtn", resourceCulture);
             }
         }
         
@@ -408,6 +516,15 @@ namespace WakeAlertApp.Resources.Strings {
         internal static string CryptoWindowLabel {
             get {
                 return ResourceManager.GetString("CryptoWindowLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на [DEBUG] Simulate WakeAlert PRO.
+        /// </summary>
+        internal static string DebugProToggleLabel {
+            get {
+                return ResourceManager.GetString("DebugProToggleLabel", resourceCulture);
             }
         }
         
@@ -691,6 +808,33 @@ namespace WakeAlertApp.Resources.Strings {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Free plan allows only 1 active alert at a time. Pause another alert or upgrade to PRO (up to 15 active)..
+        /// </summary>
+        internal static string LimitActiveReachedMsg {
+            get {
+                return ResourceManager.GetString("LimitActiveReachedMsg", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Maximum of 15 alerts reached..
+        /// </summary>
+        internal static string LimitProMaxReachedMsg {
+            get {
+                return ResourceManager.GetString("LimitProMaxReachedMsg", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Free plan supports up to 3 saved alerts. Delete an old alert or upgrade to PRO (up to 15)..
+        /// </summary>
+        internal static string LimitSlotsReachedMsg {
+            get {
+                return ResourceManager.GetString("LimitSlotsReachedMsg", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Loading installed apps....
         /// </summary>
         internal static string LoadingAppsText {
@@ -790,6 +934,33 @@ namespace WakeAlertApp.Resources.Strings {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Open App Info.
+        /// </summary>
+        internal static string OpenAppInfoBtn {
+            get {
+                return ResourceManager.GetString("OpenAppInfoBtn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Payment confirmed! WakeAlert PRO is now active. Save your recovery key below..
+        /// </summary>
+        internal static string PaymentConfirmedMsg {
+            get {
+                return ResourceManager.GetString("PaymentConfirmedMsg", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Pay with Crypto (@CryptoBot).
+        /// </summary>
+        internal static string PayWithCryptoBtn {
+            get {
+                return ResourceManager.GetString("PayWithCryptoBtn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на 2. Allow over lock screen.
         /// </summary>
         internal static string PermFullScreen {
@@ -862,6 +1033,105 @@ namespace WakeAlertApp.Resources.Strings {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на 1 Month.
+        /// </summary>
+        internal static string Plan1MonthTitle {
+            get {
+                return ResourceManager.GetString("Plan1MonthTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на 3 Months.
+        /// </summary>
+        internal static string Plan3MonthsTitle {
+            get {
+                return ResourceManager.GetString("Plan3MonthsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на SAVE 20%.
+        /// </summary>
+        internal static string PlanBestValueBadge {
+            get {
+                return ResourceManager.GetString("PlanBestValueBadge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на WakeAlert Free.
+        /// </summary>
+        internal static string PlanFreeName {
+            get {
+                return ResourceManager.GetString("PlanFreeName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Up to 3 alerts • 1 active • Upgrade to unlock PRO.
+        /// </summary>
+        internal static string PlanFreeShortDesc {
+            get {
+                return ResourceManager.GetString("PlanFreeShortDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Active until {0:dd MMM yyyy}.
+        /// </summary>
+        internal static string PlanProActiveUntilFormat {
+            get {
+                return ResourceManager.GetString("PlanProActiveUntilFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на WakeAlert PRO.
+        /// </summary>
+        internal static string PlanProName {
+            get {
+                return ResourceManager.GetString("PlanProName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Subscription.
+        /// </summary>
+        internal static string PlanSectionTitle {
+            get {
+                return ResourceManager.GetString("PlanSectionTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на PRO Crypto includes: Pump/Dump %, Order Book Walls &amp; Depth Spikes, Whale Wallets, Futures &amp; Liquidations..
+        /// </summary>
+        internal static string ProCryptoListNote {
+            get {
+                return ResourceManager.GetString("ProCryptoListNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Up to 15 simultaneous alerts and the full 24/7 crypto engine..
+        /// </summary>
+        internal static string ProHeroSubtitle {
+            get {
+                return ResourceManager.GetString("ProHeroSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Unlock full power of WakeAlert.
+        /// </summary>
+        internal static string ProHeroTitle {
+            get {
+                return ResourceManager.GetString("ProHeroTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на This trigger is part of WakeAlert PRO. On Free, Price Above and Price Below are available..
         /// </summary>
         internal static string ProRequiredMessage {
@@ -880,11 +1150,65 @@ namespace WakeAlertApp.Resources.Strings {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Save this key. Use it to restore PRO if you change or reset your phone..
+        /// </summary>
+        internal static string RecoveryKeyHint {
+            get {
+                return ResourceManager.GetString("RecoveryKeyHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Your PRO Recovery Key.
+        /// </summary>
+        internal static string RecoveryKeyTitle {
+            get {
+                return ResourceManager.GetString("RecoveryKeyTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Required.
         /// </summary>
         internal static string RequiredBadge {
             get {
                 return ResourceManager.GetString("RequiredBadge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Restore.
+        /// </summary>
+        internal static string RestoreBtn {
+            get {
+                return ResourceManager.GetString("RestoreBtn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на WAKE-XXXX-XXXX-XXXX.
+        /// </summary>
+        internal static string RestoreKeyPlaceholder {
+            get {
+                return ResourceManager.GetString("RestoreKeyPlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Already have PRO? Restore by key.
+        /// </summary>
+        internal static string RestoreSectionTitle {
+            get {
+                return ResourceManager.GetString("RestoreSectionTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на WakeAlert PRO restored on this device!.
+        /// </summary>
+        internal static string RestoreSuccessMsg {
+            get {
+                return ResourceManager.GetString("RestoreSuccessMsg", resourceCulture);
             }
         }
         
@@ -1186,6 +1510,15 @@ namespace WakeAlertApp.Resources.Strings {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на UPGRADE.
+        /// </summary>
+        internal static string UpgradeBadge {
+            get {
+                return ResourceManager.GetString("UpgradeBadge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на I have read and agree to the User Agreement.
         /// </summary>
         internal static string UserAgreementAcceptCheck {
@@ -1243,6 +1576,15 @@ namespace WakeAlertApp.Resources.Strings {
         internal static string VolumeHeader {
             get {
                 return ResourceManager.GetString("VolumeHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Waiting for payment in Telegram... Return here after paying..
+        /// </summary>
+        internal static string WaitingPaymentStatus {
+            get {
+                return ResourceManager.GetString("WaitingPaymentStatus", resourceCulture);
             }
         }
         

@@ -23,6 +23,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IInstalledAppsService, AndroidInstalledAppsService>();
         builder.Services.AddSingleton<ICloudAlertClient, CloudAlertClient>();
         builder.Services.AddSingleton<IPushTokenService, AndroidPushTokenService>();
+        builder.Services.AddSingleton<IBillingClient, BillingClient>();
 
 #endif
 
