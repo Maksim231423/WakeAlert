@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:services="clr-namespace:WakeAlertApp.Services"
+             x:Class="WakeAlertApp.Pages.DonatePage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#0B0E14">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Шапка -->
+        <Grid Grid.Row="0" ColumnDefinitions="44,*,44" Padding="16,14,16,10">
+            <Border Grid.Column="0"
+                    WidthRequest="40" HeightRequest="40"
+                    StrokeShape="RoundRectangle 12"
+                    BackgroundColor="#131822"
+                    Stroke="#242D3D" StrokeThickness="1">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnBackTapped" />
+                </Border.GestureRecognizers>
+                <Path Data="M19,12 H5 M12,19 L5,12 L12,5"
+                      Stroke="#F8FAFC" StrokeThickness="2"
+                      StrokeLineCap="Round" StrokeLineJoin="Round"
+                      Aspect="Uniform" WidthRequest="18" HeightRequest="18"
+                      HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+
+            <Label Grid.Column="1"
+                   Text="{Binding [DonatePageTitle], Source={x:Static services:LocalizationManager.Instance}}"
+                   FontSize="19" FontAttributes="Bold"
+                   TextColor="#F8FAFC"
+                   HorizontalOptions="Center" VerticalOptions="Center" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20,8,20,36" Spacing="20">
+
+                <!-- Hero -->
+                <VerticalStackLayout Spacing="6" Margin="2,0">
+                    <Label Text="{Binding [DonateHeroTitle], Source={x:Static services:LocalizationManager.Instance}}"
+                           FontSize="22" FontAttributes="Bold" TextColor="#F8FAFC" />
+                    <Label Text="{Binding [DonateHeroSubtitle], Source={x:Static services:LocalizationManager.Instance}}"
+                           FontSize="13" TextColor="#94A3B8" LineHeight="1.3" />
+                </VerticalStackLayout>
+
+                <!-- 1. Быстрый донат через @CryptoBot -->
+                <Border x:Name="CryptoBotDonateCard"
+                        StrokeShape="RoundRectangle 20"
+                        BackgroundColor="#131822"
+                        Stroke="#242D3D" StrokeThickness="1"
+                        Padding="16">
+                    <VerticalStackLayout Spacing="12">
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="{Binding [DonateQuickCryptoHeader], Source={x:Static services:LocalizationManager.Instance}}"
+                                   FontSize="15" FontAttributes="Bold" TextColor="#F8FAFC" />
+                            <Label Text="{Binding [DonateQuickCryptoDesc], Source={x:Static services:LocalizationManager.Instance}}"
+                                   FontSize="12" TextColor="#94A3B8" LineHeight="1.25" />
+                        </VerticalStackLayout>
+
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                            <Button x:Name="Donate2Btn" Grid.Column="0"
+                                    Text="$2"
+                                    HeightRequest="48" CornerRadius="14"
+                                    BackgroundColor="#1E293B" TextColor="#F8FAFC"
+                                    BorderColor="#334155" BorderWidth="1"
+                                    FontSize="16" FontAttributes="Bold"
+                                    Clicked="OnDonate2Clicked" />
+                            <Button x:Name="Donate5Btn" Grid.Column="1"
+                                    Text="$5"
+                                    HeightRequest="48" CornerRadius="14"
+                                    BackgroundColor="#253248" TextColor="#F8FAFC"
+                                    BorderColor="#4E678E" BorderWidth="1.2"
+                                    FontSize="16" FontAttributes="Bold"
+                                    Clicked="OnDonate5Clicked" />
+                            <Button x:Name="Donate10Btn" Grid.Column="2"
+                                    Text="$10"
+                                    HeightRequest="48" CornerRadius="14"
+                                    BackgroundColor="#1E293B" TextColor="#F8FAFC"
+                                    BorderColor="#334155" BorderWidth="1"
+                                    FontSize="16" FontAttributes="Bold"
+                                    Clicked="OnDonate10Clicked" />
+                        </Grid>
+
+                        <Label x:Name="TestnetNoticeLabel"
+                               IsVisible="False"
+                               Text="TESTNET MODE (@CryptoTestnetBot)"
+                               FontSize="11" FontAttributes="Bold" TextColor="#64748B"
+                               HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- 2. Прямые переводы на кошельки Trust Wallet -->
+                <VerticalStackLayout Spacing="10">
+                    <VerticalStackLayout Spacing="3" Margin="4,0,0,0">
+                        <Label Text="{Binding [DonateDirectHeader], Source={x:Static services:LocalizationManager.Instance}}"
+                               FontSize="14" FontAttributes="Bold" TextColor="#94A3B8" />
+                        <Label Text="{Binding [DonateDirectDesc], Source={x:Static services:LocalizationManager.Instance}}"
+                               FontSize="12" TextColor="#64748B" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout x:Name="WalletsListContainer" Spacing="10" />
+
+                    <Label x:Name="NoWalletsLabel"
+                           IsVisible="False"
+                           Text="{Binding [DonateNoWalletsMsg], Source={x:Static services:LocalizationManager.Instance}}"
+                           FontSize="13" TextColor="#64748B" Margin="4,6" />
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

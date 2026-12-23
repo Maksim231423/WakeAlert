@@ -23,6 +23,7 @@ public partial class RuleEditorPage : ContentPage
     private CloudAlertType _selectedCryptoType = CloudAlertType.PriceAbove;
     private CryptoExchange _selectedExchange = CryptoExchange.Binance;
     private MarketType _selectedMarket = MarketType.Spot;
+    private AlertSideFilter _selectedSide = AlertSideFilter.Any;
     private int _cooldownSeconds = 60;
     private int _windowMinutes = 5;
     private bool _isOverlayAnimating;
@@ -41,6 +42,7 @@ public partial class RuleEditorPage : ContentPage
         new(CloudAlertType.PriceAbove, "CryptoTypePriceAbove", "CryptoDescPriceAbove", "↗", "#064E3B", "#34D399", false),
         new(CloudAlertType.PriceBelow, "CryptoTypePriceBelow", "CryptoDescPriceBelow", "↘", "#450A0A", "#F87171", false),
         new(CloudAlertType.PumpDumpPercent, "CryptoTypePumpDump", "CryptoDescPumpDump", "⚡", "#451A03", "#FBBF24", true),
+        new(CloudAlertType.Liquidation, "CryptoTypeLiquidation", "CryptoDescLiquidation", "🔥", "#4C0519", "#FB7185", true),
         new(CloudAlertType.OrderBookWallUsd, "CryptoTypeWall", "CryptoDescWall", "▤", "#1E1B4B", "#A5B4FC", true),
         new(CloudAlertType.OrderBookVolumeSpike, "CryptoTypeDepthSpike", "CryptoDescDepthSpike", "▲", "#172554", "#60A5FA", true),
         new(CloudAlertType.WhaleWalletMove, "CryptoTypeWhale", "CryptoDescWhale", "🐋", "#083344", "#22D3EE", true)
@@ -72,6 +74,7 @@ public partial class RuleEditorPage : ContentPage
         PopulateFromEditingRule();
         UpdateCryptoDynamicFields();
         RefreshMarketButtons();
+        RefreshSideButtons();
         RefreshCooldownButtons();
         RefreshWindowButtons();
         RefreshCallChannelButtons();
@@ -154,7 +157,8 @@ public partial class RuleEditorPage : ContentPage
             {
                 _selectedCryptoType = cfg.AlertType;
                 _selectedExchange = cfg.Exchange;
-                _selectedMarket = cfg.Market;
+                _selectedMarket = cfg.AlertType == CloudAlertType.Liquidation ? MarketType.Futures : cfg.Market;
+                _selectedSide = cfg.SideFilter;
 
                 if (cfg.AlertType == CloudAlertType.WhaleWalletMove)
                 {
@@ -167,6 +171,9 @@ public partial class RuleEditorPage : ContentPage
                 }
 
                 CryptoTargetEntry.Text = cfg.TargetValue.ToString(CultureInfo.InvariantCulture);
+                if (cfg.TargetPrice > 0)
+                    CryptoWallPriceEntry.Text = cfg.TargetPrice.ToString(CultureInfo.InvariantCulture);
+
                 _windowMinutes = cfg.WindowMinutes > 0 ? cfg.WindowMinutes : 5;
             }
             return;
@@ -480,7 +487,6 @@ public partial class RuleEditorPage : ContentPage
         var loc = LocalizationManager.Instance;
         ExchangeSheetList.Children.Clear();
 
-        // Установленные биржи показываем выше в списке
         var ordered = ExchangeCatalog.All
             .OrderByDescending(ex => ExchangeCatalog.FindInstalledApp(ex, _appsByPackage) is not null)
             .ThenByDescending(ex => ex.IsMonitoringSupported)
@@ -504,7 +510,6 @@ public partial class RuleEditorPage : ContentPage
                 Padding = new Thickness(12, 12)
             };
 
-            // Иконка: реальная для установленной биржи, запасная для неустановленной
             View iconView;
             if (isInstalled && installedApp!.HasIcon)
             {
@@ -564,7 +569,6 @@ public partial class RuleEditorPage : ContentPage
                 MaxLines = 2
             });
 
-            // Правая часть карточки: галочка / кнопка «Выбрать» / бейдж СКОРО
             View rightView;
             if (!ex.IsMonitoringSupported)
             {
@@ -723,13 +727,64 @@ public partial class RuleEditorPage : ContentPage
         }
     }
 
-    private void OnMarketSpotClicked(object? sender, EventArgs e) { TriggerHaptic(); _selectedMarket = MarketType.Spot; RefreshMarketButtons(); }
-    private void OnMarketFuturesClicked(object? sender, EventArgs e) { TriggerHaptic(); _selectedMarket = MarketType.Futures; RefreshMarketButtons(); }
+    private void OnMarketSpotClicked(object? sender, EventArgs e)
+    {
+        if (_selectedCryptoType == CloudAlertType.Liquidation)
+            return;
+
+        TriggerHaptic();
+        _selectedMarket = MarketType.Spot;
+        RefreshMarketButtons();
+    }
+
+    private void OnMarketFuturesClicked(object? sender, EventArgs e)
+    {
+        TriggerHaptic();
+        _selectedMarket = MarketType.Futures;
+        RefreshMarketButtons();
+    }
 
     private void RefreshMarketButtons()
     {
+        bool isLiquidation = _selectedCryptoType == CloudAlertType.Liquidation;
+        if (isLiquidation)
+            _selectedMarket = MarketType.Futures;
+
+        MarketSpotBtn.IsEnabled = !isLiquidation;
+        MarketSpotBtn.Opacity = isLiquidation ? 0.35 : 1.0;
+        LiquidationFuturesHintLabel.IsVisible = isLiquidation;
+
         StyleChip(MarketSpotBtn, _selectedMarket == MarketType.Spot);
         StyleChip(MarketFuturesBtn, _selectedMarket == MarketType.Futures);
+    }
+
+    // ============================================================
+    // ВЫБОР СТОРОНЫ (ЛОНГ/ШОРТ ИЛИ ПОКУПКА/ПРОДАЖА)
+    // ============================================================
+    private void OnSideAnyClicked(object? sender, EventArgs e) { TriggerHaptic(); _selectedSide = AlertSideFilter.Any; RefreshSideButtons(); }
+    private void OnSideLongBuyClicked(object? sender, EventArgs e) { TriggerHaptic(); _selectedSide = AlertSideFilter.LongOrBuy; RefreshSideButtons(); }
+    private void OnSideShortSellClicked(object? sender, EventArgs e) { TriggerHaptic(); _selectedSide = AlertSideFilter.ShortOrSell; RefreshSideButtons(); }
+
+    private void RefreshSideButtons()
+    {
+        var loc = LocalizationManager.Instance;
+        bool isLiq = _selectedCryptoType == CloudAlertType.Liquidation;
+
+        SideAnyBtn.Text = loc["SideAny"];
+        SideLongBuyBtn.Text = isLiq ? loc["SideLong"] : loc["SideBuy"];
+        SideShortSellBtn.Text = isLiq ? loc["SideShort"] : loc["SideSell"];
+
+        StyleChip(SideAnyBtn, _selectedSide == AlertSideFilter.Any);
+
+        SideLongBuyBtn.BackgroundColor = _selectedSide == AlertSideFilter.LongOrBuy ? Color.FromArgb("#064E3B") : Color.FromArgb("#131822");
+        SideLongBuyBtn.TextColor = _selectedSide == AlertSideFilter.LongOrBuy ? Color.FromArgb("#34D399") : Color.FromArgb("#94A3B8");
+        SideLongBuyBtn.BorderColor = _selectedSide == AlertSideFilter.LongOrBuy ? Color.FromArgb("#10B981") : Color.FromArgb("#242D3D");
+        SideLongBuyBtn.BorderWidth = 1;
+
+        SideShortSellBtn.BackgroundColor = _selectedSide == AlertSideFilter.ShortOrSell ? Color.FromArgb("#450A0A") : Color.FromArgb("#131822");
+        SideShortSellBtn.TextColor = _selectedSide == AlertSideFilter.ShortOrSell ? Color.FromArgb("#FCA5A5") : Color.FromArgb("#94A3B8");
+        SideShortSellBtn.BorderColor = _selectedSide == AlertSideFilter.ShortOrSell ? Color.FromArgb("#EF4444") : Color.FromArgb("#242D3D");
+        SideShortSellBtn.BorderWidth = 1;
     }
 
     // ============================================================
@@ -928,12 +983,18 @@ public partial class RuleEditorPage : ContentPage
 
         bool isWhale = _selectedCryptoType == CloudAlertType.WhaleWalletMove;
         bool usesWindow = _selectedCryptoType is CloudAlertType.PumpDumpPercent or CloudAlertType.OrderBookVolumeSpike;
+        bool usesSide = _selectedCryptoType is CloudAlertType.Liquidation or CloudAlertType.OrderBookWallUsd;
+        bool isWall = _selectedCryptoType == CloudAlertType.OrderBookWallUsd;
 
         CryptoExchangeAndMarketGroup.IsVisible = !isWhale;
         CryptoSymbolGroup.IsVisible = !isWhale;
         CryptoWalletGroup.IsVisible = isWhale;
         CryptoWindowGroup.IsVisible = usesWindow;
+        CryptoSideGroup.IsVisible = usesSide;
+        CryptoWallPriceGroup.IsVisible = isWall;
 
+        RefreshMarketButtons();
+        RefreshSideButtons();
         UpdateCryptoTargetLabel();
     }
 
@@ -947,6 +1008,7 @@ public partial class RuleEditorPage : ContentPage
             CloudAlertType.PriceAbove or CloudAlertType.PriceBelow => (loc["TargetPriceLabel"], "50000"),
             CloudAlertType.PumpDumpPercent or CloudAlertType.OrderBookVolumeSpike => (loc["TargetPercentLabel"], "5"),
             CloudAlertType.OrderBookWallUsd => (loc["TargetWallUsdLabel"], "500000"),
+            CloudAlertType.Liquidation => (loc["TargetLiquidationUsdLabel"], "100000"),
             CloudAlertType.WhaleWalletMove => (string.Format(loc["TargetCoinAmountFormat"], coin), "10"),
             _ => (loc["TargetPriceLabel"], "50000")
         };
@@ -1146,14 +1208,49 @@ public partial class RuleEditorPage : ContentPage
             return;
         }
 
-        var marketShort = _selectedMarket == MarketType.Futures ? "FUT" : "SPOT";
+        // Необязательная целевая цена ордера для стенки в стакане
+        decimal targetPrice = 0;
+        if (alertType == CloudAlertType.OrderBookWallUsd)
+        {
+            var rawPrice = (CryptoWallPriceEntry.Text ?? string.Empty).Trim().Replace(',', '.');
+            if (!string.IsNullOrEmpty(rawPrice))
+            {
+                if (!decimal.TryParse(rawPrice, NumberStyles.Any, CultureInfo.InvariantCulture, out targetPrice) || targetPrice <= 0)
+                {
+                    await DisplayAlert(loc["AppTitle"], loc["ErrorInvalidCryptoRule"], "OK");
+                    return;
+                }
+            }
+        }
+
+        var effectiveMarket = alertType == CloudAlertType.Liquidation ? MarketType.Futures : _selectedMarket;
+        var effectiveSide = alertType is CloudAlertType.Liquidation or CloudAlertType.OrderBookWallUsd
+            ? _selectedSide
+            : AlertSideFilter.Any;
+
+        var marketShort = effectiveMarket == MarketType.Futures ? "FUT" : "SPOT";
+        var sideTagLiq = effectiveSide switch
+        {
+            AlertSideFilter.LongOrBuy => "LONG",
+            AlertSideFilter.ShortOrSell => "SHORT",
+            _ => "ANY"
+        };
+        var sideTagWall = effectiveSide switch
+        {
+            AlertSideFilter.LongOrBuy => "BUY Wall",
+            AlertSideFilter.ShortOrSell => "SELL Wall",
+            _ => "Wall"
+        };
+        var priceSuffix = targetPrice > 0 ? $" @ ${targetPrice:N2}" : string.Empty;
+
         var customName = CryptoNameEntry.Text?.Trim();
         var autoName = alertType switch
         {
             CloudAlertType.PriceAbove => $"{_selectedExchange} {marketShort}: {symbol} ≥ ${targetValue:N2}",
             CloudAlertType.PriceBelow => $"{_selectedExchange} {marketShort}: {symbol} ≤ ${targetValue:N2}",
             CloudAlertType.PumpDumpPercent => $"{_selectedExchange} {marketShort}: {symbol} ±{targetValue}% ({_windowMinutes}m)",
-            CloudAlertType.OrderBookWallUsd => $"{_selectedExchange} {marketShort}: {symbol} Wall ≥ ${targetValue:N0}",
+            CloudAlertType.Liquidation => $"{_selectedExchange} FUT: {symbol} LIQ {sideTagLiq} ≥ ${targetValue:N0}",
+            CloudAlertType.OrderBookWallUsd => $"{_selectedExchange} {marketShort}: {symbol} {sideTagWall} ≥ ${targetValue:N0}{priceSuffix}",
             CloudAlertType.OrderBookVolumeSpike => $"{_selectedExchange} {marketShort}: {symbol} Depth +{targetValue}%",
             CloudAlertType.WhaleWalletMove => $"Whale {symbol} ≥ {targetValue} {symbol}",
             _ => symbol
@@ -1170,10 +1267,12 @@ public partial class RuleEditorPage : ContentPage
         var newCfg = new CloudRuleConfig
         {
             Exchange = _selectedExchange,
-            Market = _selectedMarket,
+            Market = effectiveMarket,
+            SideFilter = effectiveSide,
             AlertType = alertType,
             Symbol = symbol,
             TargetValue = targetValue,
+            TargetPrice = targetPrice,
             WindowMinutes = _windowMinutes,
             WalletAddress = isWhale ? wallet : string.Empty
         };

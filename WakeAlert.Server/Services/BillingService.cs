@@ -1,4 +1,5 @@
-﻿using System.Security.Cryptography;
+﻿using System.Globalization;
+using System.Security.Cryptography;
 using WakeAlert.Server.Models;
 
 namespace WakeAlert.Server.Services;
@@ -7,6 +8,7 @@ public sealed class BillingService(
     BillingStore store,
     ServerDatabase serverDb,
     CryptoPayClient cryptoPay,
+    IConfiguration config,
     ILogger<BillingService> logger)
 {
     private const string KeyAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // без 0/O/1/I
@@ -188,6 +190,68 @@ public sealed class BillingService(
         }
 
         return await GetStatusAsync(deviceId);
+    }
+
+    public AppRemoteConfigResponse GetAppConfig()
+    {
+        var wallets = config.GetSection("App:Donations").Get<List<DonationWalletConfig>>() ?? [];
+        var cleanWallets = wallets
+            .Where(w => !string.IsNullOrWhiteSpace(w.Network) && !string.IsNullOrWhiteSpace(w.Address))
+            .ToList();
+
+        return new AppRemoteConfigResponse(
+            MinAppVersion: (config["App:MinAppVersion"] ?? "0.9.0").Trim(),
+            UpdateUrl: config["App:UpdateUrl"]?.Trim(),
+            SupportEmail: config["App:SupportEmail"]?.Trim(),
+            SupportTelegramUrl: config["App:SupportTelegramUrl"]?.Trim(),
+            ShowDonations: config.GetValue("App:ShowDonations", true),
+            CryptoPayReady: cryptoPay.IsConfigured,
+            IsTestnet: cryptoPay.UseTestnet,
+            Wallets: cleanWallets);
+    }
+
+    public async Task<(CreateDonationInvoiceResponse? Data, string? Error)> CreateDonationInvoiceAsync(
+        string deviceId,
+        decimal amountUsd,
+        CancellationToken ct)
+    {
+        var clamped = Math.Clamp(amountUsd, 1m, 500m);
+        var amountStr = clamped.ToString("0.00", CultureInfo.InvariantCulture);
+
+        var (created, error) = await cryptoPay.CreateInvoiceAsync(
+            amountStr,
+            $"WakeAlert Donation (${amountStr})",
+            payload: $"donate|{deviceId.Trim()}",
+            ct);
+
+        if (created is null)
+            return (null, error ?? "Failed to create donation invoice");
+
+        logger.LogInformation("Donation invoice #{InvoiceId} created for {DeviceId} (${Amount})",
+            created.InvoiceId, deviceId, amountStr);
+
+        return (new CreateDonationInvoiceResponse(
+            created.InvoiceId,
+            created.PayUrl,
+            amountStr,
+            cryptoPay.UseTestnet), null);
+    }
+
+    public async Task<CreateBetaKeyResponse> CreateBetaKeyAsync(int days)
+    {
+        days = Math.Clamp(days, 1, 365);
+        var sub = new ProSubscription
+        {
+            RecoveryKey = GenerateRecoveryKey(),
+            ActiveDeviceId = string.Empty,
+            ExpiresAtUtc = DateTime.UtcNow.AddDays(days)
+        };
+
+        await store.SaveSubscriptionAsync(sub);
+        logger.LogWarning("BETA KEY CREATED | Key={Key} | Days={Days} | Until={Until:u}",
+            sub.RecoveryKey, days, sub.ExpiresAtUtc);
+
+        return new CreateBetaKeyResponse(sub.RecoveryKey, sub.ExpiresAtUtc, days);
     }
 
     private async Task<ProSubscription> FulfillPaidInvoiceAsync(PaymentInvoice invoice)

@@ -16,6 +16,13 @@ public enum MarketType
     Futures = 1
 }
 
+public enum AlertSideFilter
+{
+    Any = 0,
+    LongOrBuy = 1,
+    ShortOrSell = 2
+}
+
 public enum CloudAlertType
 {
     PriceAbove = 0,
@@ -23,7 +30,8 @@ public enum CloudAlertType
     PumpDumpPercent = 2,
     OrderBookWallUsd = 3,
     OrderBookVolumeSpike = 4,
-    WhaleWalletMove = 5
+    WhaleWalletMove = 5,
+    Liquidation = 6
 }
 
 public sealed class CloudRuleConfig
@@ -31,9 +39,11 @@ public sealed class CloudRuleConfig
     public int? ServerRuleId { get; set; }
     public CryptoExchange Exchange { get; set; } = CryptoExchange.Binance;
     public MarketType Market { get; set; } = MarketType.Spot;
+    public AlertSideFilter SideFilter { get; set; } = AlertSideFilter.Any;
     public CloudAlertType AlertType { get; set; } = CloudAlertType.PriceAbove;
     public string Symbol { get; set; } = "BTCUSDT";
     public decimal TargetValue { get; set; }
+    public decimal TargetPrice { get; set; }
     public int WindowMinutes { get; set; } = 5;
     public string WalletAddress { get; set; } = string.Empty;
 

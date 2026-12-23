@@ -207,4 +207,49 @@ By checking the box below and continuing, you confirm that you understand and ac
   <data name="ApkRestrictedDesc" xml:space="preserve"><value>If "Notification Access" is grayed out: tap "App Info" below → tap ⋮ (top right) → "Allow restricted settings", then return and enable it.</value></data>
   <data name="OpenAppInfoBtn" xml:space="preserve"><value>Open App Info</value></data>
   <data name="DebugProToggleLabel" xml:space="preserve"><value>[DEBUG] Simulate WakeAlert PRO</value></data>
+
+  <data name="CryptoTypeLiquidation" xml:space="preserve"><value>Large liquidation ($)</value></data>
+  <data name="CryptoDescLiquidation" xml:space="preserve"><value>Long or Short futures liquidation above USD threshold</value></data>
+  <data name="TargetLiquidationUsdLabel" xml:space="preserve"><value>Minimum liquidation size (USD)</value></data>
+  <data name="SideFilterLabel" xml:space="preserve"><value>Direction / Side</value></data>
+  <data name="SideAny" xml:space="preserve"><value>Any</value></data>
+  <data name="SideLong" xml:space="preserve"><value>Long</value></data>
+  <data name="SideShort" xml:space="preserve"><value>Short</value></data>
+  <data name="SideBuy" xml:space="preserve"><value>Buy (Bid)</value></data>
+  <data name="SideSell" xml:space="preserve"><value>Sell (Ask)</value></data>
+  <data name="WallTargetPriceLabel" xml:space="preserve"><value>Target price (optional)</value></data>
+  <data name="WallTargetPricePlaceholder" xml:space="preserve"><value>Empty = near market; e.g. 82000</value></data>
+  <data name="WallTargetPriceHint" xml:space="preserve"><value>Checks deep order book within ±0.25% of target price</value></data>
+  <data name="LiquidationFuturesOnlyHint" xml:space="preserve"><value>Liquidations work on Futures only</value></data>
+
+  <data name="CryptoPopularPairsHint" xml:space="preserve"><value>Popular coins (or type any coin above):</value></data>
+
+  <data name="SupportSectionHeader" xml:space="preserve"><value>Support &amp; Project</value></data>
+  <data name="ContactSupportTitle" xml:space="preserve"><value>Contact Support</value></data>
+  <data name="ContactSupportSubtitle" xml:space="preserve"><value>Report a bug or suggest a feature</value></data>
+  <data name="SupportSheetTitle" xml:space="preserve"><value>Choose how to contact us</value></data>
+  <data name="SupportOptionEmail" xml:space="preserve"><value>Email (auto-fills device info)</value></data>
+  <data name="SupportOptionTelegram" xml:space="preserve"><value>Telegram Support</value></data>
+  <data name="SupportEmailCopiedMsg" xml:space="preserve"><value>No email app found. Support email copied to clipboard:</value></data>
+  <data name="SupportUnavailableMsg" xml:space="preserve"><value>Support contacts are loading. Check your internet connection and try again.</value></data>
+  <data name="DonateMenuTitle" xml:space="preserve"><value>Support the Developer</value></data>
+  <data name="DonateMenuSubtitle" xml:space="preserve"><value>Voluntary crypto donation</value></data>
+  <data name="DonatePageTitle" xml:space="preserve"><value>Support Project</value></data>
+  <data name="DonateHeroTitle" xml:space="preserve"><value>Help WakeAlert grow</value></data>
+  <data name="DonateHeroSubtitle" xml:space="preserve"><value>WakeAlert is built by an indie developer. Any donation helps cover 24/7 servers and speeds up new features.</value></data>
+  <data name="DonateQuickCryptoHeader" xml:space="preserve"><value>Quick donate via @CryptoBot</value></data>
+  <data name="DonateQuickCryptoDesc" xml:space="preserve"><value>Instant payment in Telegram with zero network fee (USDT, TON, BTC, ETH).</value></data>
+  <data name="DonateDirectHeader" xml:space="preserve"><value>Direct crypto transfer</value></data>
+  <data name="DonateDirectDesc" xml:space="preserve"><value>Tap Copy to send any amount directly. No memo/tag required.</value></data>
+  <data name="DonateCopyBtn" xml:space="preserve"><value>Copy</value></data>
+  <data name="DonateNoWalletsMsg" xml:space="preserve"><value>Wallet addresses are currently unavailable. Check server connection.</value></data>
+  <data name="ForceUpdateTitle" xml:space="preserve"><value>Update required</value></data>
+  <data name="ForceUpdateMessage" xml:space="preserve"><value>This beta version ({0}) is no longer supported. Please install version {1} or newer to continue.</value></data>
+  <data name="ForceUpdateButton" xml:space="preserve"><value>Download latest version</value></data>
+  <data name="OfflineCheckTitle" xml:space="preserve"><value>Internet connection required</value></data>
+  <data name="OfflineCheckMessage" xml:space="preserve"><value>WakeAlert needs to verify the app version with the server at least once every 24 hours. Enable Wi-Fi or mobile data and tap Retry.</value></data>
+  <data name="OfflineCheckRetryBtn" xml:space="preserve"><value>Retry connection</value></data>
+  <data name="OfflineCheckCheckingBtn" xml:space="preserve"><value>Checking...</value></data>
+  <data name="OfflineCheckStillNoNet" xml:space="preserve"><value>Could not reach the server. Check your connection and try again.</value></data>
+  
 </root>

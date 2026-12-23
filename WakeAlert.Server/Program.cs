@@ -52,9 +52,16 @@ builder.Services.AddHttpClient("CryptoPay", client =>
     client.Timeout = TimeSpan.FromSeconds(20);
 });
 
+builder.Services.AddHttpClient("ExchangeRest", client =>
+{
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("WakeAlertServer/1.0");
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
+
 builder.Services.AddHostedService<BinanceMarketWorker>();
 builder.Services.AddHostedService<BybitMarketWorker>();
 builder.Services.AddHostedService<WhaleWalletWorker>();
+builder.Services.AddHostedService<DeepOrderBookWorker>();
 
 var app = builder.Build();
 
@@ -161,17 +168,23 @@ app.MapPost("/api/rules", async (
     var normalizedSymbol = MarketAlertEngine.NormalizeSymbol(
         string.IsNullOrWhiteSpace(req.Symbol) ? "BTCUSDT" : req.Symbol);
 
+    var effectiveMarket = req.AlertType == CloudAlertType.Liquidation
+        ? MarketType.Futures
+        : req.Market;
+
     var rule = new CloudAlertRule
     {
         DeviceId = deviceId,
         Name = string.IsNullOrWhiteSpace(req.Name)
-            ? $"{req.Exchange} {req.Market} {normalizedSymbol}"
+            ? $"{req.Exchange} {effectiveMarket} {normalizedSymbol}"
             : req.Name.Trim(),
         AlertType = req.AlertType,
         Exchange = req.Exchange,
-        Market = req.Market,
+        Market = effectiveMarket,
+        SideFilter = req.SideFilter,
         Symbol = normalizedSymbol,
         TargetValue = req.TargetValue,
+        TargetPrice = Math.Max(0, req.TargetPrice),
         WindowMinutes = Math.Clamp(req.WindowMinutes, 1, 60),
         WalletAddress = req.WalletAddress?.Trim() ?? string.Empty,
         CooldownSeconds = Math.Max(10, req.CooldownSeconds),
@@ -328,5 +341,41 @@ if (app.Environment.IsDevelopment())
         return Results.Ok(await billing.DevSetProAsync(req.DeviceId, req.IsPro));
     });
 }
+
+// Конфигурация приложения (минимальная версия, поддержка, донаты)
+app.MapGet("/api/app/config", (BillingService billing) =>
+    Results.Ok(billing.GetAppConfig()));
+
+// Донат через Crypto Pay API (@CryptoBot) — отдельно от подписок PRO
+app.MapPost("/api/billing/create-donation", async (
+    CreateDonationInvoiceRequest req,
+    BillingService billing,
+    CancellationToken ct) =>
+{
+    var deviceId = string.IsNullOrWhiteSpace(req.DeviceId) ? "anonymous" : req.DeviceId;
+    var (data, error) = await billing.CreateDonationInvoiceAsync(deviceId, req.AmountUsd, ct);
+    return data is not null
+        ? Results.Ok(data)
+        : Results.BadRequest(new { Error = error });
+});
+
+// Генерация временного PRO-ключа для тестировщиков (защищено заголовком X-Admin-Key)
+app.MapPost("/api/admin/create-key", async (
+    CreateBetaKeyRequest req,
+    HttpRequest http,
+    IConfiguration config,
+    BillingService billing) =>
+{
+    var expectedKey = config["App:AdminApiKey"];
+    var providedKey = http.Headers["X-Admin-Key"].FirstOrDefault();
+
+    if (string.IsNullOrWhiteSpace(expectedKey) ||
+        !string.Equals(providedKey, expectedKey, StringComparison.Ordinal))
+    {
+        return Results.Unauthorized();
+    }
+
+    return Results.Ok(await billing.CreateBetaKeyAsync(req.Days));
+});
 
 app.Run();

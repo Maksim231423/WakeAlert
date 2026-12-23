@@ -65,11 +65,40 @@ public sealed class MarketAlertEngine(
     public List<string> GetSubscribedSymbols(CryptoExchange exchange, MarketType market)
     {
         return _marketRules
-            .Where(r => r.IsEnabled && r.Exchange == exchange && r.Market == market)
+            .Where(r =>
+                r.IsEnabled &&
+                r.Exchange == exchange &&
+                r.Market == market &&
+                r.AlertType != CloudAlertType.Liquidation &&
+                !(r.AlertType == CloudAlertType.OrderBookWallUsd && r.TargetPrice > 0))
             .Select(r => NormalizeSymbol(r.Symbol))
             .Where(s => !string.IsNullOrEmpty(s))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(s => s, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    public List<string> GetLiquidationSymbols(CryptoExchange exchange)
+    {
+        return _marketRules
+            .Where(r =>
+                r.IsEnabled &&
+                r.Exchange == exchange &&
+                r.AlertType == CloudAlertType.Liquidation)
+            .Select(r => NormalizeSymbol(r.Symbol))
+            .Where(s => !string.IsNullOrEmpty(s))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(s => s, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    public List<CloudAlertRule> GetDeepOrderBookRules()
+    {
+        return _marketRules
+            .Where(r =>
+                r.IsEnabled &&
+                r.AlertType == CloudAlertType.OrderBookWallUsd &&
+                r.TargetPrice > 0)
             .ToList();
     }
 
@@ -172,7 +201,8 @@ public sealed class MarketAlertEngine(
             r.Exchange == exchange &&
             r.Market == market &&
             string.Equals(r.Symbol, symbol, StringComparison.OrdinalIgnoreCase) &&
-            r.AlertType is CloudAlertType.OrderBookWallUsd or CloudAlertType.OrderBookVolumeSpike);
+            (r.AlertType == CloudAlertType.OrderBookVolumeSpike ||
+             (r.AlertType == CloudAlertType.OrderBookWallUsd && r.TargetPrice <= 0)));
 
         var tag = FormatMarketTag(exchange, market);
 
@@ -183,13 +213,34 @@ public sealed class MarketAlertEngine(
 
             if (rule.AlertType == CloudAlertType.OrderBookWallUsd)
             {
-                var biggestWall = Math.Max(book.MaxBidWallUsd, book.MaxAskWallUsd);
+                decimal biggestWall;
+                decimal wallPrice;
+                bool isBid;
+
+                switch (rule.SideFilter)
+                {
+                    case AlertSideFilter.LongOrBuy:
+                        biggestWall = book.MaxBidWallUsd;
+                        wallPrice = book.MaxBidWallPrice;
+                        isBid = true;
+                        break;
+
+                    case AlertSideFilter.ShortOrSell:
+                        biggestWall = book.MaxAskWallUsd;
+                        wallPrice = book.MaxAskWallPrice;
+                        isBid = false;
+                        break;
+
+                    default:
+                        isBid = book.MaxBidWallUsd >= book.MaxAskWallUsd;
+                        biggestWall = isBid ? book.MaxBidWallUsd : book.MaxAskWallUsd;
+                        wallPrice = isBid ? book.MaxBidWallPrice : book.MaxAskWallPrice;
+                        break;
+                }
+
                 if (biggestWall >= rule.TargetValue)
                 {
-                    var isBid = book.MaxBidWallUsd >= book.MaxAskWallUsd;
                     var side = isBid ? "BUY WALL (BID)" : "SELL WALL (ASK)";
-                    var wallPrice = isBid ? book.MaxBidWallPrice : book.MaxAskWallPrice;
-
                     await FireRuleAsync(rule, utcNow,
                         $"{symbol} {side}",
                         $"{tag} • Order ${biggestWall:N0} detected at ${FormatPrice(wallPrice)}", ct);
@@ -212,6 +263,76 @@ public sealed class MarketAlertEngine(
                 }
             }
         }
+    }
+
+    public async Task ProcessLiquidationAsync(
+        CryptoExchange exchange,
+        string symbol,
+        bool isLongLiquidated,
+        decimal price,
+        decimal quantity,
+        DateTime utcNow,
+        CancellationToken ct)
+    {
+        if (price <= 0 || quantity <= 0)
+            return;
+
+        symbol = NormalizeSymbol(symbol);
+
+        var matchingRules = _marketRules.Where(r =>
+            r.IsEnabled &&
+            r.Exchange == exchange &&
+            r.AlertType == CloudAlertType.Liquidation &&
+            string.Equals(r.Symbol, symbol, StringComparison.OrdinalIgnoreCase)).ToList();
+
+        if (matchingRules.Count == 0)
+            return;
+
+        var usdValue = price * quantity;
+        var sideWord = isLongLiquidated ? "LONG" : "SHORT";
+        var tag = FormatMarketTag(exchange, MarketType.Futures);
+
+        logger.LogInformation(
+            "LIQ tick | {Exchange} {Symbol} | {Side} | ${Usd:N0} @ ${Price}",
+            exchange, symbol, sideWord, usdValue, FormatPrice(price));
+
+        foreach (var rule in matchingRules)
+        {
+            if (usdValue < rule.TargetValue)
+                continue;
+
+            if (rule.SideFilter == AlertSideFilter.LongOrBuy && !isLongLiquidated)
+                continue;
+
+            if (rule.SideFilter == AlertSideFilter.ShortOrSell && isLongLiquidated)
+                continue;
+
+            if (!CanTrigger(rule, utcNow))
+                continue;
+
+            await FireRuleAsync(rule, utcNow,
+                $"{symbol} {sideWord} LIQUIDATED",
+                $"{tag} • ${usdValue:N0} {sideWord.ToLowerInvariant()} rekt at ${FormatPrice(price)}", ct);
+        }
+    }
+
+    public async Task TryFireDeepWallAsync(
+        CloudAlertRule rule,
+        decimal wallUsd,
+        decimal wallPrice,
+        bool isBid,
+        DateTime utcNow,
+        CancellationToken ct)
+    {
+        if (!rule.IsEnabled || wallUsd < rule.TargetValue || !CanTrigger(rule, utcNow))
+            return;
+
+        var side = isBid ? "BUY ORDER (BID)" : "SELL ORDER (ASK)";
+        var tag = FormatMarketTag(rule.Exchange, rule.Market);
+
+        await FireRuleAsync(rule, utcNow,
+            $"{rule.Symbol} {side} @ ${FormatPrice(wallPrice)}",
+            $"{tag} • Whale order ${wallUsd:N0} placed near target ${FormatPrice(rule.TargetPrice)}", ct);
     }
 
     private static decimal? FindBaseline(Queue<(DateTime Utc, decimal Value)> history, DateTime cutoffUtc)
@@ -259,5 +380,6 @@ public sealed class MarketAlertEngine(
             or CloudAlertType.PriceBelow
             or CloudAlertType.PumpDumpPercent
             or CloudAlertType.OrderBookWallUsd
-            or CloudAlertType.OrderBookVolumeSpike;
+            or CloudAlertType.OrderBookVolumeSpike
+            or CloudAlertType.Liquidation;
 }

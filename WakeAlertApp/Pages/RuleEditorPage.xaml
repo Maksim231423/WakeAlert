@@ -76,9 +76,7 @@
                                     Clicked="OnSourceCryptoClicked" />
                         </Grid>
                     </Border>
-                    
-                    
-                    
+
                     <!-- ФОРМА 1: ОБЛАЧНОЕ КРИПТО-ПРАВИЛО (24/7) -->
                     <VerticalStackLayout x:Name="CryptoFormContainer" IsVisible="False" Spacing="16">
 
@@ -216,6 +214,10 @@
                                             HeightRequest="40" CornerRadius="12" FontSize="13" FontAttributes="Bold"
                                             Clicked="OnMarketFuturesClicked" />
                                 </Grid>
+                                <Label x:Name="LiquidationFuturesHintLabel"
+                                       IsVisible="False"
+                                       Text="{Binding [LiquidationFuturesOnlyHint], Source={x:Static services:LocalizationManager.Instance}}"
+                                       FontSize="11" TextColor="#F59E0B" Margin="4,0,0,0" />
                             </VerticalStackLayout>
 
                         </VerticalStackLayout>
@@ -226,10 +228,14 @@
                                    FontSize="12" FontAttributes="Bold" TextColor="#94A3B8" Margin="4,0,0,0" />
                             <Border StrokeShape="RoundRectangle 14" BackgroundColor="#131822" Stroke="#242D3D" StrokeThickness="1" Padding="12,4">
                                 <Entry x:Name="CryptoSymbolEntry"
-                                       Text="BTCUSDT"
-                                       Placeholder="BTC, ETH, SOL, PEPE, XRP..."
-                                       TextColor="#F8FAFC" PlaceholderColor="#475569" FontSize="14" />
+                                    Placeholder="BTC, ETH, SOL, PEPE, XRP..."
+                                    ClearButtonVisibility="WhileEditing"
+                                    TextColor="#F8FAFC" PlaceholderColor="#475569" FontSize="14" />
                             </Border>
+
+                            <Label Text="{Binding [CryptoPopularPairsHint], Source={x:Static services:LocalizationManager.Instance}}"
+                                   FontSize="11" TextColor="#64748B" Margin="4,2,0,0" />
+
                             <HorizontalStackLayout Spacing="8">
                                 <Button Text="BTCUSDT" HeightRequest="32" Padding="11,0" CornerRadius="10"
                                         FontSize="12" BackgroundColor="#1B2230" TextColor="#93C5FD"
@@ -290,6 +296,37 @@
                                        Placeholder="50000"
                                        TextColor="#F8FAFC" PlaceholderColor="#475569" FontSize="15" />
                             </Border>
+                        </VerticalStackLayout>
+
+                        <!-- Направление / Сторона (для Ликвидаций и Стенки в стакане) -->
+                        <VerticalStackLayout x:Name="CryptoSideGroup" IsVisible="False" Spacing="8">
+                            <Label Text="{Binding [SideFilterLabel], Source={x:Static services:LocalizationManager.Instance}}"
+                                   FontSize="12" FontAttributes="Bold" TextColor="#94A3B8" Margin="4,0,0,0" />
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                                <Button x:Name="SideAnyBtn" Grid.Column="0"
+                                        HeightRequest="38" CornerRadius="12" FontSize="12" FontAttributes="Bold" Padding="4,0"
+                                        Clicked="OnSideAnyClicked" />
+                                <Button x:Name="SideLongBuyBtn" Grid.Column="1"
+                                        HeightRequest="38" CornerRadius="12" FontSize="12" FontAttributes="Bold" Padding="4,0"
+                                        Clicked="OnSideLongBuyClicked" />
+                                <Button x:Name="SideShortSellBtn" Grid.Column="2"
+                                        HeightRequest="38" CornerRadius="12" FontSize="12" FontAttributes="Bold" Padding="4,0"
+                                        Clicked="OnSideShortSellClicked" />
+                            </Grid>
+                        </VerticalStackLayout>
+
+                        <!-- Целевая цена ордера кита (только для Стенки в стакане) -->
+                        <VerticalStackLayout x:Name="CryptoWallPriceGroup" IsVisible="False" Spacing="6">
+                            <Label Text="{Binding [WallTargetPriceLabel], Source={x:Static services:LocalizationManager.Instance}}"
+                                   FontSize="12" FontAttributes="Bold" TextColor="#94A3B8" Margin="4,0,0,0" />
+                            <Border StrokeShape="RoundRectangle 14" BackgroundColor="#131822" Stroke="#242D3D" StrokeThickness="1" Padding="12,4">
+                                <Entry x:Name="CryptoWallPriceEntry"
+                                       Keyboard="Numeric"
+                                       Placeholder="{Binding [WallTargetPricePlaceholder], Source={x:Static services:LocalizationManager.Instance}}"
+                                       TextColor="#F8FAFC" PlaceholderColor="#475569" FontSize="14" />
+                            </Border>
+                            <Label Text="{Binding [WallTargetPriceHint], Source={x:Static services:LocalizationManager.Instance}}"
+                                   FontSize="11" TextColor="#64748B" Margin="4,0,0,0" />
                         </VerticalStackLayout>
 
                         <!-- Временное окно -->
@@ -416,7 +453,7 @@
                         </VerticalStackLayout>
 
                     </VerticalStackLayout>
-                    
+
                     <!-- ФОРМА 3: ЛОКАЛЬНОЕ ПРАВИЛО УВЕДОМЛЕНИЙ -->
                     <VerticalStackLayout x:Name="NotificationFormContainer" Spacing="16">
 

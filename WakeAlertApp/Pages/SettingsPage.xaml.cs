@@ -11,7 +11,9 @@ public partial class SettingsPage : ContentPage
     private CancellationTokenSource? _countdownCts;
     private Window? _attachedWindow;
     private bool _isLoadingVolume;
+#if DEBUG
     private bool _suppressDebugSwitch;
+#endif
 
     public SettingsPage(
         ISirenService sirenService,
@@ -22,6 +24,8 @@ public partial class SettingsPage : ContentPage
         _sirenService = sirenService;
         _permissionsService = permissionsService;
         _billingClient = billingClient;
+
+        AppVersionLabel.Text = $"WakeAlert v{AppInfo.Current.VersionString} ({AppInfo.Current.BuildString})";
 
 #if DEBUG
         DebugProCard.IsVisible = true;
@@ -64,6 +68,7 @@ public partial class SettingsPage : ContentPage
         RefreshLanguageButtons();
         RefreshPermissionsUi();
         RefreshPlanBannerUi();
+        RefreshDonateVisibility(_billingClient.LastAppConfig);
         UpdateTestUi(_sirenService.IsPlaying);
 
         _isLoadingVolume = true;
@@ -72,8 +77,12 @@ public partial class SettingsPage : ContentPage
         VolumeValueLabel.Text = $"{savedVolume}%";
         _isLoadingVolume = false;
 
-        await _billingClient.SyncStatusAsync();
+        await Task.WhenAll(
+            _billingClient.SyncStatusAsync(),
+            _billingClient.GetAppConfigAsync());
+
         RefreshPlanBannerUi();
+        RefreshDonateVisibility(_billingClient.LastAppConfig);
     }
 
     protected override void OnDisappearing()
@@ -92,6 +101,16 @@ public partial class SettingsPage : ContentPage
             RefreshPlanBannerUi();
             UpdateTestUi(_sirenService.IsPlaying);
         });
+    }
+
+    private void RefreshDonateVisibility(AppRemoteConfigDto? config)
+    {
+        bool show = config is not null &&
+                    config.ShowDonations &&
+                    (config.CryptoPayReady || config.Wallets.Count > 0);
+
+        DonateRowDivider.IsVisible = show;
+        DonateRowGrid.IsVisible = show;
     }
 
     private void RefreshPlanBannerUi()
@@ -138,15 +157,117 @@ public partial class SettingsPage : ContentPage
         await Navigation.PushAsync(new ProPaywallPage(_billingClient));
     }
 
+    private async void OnSupportTapped(object? sender, TappedEventArgs e)
+    {
+        TriggerHaptic();
+        var loc = LocalizationManager.Instance;
+        var config = _billingClient.LastAppConfig ?? await _billingClient.GetAppConfigAsync();
+
+        var email = config?.SupportEmail;
+        var tgUrl = config?.SupportTelegramUrl;
+        bool hasEmail = !string.IsNullOrWhiteSpace(email);
+        bool hasTg = !string.IsNullOrWhiteSpace(tgUrl);
+
+        if (!hasEmail && !hasTg)
+        {
+            await DisplayAlert(loc["ContactSupportTitle"], loc["SupportUnavailableMsg"], "OK");
+            return;
+        }
+
+        if (hasEmail && hasTg)
+        {
+            var optEmail = loc["SupportOptionEmail"];
+            var optTg = loc["SupportOptionTelegram"];
+            var choice = await DisplayActionSheet(
+                loc["SupportSheetTitle"],
+                loc["CancelButton"],
+                null,
+                optEmail,
+                optTg);
+
+            if (choice == optEmail)
+                await OpenSupportEmailAsync(email!);
+            else if (choice == optTg)
+                await OpenExternalUrlAsync(tgUrl!);
+            return;
+        }
+
+        if (hasEmail)
+            await OpenSupportEmailAsync(email!);
+        else
+            await OpenExternalUrlAsync(tgUrl!);
+    }
+
+    private async Task OpenSupportEmailAsync(string supportEmail)
+    {
+        var subject = $"WakeAlert v{AppInfo.Current.VersionString} — Feedback / Bug Report";
+        var body =
+            "\n\n" +
+            "--- Technical Info (do not delete) ---\n" +
+            $"App: WakeAlert v{AppInfo.Current.VersionString} (build {AppInfo.Current.BuildString})\n" +
+            $"Device: {DeviceInfo.Current.Manufacturer} {DeviceInfo.Current.Model}\n" +
+            $"OS: {DeviceInfo.Current.Platform} {DeviceInfo.Current.VersionString}\n" +
+            $"Device ID: {AppSettings.DeviceId}\n" +
+            $"Plan: {(AppSettings.IsPro ? "PRO" : "Free")}\n";
+
+        try
+        {
+            if (Email.Default.IsComposeSupported)
+            {
+                await Email.Default.ComposeAsync(new EmailMessage
+                {
+                    Subject = subject,
+                    Body = body,
+                    To = [supportEmail]
+                });
+                return;
+            }
+        }
+        catch
+        {
+        }
+
+        try
+        {
+            var mailto = $"mailto:{Uri.EscapeDataString(supportEmail)}?subject={Uri.EscapeDataString(subject)}&body={Uri.EscapeDataString(body)}";
+            await Launcher.Default.OpenAsync(new Uri(mailto));
+            return;
+        }
+        catch
+        {
+        }
+
+        await Clipboard.Default.SetTextAsync(supportEmail);
+        var loc = LocalizationManager.Instance;
+        await DisplayAlert(loc["ContactSupportTitle"], $"{loc["SupportEmailCopiedMsg"]}\n\n{supportEmail}", "OK");
+    }
+
+    private static async Task OpenExternalUrlAsync(string url)
+    {
+        try
+        {
+            await Launcher.Default.OpenAsync(new Uri(url));
+        }
+        catch
+        {
+        }
+    }
+
+    private async void OnDonateTapped(object? sender, TappedEventArgs e)
+    {
+        TriggerHaptic();
+        await Navigation.PushAsync(new DonatePage(_billingClient));
+    }
+
     private async void OnDebugProToggled(object? sender, ToggledEventArgs e)
     {
+#if DEBUG
         if (_suppressDebugSwitch) return;
         TriggerHaptic();
 
         bool ok = await _billingClient.DevToggleProAsync(e.Value);
         if (!ok)
         {
-            // Офлайн-фоллбэк, если сервер сейчас не запущен
             AppSettings.ApplyServerBillingStatus(
                 e.Value,
                 e.Value ? DateTime.UtcNow.AddDays(30) : null,
@@ -154,6 +275,7 @@ public partial class SettingsPage : ContentPage
         }
 
         RefreshPlanBannerUi();
+#endif
     }
 
     private void RefreshLanguageButtons()
@@ -177,7 +299,6 @@ public partial class SettingsPage : ContentPage
         SetBadge(FullScreenBadge, FullScreenBadgeLabel, _permissionsService.CanUseFullScreenIntent());
         SetBadge(ListenerBadge, ListenerBadgeLabel, hasListener);
 
-        // Показываем подсказку про ограниченные настройки APK, только пока доступ не выдан
         ApkRestrictedHintCard.IsVisible = !hasListener && OperatingSystem.IsAndroidVersionAtLeast(33);
     }
 

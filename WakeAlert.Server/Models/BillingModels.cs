@@ -71,3 +71,37 @@ public sealed record RestoreKeyRequest(
 public sealed record DevToggleProRequest(
     string DeviceId,
     bool IsPro);
+
+public sealed class DonationWalletConfig
+{
+    public string Network { get; set; } = string.Empty;
+    public string Tag { get; set; } = string.Empty;
+    public string Address { get; set; } = string.Empty;
+}
+
+public sealed record AppRemoteConfigResponse(
+    string MinAppVersion,
+    string? UpdateUrl,
+    string? SupportEmail,
+    string? SupportTelegramUrl,
+    bool ShowDonations,
+    bool CryptoPayReady,
+    bool IsTestnet,
+    List<DonationWalletConfig> Wallets);
+
+public sealed record CreateDonationInvoiceRequest(
+    string DeviceId,
+    decimal AmountUsd);
+
+public sealed record CreateDonationInvoiceResponse(
+    long InvoiceId,
+    string PayUrl,
+    string AmountUsd,
+    bool IsTestnet);
+
+public sealed record CreateBetaKeyRequest(int Days = 30);
+
+public sealed record CreateBetaKeyResponse(
+    string RecoveryKey,
+    DateTime ExpiresAtUtc,
+    int Days);

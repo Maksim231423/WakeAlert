@@ -25,12 +25,36 @@ public sealed record CheckedInvoiceDto(
     DateTime? ProExpiresAtUtc,
     string? RecoveryKey);
 
+public sealed record DonationWalletDto(
+    string Network,
+    string Tag,
+    string Address);
+
+public sealed record AppRemoteConfigDto(
+    string MinAppVersion,
+    string? UpdateUrl,
+    string? SupportEmail,
+    string? SupportTelegramUrl,
+    bool ShowDonations,
+    bool CryptoPayReady,
+    bool IsTestnet,
+    List<DonationWalletDto> Wallets);
+
+public sealed record DonationInvoiceDto(
+    long InvoiceId,
+    string PayUrl,
+    string AmountUsd,
+    bool IsTestnet);
+
 public interface IBillingClient
 {
     event EventHandler? PlanChanged;
+    AppRemoteConfigDto? LastAppConfig { get; }
     Task<BillingStatusDto?> SyncStatusAsync(CancellationToken ct = default);
+    Task<AppRemoteConfigDto?> GetAppConfigAsync(CancellationToken ct = default);
     Task<(CreatedInvoiceDto? Invoice, string? Error)> CreateInvoiceAsync(string planId, CancellationToken ct = default);
     Task<(CheckedInvoiceDto? Result, string? Error)> CheckInvoiceAsync(long invoiceId, CancellationToken ct = default);
+    Task<(DonationInvoiceDto? Invoice, string? Error)> CreateDonationInvoiceAsync(decimal amountUsd, CancellationToken ct = default);
     Task<(BillingStatusDto? Status, string? Error)> RestoreByKeyAsync(string recoveryKey, CancellationToken ct = default);
     Task<bool> DevToggleProAsync(bool enablePro, CancellationToken ct = default);
 }
@@ -45,6 +69,7 @@ public sealed class BillingClient : IBillingClient
     private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(15) };
 
     public event EventHandler? PlanChanged;
+    public AppRemoteConfigDto? LastAppConfig { get; private set; }
 
     public async Task<BillingStatusDto?> SyncStatusAsync(CancellationToken ct = default)
     {
@@ -71,6 +96,26 @@ public sealed class BillingClient : IBillingClient
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[WakeAlert Billing] SyncStatus error: {ex.Message}");
+            return null;
+        }
+    }
+
+    public async Task<AppRemoteConfigDto?> GetAppConfigAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            var url = $"{AppSettings.ServerBaseUrl}/api/app/config";
+            var dto = await _http.GetFromJsonAsync<AppRemoteConfigDto>(url, JsonOptions, ct);
+            if (dto is not null)
+            {
+                LastAppConfig = dto;
+                AppVersionGuard.RecordServerConfig(dto.MinAppVersion, dto.UpdateUrl);
+            }
+            return dto;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[WakeAlert Config] GetAppConfig error: {ex.Message}");
             return null;
         }
     }
@@ -121,6 +166,30 @@ public sealed class BillingClient : IBillingClient
             }
 
             return (dto, null);
+        }
+        catch (Exception ex)
+        {
+            return (null, ex.Message);
+        }
+    }
+
+    public async Task<(DonationInvoiceDto? Invoice, string? Error)> CreateDonationInvoiceAsync(
+        decimal amountUsd,
+        CancellationToken ct = default)
+    {
+        try
+        {
+            using var resp = await _http.PostAsJsonAsync(
+                $"{AppSettings.ServerBaseUrl}/api/billing/create-donation",
+                new { DeviceId = AppSettings.DeviceId, AmountUsd = amountUsd },
+                ct);
+
+            var raw = await resp.Content.ReadAsStringAsync(ct);
+            if (!resp.IsSuccessStatusCode)
+                return (null, ExtractError(raw, $"HTTP {(int)resp.StatusCode}"));
+
+            var dto = JsonSerializer.Deserialize<DonationInvoiceDto>(raw, JsonOptions);
+            return (dto, dto is null ? "Empty server response" : null);
         }
         catch (Exception ex)
         {

@@ -16,14 +16,22 @@ public enum MarketType
     Futures = 1
 }
 
+public enum AlertSideFilter
+{
+    Any = 0,
+    LongOrBuy = 1,
+    ShortOrSell = 2
+}
+
 public enum CloudAlertType
 {
     PriceAbove = 0,           // Цена >= TargetValue (USDT)
     PriceBelow = 1,           // Цена <= TargetValue (USDT)
     PumpDumpPercent = 2,      // Изменение цены на ±TargetValue (%) за WindowMinutes
-    OrderBookWallUsd = 3,     // Крупная заявка (стенка) в топ-20 стакана >= TargetValue (USD)
+    OrderBookWallUsd = 3,     // Крупная заявка (стенка) в стакане >= TargetValue (USD)
     OrderBookVolumeSpike = 4, // Всплеск суммарного объёма топ-20 стакана на +TargetValue (%) за WindowMinutes
-    WhaleWalletMove = 5       // Движение с/на кошелёк кита >= TargetValue [PRO]
+    WhaleWalletMove = 5,      // Движение с/на кошелёк кита >= TargetValue [PRO]
+    Liquidation = 6           // Крупная ликвидация на фьючерсах >= TargetValue (USD) [PRO]
 }
 
 [Table("Devices")]
@@ -51,9 +59,11 @@ public sealed class CloudAlertRule
     public CloudAlertType AlertType { get; set; }
     public CryptoExchange Exchange { get; set; } = CryptoExchange.Binance;
     public MarketType Market { get; set; } = MarketType.Spot;
+    public AlertSideFilter SideFilter { get; set; } = AlertSideFilter.Any;
 
     public string Symbol { get; set; } = "BTCUSDT";
     public decimal TargetValue { get; set; }
+    public decimal TargetPrice { get; set; } // > 0 = искать стенку возле конкретной цены
     public int WindowMinutes { get; set; } = 5;
     public string WalletAddress { get; set; } = string.Empty;
     public string? LastSeenTxId { get; set; }
@@ -95,4 +105,6 @@ public sealed record CreateCloudRuleRequest(
     string? WalletAddress = null,
     int CooldownSeconds = 60,
     CryptoExchange Exchange = CryptoExchange.Binance,
-    MarketType Market = MarketType.Spot);
+    MarketType Market = MarketType.Spot,
+    AlertSideFilter SideFilter = AlertSideFilter.Any,
+    decimal TargetPrice = 0);

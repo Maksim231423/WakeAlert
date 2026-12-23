@@ -35,7 +35,7 @@
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Padding="20,8,20,36" Spacing="20">
 
-                <!-- 0. Тариф Free / PRO -->
+                <!-- 1. Тариф Free / PRO -->
                 <VerticalStackLayout Spacing="10">
                     <Label Text="{Binding [PlanSectionTitle], Source={x:Static services:LocalizationManager.Instance}}"
                            FontSize="13" FontAttributes="Bold"
@@ -71,56 +71,8 @@
                         </Grid>
                     </Border>
                 </VerticalStackLayout>
-                
-                <!-- 1. Язык интерфейса -->
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="{Binding [LanguageTitle], Source={x:Static services:LocalizationManager.Instance}}"
-                           FontSize="13" FontAttributes="Bold"
-                           TextColor="#94A3B8" Margin="4,0,0,0" />
-
-                    <Border StrokeShape="RoundRectangle 16"
-                            BackgroundColor="#131822"
-                            Stroke="#242D3D" StrokeThickness="1"
-                            Padding="6">
-                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
-                            <Button x:Name="LangEnBtn" Grid.Column="0"
-                                    Text="English" FontSize="13" FontAttributes="Bold"
-                                    HeightRequest="40" CornerRadius="12"
-                                    Clicked="OnLangEnClicked" />
-                            <Button x:Name="LangRuBtn" Grid.Column="1"
-                                    Text="Русский" FontSize="13" FontAttributes="Bold"
-                                    HeightRequest="40" CornerRadius="12"
-                                    Clicked="OnLangRuClicked" />
-                            <Button x:Name="LangUkBtn" Grid.Column="2"
-                                    Text="Українська" FontSize="13" FontAttributes="Bold"
-                                    HeightRequest="40" CornerRadius="12"
-                                    Clicked="OnLangUkClicked" />
-                        </Grid>
-                    </Border>
-                </VerticalStackLayout>
 
                 <!-- 2. Разрешения Android -->
-                <!-- Подсказка для APK на Android 13-15 (исчезает сама после выдачи права) -->
-                <Border x:Name="ApkRestrictedHintCard"
-                            IsVisible="False"
-                            StrokeShape="RoundRectangle 14"
-                            BackgroundColor="#1A1510"
-                            Stroke="#78350F" StrokeThickness="1"
-                            Padding="14,12">
-                    <VerticalStackLayout Spacing="10">
-                        <Label Text="{Binding [ApkRestrictedTitle], Source={x:Static services:LocalizationManager.Instance}}"
-                                   FontSize="13" FontAttributes="Bold" TextColor="#FBBF24" />
-                        <Label Text="{Binding [ApkRestrictedDesc], Source={x:Static services:LocalizationManager.Instance}}"
-                                   FontSize="12" TextColor="#CBD5E1" LineHeight="1.25" />
-                        <Button Text="{Binding [OpenAppInfoBtn], Source={x:Static services:LocalizationManager.Instance}}"
-                                    HeightRequest="38" CornerRadius="10"
-                                    BackgroundColor="#292014" TextColor="#FDE68A"
-                                    BorderColor="#92400E" BorderWidth="1"
-                                    FontSize="12" FontAttributes="Bold"
-                                    Clicked="OnOpenAppInfoClicked" />
-                    </VerticalStackLayout>
-                </Border>
-                
                 <VerticalStackLayout Spacing="10">
                     <VerticalStackLayout Spacing="2" Margin="4,0,0,0">
                         <Label Text="{Binding [PermissionsHeader], Source={x:Static services:LocalizationManager.Instance}}"
@@ -193,6 +145,27 @@
                                       Aspect="Uniform" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
                             </Grid>
 
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Подсказка для APK на Android 13-15 (исчезает сама после выдачи права) -->
+                    <Border x:Name="ApkRestrictedHintCard"
+                            IsVisible="False"
+                            StrokeShape="RoundRectangle 14"
+                            BackgroundColor="#1A1510"
+                            Stroke="#78350F" StrokeThickness="1"
+                            Padding="14,12">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="{Binding [ApkRestrictedTitle], Source={x:Static services:LocalizationManager.Instance}}"
+                                   FontSize="13" FontAttributes="Bold" TextColor="#FBBF24" />
+                            <Label Text="{Binding [ApkRestrictedDesc], Source={x:Static services:LocalizationManager.Instance}}"
+                                   FontSize="12" TextColor="#CBD5E1" LineHeight="1.25" />
+                            <Button Text="{Binding [OpenAppInfoBtn], Source={x:Static services:LocalizationManager.Instance}}"
+                                    HeightRequest="38" CornerRadius="10"
+                                    BackgroundColor="#292014" TextColor="#FDE68A"
+                                    BorderColor="#92400E" BorderWidth="1"
+                                    FontSize="12" FontAttributes="Bold"
+                                    Clicked="OnOpenAppInfoClicked" />
                         </VerticalStackLayout>
                     </Border>
                 </VerticalStackLayout>
@@ -272,7 +245,84 @@
                     </Border>
                 </VerticalStackLayout>
 
-                <!-- 5. Правовая информация / Пользовательское соглашение -->
+                <!-- 5. Язык интерфейса -->
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{Binding [LanguageTitle], Source={x:Static services:LocalizationManager.Instance}}"
+                           FontSize="13" FontAttributes="Bold"
+                           TextColor="#94A3B8" Margin="4,0,0,0" />
+
+                    <Border StrokeShape="RoundRectangle 16"
+                            BackgroundColor="#131822"
+                            Stroke="#242D3D" StrokeThickness="1"
+                            Padding="6">
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                            <Button x:Name="LangEnBtn" Grid.Column="0"
+                                    Text="English" FontSize="13" FontAttributes="Bold"
+                                    HeightRequest="40" CornerRadius="12"
+                                    Clicked="OnLangEnClicked" />
+                            <Button x:Name="LangRuBtn" Grid.Column="1"
+                                    Text="Русский" FontSize="13" FontAttributes="Bold"
+                                    HeightRequest="40" CornerRadius="12"
+                                    Clicked="OnLangRuClicked" />
+                            <Button x:Name="LangUkBtn" Grid.Column="2"
+                                    Text="Українська" FontSize="13" FontAttributes="Bold"
+                                    HeightRequest="40" CornerRadius="12"
+                                    Clicked="OnLangUkClicked" />
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- 6. Помощь и проект (Поддержка + Донат) -->
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{Binding [SupportSectionHeader], Source={x:Static services:LocalizationManager.Instance}}"
+                           FontSize="13" FontAttributes="Bold"
+                           TextColor="#94A3B8" Margin="4,0,0,0" />
+
+                    <Border StrokeShape="RoundRectangle 16"
+                            BackgroundColor="#131822"
+                            Stroke="#242D3D" StrokeThickness="1"
+                            Padding="4">
+                        <VerticalStackLayout Spacing="0">
+
+                            <!-- Поддержка -->
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="14,14">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnSupportTapped" />
+                                </Grid.GestureRecognizers>
+                                <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="{Binding [ContactSupportTitle], Source={x:Static services:LocalizationManager.Instance}}"
+                                           FontSize="14" FontAttributes="Bold" TextColor="#F8FAFC" />
+                                    <Label Text="{Binding [ContactSupportSubtitle], Source={x:Static services:LocalizationManager.Instance}}"
+                                           FontSize="12" TextColor="#64748B" />
+                                </VerticalStackLayout>
+                                <Path Grid.Column="1" Data="M9,18 L15,12 L9,6"
+                                      Stroke="#64748B" StrokeThickness="2" StrokeLineCap="Round" StrokeLineJoin="Round"
+                                      Aspect="Uniform" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                            </Grid>
+
+                            <BoxView x:Name="DonateRowDivider" IsVisible="False" HeightRequest="1" Color="#1E2634" Margin="14,0" />
+
+                            <!-- Поддержать проект (управляется флагом ShowDonations с сервера) -->
+                            <Grid x:Name="DonateRowGrid" IsVisible="False" ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="14,14">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnDonateTapped" />
+                                </Grid.GestureRecognizers>
+                                <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="{Binding [DonateMenuTitle], Source={x:Static services:LocalizationManager.Instance}}"
+                                           FontSize="14" FontAttributes="Bold" TextColor="#FBBF24" />
+                                    <Label Text="{Binding [DonateMenuSubtitle], Source={x:Static services:LocalizationManager.Instance}}"
+                                           FontSize="12" TextColor="#94A3B8" />
+                                </VerticalStackLayout>
+                                <Path Grid.Column="1" Data="M9,18 L15,12 L9,6"
+                                      Stroke="#64748B" StrokeThickness="2" StrokeLineCap="Round" StrokeLineJoin="Round"
+                                      Aspect="Uniform" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                            </Grid>
+
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- 7. Правовая информация / Пользовательское соглашение -->
                 <VerticalStackLayout Spacing="10">
                     <Label Text="{Binding [LegalHeader], Source={x:Static services:LocalizationManager.Instance}}"
                            FontSize="13" FontAttributes="Bold"
@@ -296,6 +346,11 @@
                     </Border>
                 </VerticalStackLayout>
 
+                <!-- Версия приложения -->
+                <Label x:Name="AppVersionLabel"
+                       FontSize="12" TextColor="#475569"
+                       HorizontalTextAlignment="Center" Margin="0,2,0,0" />
+
                 <!-- DEBUG-переключатель Free/PRO (включается в коде только при #if DEBUG) -->
                 <Border x:Name="DebugProCard"
                         IsVisible="False"
@@ -312,7 +367,7 @@
                                 Toggled="OnDebugProToggled" />
                     </Grid>
                 </Border>
-                
+
             </VerticalStackLayout>
         </ScrollView>
     </Grid>

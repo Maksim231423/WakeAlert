@@ -73,6 +73,13 @@ public sealed class SirenForegroundService : Service
 
     public static void StartSiren(Context context, AlarmPayload payload)
     {
+        if (payload.Source != AlarmSource.Test)
+        {
+            AppVersionGuard.TriggerBackgroundPingIfDue();
+            if (!AppVersionGuard.IsBackgroundAlertAllowed())
+                return;
+        }
+
         var intent = new Intent(context, typeof(SirenForegroundService));
         intent.SetAction(ActionStart);
         intent.PutExtra(ExtraTitle, payload.Title);

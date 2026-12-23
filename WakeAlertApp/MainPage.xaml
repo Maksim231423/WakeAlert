@@ -109,9 +109,11 @@
 
                     <!-- Заголовок списка правил -->
                     <Grid ColumnDefinitions="*,Auto" Margin="4,4,4,0">
-                        <Label Text="{Binding [RulesSectionTitle], Source={x:Static services:LocalizationManager.Instance}}"
+                        <Label Grid.Column="0"
+                               Text="{Binding [RulesSectionTitle], Source={x:Static services:LocalizationManager.Instance}}"
                                FontSize="14" FontAttributes="Bold" TextColor="#94A3B8" VerticalOptions="Center" />
-                        <Border StrokeShape="RoundRectangle 8" BackgroundColor="#131822" Stroke="#242D3D" StrokeThickness="1" Padding="10,3">
+                        <Border Grid.Column="1"
+                                StrokeShape="RoundRectangle 8" BackgroundColor="#131822" Stroke="#242D3D" StrokeThickness="1" Padding="10,3">
                             <Label x:Name="RulesCountLabel" Text="0" FontSize="12" FontAttributes="Bold" TextColor="#94A3B8" />
                         </Border>
                     </Grid>

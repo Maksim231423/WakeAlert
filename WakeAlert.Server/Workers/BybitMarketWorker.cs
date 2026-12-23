@@ -37,12 +37,12 @@ public sealed class BybitMarketWorker(
         while (!stoppingToken.IsCancellationRequested)
         {
             using var reloadCts = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
-            List<string> activeSymbols = [];
+            List<string> activeTopics = [];
 
             void OnRulesChanged()
             {
-                var updated = engine.GetSubscribedSymbols(CryptoExchange.Bybit, market);
-                if (!updated.SequenceEqual(activeSymbols, StringComparer.OrdinalIgnoreCase))
+                var updated = BuildDesiredTopics(market);
+                if (!updated.SequenceEqual(activeTopics, StringComparer.OrdinalIgnoreCase))
                 {
                     try { reloadCts.Cancel(); } catch { }
                 }
@@ -52,15 +52,15 @@ public sealed class BybitMarketWorker(
             try
             {
                 await engine.RefreshRulesAsync();
-                activeSymbols = engine.GetSubscribedSymbols(CryptoExchange.Bybit, market);
+                activeTopics = BuildDesiredTopics(market);
 
-                if (activeSymbols.Count == 0)
+                if (activeTopics.Count == 0)
                 {
                     await Task.Delay(TimeSpan.FromSeconds(10), reloadCts.Token);
                     continue;
                 }
 
-                await RunWebSocketSessionAsync(endpoint, market, activeSymbols, reloadCts.Token);
+                await RunWebSocketSessionAsync(endpoint, market, activeTopics, reloadCts.Token);
             }
             catch (OperationCanceledException) when (!stoppingToken.IsCancellationRequested)
             {
@@ -87,24 +87,38 @@ public sealed class BybitMarketWorker(
         }
     }
 
+    private List<string> BuildDesiredTopics(MarketType market)
+    {
+        var topics = new List<string>();
+        foreach (var s in engine.GetSubscribedSymbols(CryptoExchange.Bybit, market))
+        {
+            topics.Add($"tickers.{s}");
+            topics.Add($"orderbook.50.{s}");
+        }
+
+        if (market == MarketType.Futures)
+        {
+            foreach (var liqSym in engine.GetLiquidationSymbols(CryptoExchange.Bybit))
+                topics.Add($"allLiquidation.{liqSym}");
+        }
+
+        return topics.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
     private async Task RunWebSocketSessionAsync(
         Uri uri,
         MarketType market,
-        List<string> symbols,
+        List<string> allTopics,
         CancellationToken ct)
     {
         using var ws = new ClientWebSocket();
         using var sendLock = new SemaphoreSlim(1, 1);
         var books = new ConcurrentDictionary<string, LocalBook>(StringComparer.OrdinalIgnoreCase);
 
-        logger.LogInformation("Connecting to Bybit {Market} WS for: {Symbols}", market, string.Join(", ", symbols));
+        logger.LogInformation("Connecting to Bybit {Market} WS ({Count} topics): {Topics}",
+            market, allTopics.Count, string.Join(", ", allTopics));
         await ws.ConnectAsync(uri, ct);
         logger.LogInformation("Bybit {Market} WS connected.", market);
-
-        // Bybit Spot ограничивает до 10 args в одном subscribe-сообщении
-        var allTopics = symbols
-            .SelectMany(s => new[] { $"tickers.{s}", $"orderbook.50.{s}" })
-            .ToList();
 
         foreach (var batch in allTopics.Chunk(10))
         {
@@ -112,7 +126,6 @@ public sealed class BybitMarketWorker(
             await SendTextAsync(ws, sendLock, payload, ct);
         }
 
-        // Фоновый ping каждые 20 секунд (требование Bybit V5)
         using var pingCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var pingTask = Task.Run(async () =>
         {
@@ -130,6 +143,8 @@ public sealed class BybitMarketWorker(
             }
         }, pingCts.Token);
 
+        int rawLiqLogged = 0;
+
         try
         {
             var buffer = new byte[32 * 1024];
@@ -143,14 +158,18 @@ public sealed class BybitMarketWorker(
                 {
                     result = await ws.ReceiveAsync(buffer, ct);
                     if (result.MessageType == WebSocketMessageType.Close)
+                    {
+                        logger.LogWarning("Bybit {Market} WS closed by server: {Status} {Desc}",
+                            market, result.CloseStatus, result.CloseStatusDescription);
                         return;
+                    }
 
                     messageStream.Write(buffer, 0, result.Count);
                 }
                 while (!result.EndOfMessage);
 
                 var json = Encoding.UTF8.GetString(messageStream.GetBuffer(), 0, (int)messageStream.Length);
-                await ProcessBybitMessageAsync(market, json, books, ct);
+                rawLiqLogged = await ProcessBybitMessageAsync(market, json, books, rawLiqLogged, ct);
             }
         }
         finally
@@ -175,18 +194,34 @@ public sealed class BybitMarketWorker(
         }
     }
 
-    private async Task ProcessBybitMessageAsync(
+    private async Task<int> ProcessBybitMessageAsync(
         MarketType market,
         string json,
         ConcurrentDictionary<string, LocalBook> books,
+        int rawLiqLogged,
         CancellationToken ct)
     {
         using var doc = JsonDocument.Parse(json);
         var root = doc.RootElement;
 
+        if (root.TryGetProperty("op", out var opEl))
+        {
+            var op = opEl.GetString();
+            if (string.Equals(op, "subscribe", StringComparison.OrdinalIgnoreCase))
+            {
+                var ok = root.TryGetProperty("success", out var sucEl) && sucEl.ValueKind == JsonValueKind.True;
+                var msg = root.TryGetProperty("ret_msg", out var msgEl) ? msgEl.GetString() : string.Empty;
+                if (ok)
+                    logger.LogInformation("Bybit {Market} subscribe confirmed.", market);
+                else
+                    logger.LogWarning("Bybit {Market} subscribe FAILED: {Msg} | raw={Raw}", market, msg, json);
+            }
+            return rawLiqLogged;
+        }
+
         if (!root.TryGetProperty("topic", out var topicEl) ||
             !root.TryGetProperty("data", out var dataEl))
-            return;
+            return rawLiqLogged;
 
         var topic = topicEl.GetString() ?? string.Empty;
         var utcNow = DateTime.UtcNow;
@@ -194,8 +229,7 @@ public sealed class BybitMarketWorker(
         if (topic.StartsWith("tickers.", StringComparison.OrdinalIgnoreCase))
         {
             var symbol = topic["tickers.".Length..].ToUpperInvariant();
-            if (dataEl.TryGetProperty("lastPrice", out var priceEl) &&
-                decimal.TryParse(priceEl.GetString(), NumberStyles.Any, CultureInfo.InvariantCulture, out var price))
+            if (dataEl.TryGetProperty("lastPrice", out var priceEl) && TryReadDecimal(priceEl, out var price))
             {
                 await engine.ProcessPriceTickAsync(CryptoExchange.Bybit, market, symbol, price, utcNow, ct);
             }
@@ -203,7 +237,7 @@ public sealed class BybitMarketWorker(
         else if (topic.StartsWith("orderbook.", StringComparison.OrdinalIgnoreCase))
         {
             var lastDot = topic.LastIndexOf('.');
-            if (lastDot < 0 || lastDot >= topic.Length - 1) return;
+            if (lastDot < 0 || lastDot >= topic.Length - 1) return rawLiqLogged;
 
             var symbol = topic[(lastDot + 1)..].ToUpperInvariant();
             var updateType = root.TryGetProperty("type", out var typeEl) ? typeEl.GetString() : "delta";
@@ -218,14 +252,93 @@ public sealed class BybitMarketWorker(
             ApplyBookUpdates(dataEl, "b", book.Bids);
             ApplyBookUpdates(dataEl, "a", book.Asks);
 
-            // Оцениваем стакан не чаще раза в секунду на символ
             if ((utcNow - book.LastEvaluatedUtc) < TimeSpan.FromSeconds(1))
-                return;
+                return rawLiqLogged;
 
             book.LastEvaluatedUtc = utcNow;
             var metrics = ComputeTop20Metrics(book);
             await engine.ProcessOrderBookAsync(CryptoExchange.Bybit, market, symbol, metrics, utcNow, ct);
         }
+        else if (topic.StartsWith("allLiquidation.", StringComparison.OrdinalIgnoreCase))
+        {
+            if (rawLiqLogged < 3)
+            {
+                rawLiqLogged++;
+                logger.LogInformation("Bybit Futures LIQ RAW #{Num}: {Raw}", rawLiqLogged, Truncate(json, 300));
+            }
+
+            var topicSymbol = topic["allLiquidation.".Length..].ToUpperInvariant();
+            if (dataEl.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in dataEl.EnumerateArray())
+                    await HandleBybitLiquidationItemAsync(item, topicSymbol, utcNow, ct);
+            }
+            else if (dataEl.ValueKind == JsonValueKind.Object)
+            {
+                await HandleBybitLiquidationItemAsync(dataEl, topicSymbol, utcNow, ct);
+            }
+        }
+
+        return rawLiqLogged;
+    }
+
+    private async Task HandleBybitLiquidationItemAsync(
+        JsonElement item,
+        string fallbackSymbol,
+        DateTime utcNow,
+        CancellationToken ct)
+    {
+        var symbol = ReadString(item, "s", "symbol")?.ToUpperInvariant();
+        if (string.IsNullOrWhiteSpace(symbol))
+            symbol = fallbackSymbol;
+
+        var sideStr = ReadString(item, "S", "side");
+        if (string.IsNullOrEmpty(sideStr))
+            return;
+
+        if (!TryReadPropDecimal(item, "p", "price", out var price) ||
+            !TryReadPropDecimal(item, "v", "size", out var qty) ||
+            price <= 0 || qty <= 0)
+            return;
+
+        // Bybit V5 allLiquidation: Buy = ликвидация ЛОНГА, Sell = ликвидация ШОРТА
+        bool isLongLiquidated = string.Equals(sideStr, "Buy", StringComparison.OrdinalIgnoreCase);
+        await engine.ProcessLiquidationAsync(CryptoExchange.Bybit, symbol, isLongLiquidated, price, qty, utcNow, ct);
+    }
+
+    private static string? ReadString(JsonElement obj, string primary, string fallback)
+    {
+        if (obj.TryGetProperty(primary, out var p) && p.ValueKind == JsonValueKind.String)
+            return p.GetString();
+        if (obj.TryGetProperty(fallback, out var f) && f.ValueKind == JsonValueKind.String)
+            return f.GetString();
+        return null;
+    }
+
+    private static bool TryReadPropDecimal(JsonElement obj, string primary, string fallback, out decimal value)
+    {
+        if (obj.TryGetProperty(primary, out var p) && TryReadDecimal(p, out value))
+            return true;
+        if (obj.TryGetProperty(fallback, out var f) && TryReadDecimal(f, out value))
+            return true;
+        value = 0;
+        return false;
+    }
+
+    private static string Truncate(string s, int maxLen) =>
+        s.Length <= maxLen ? s : s[..maxLen] + "...";
+
+    private static bool TryReadDecimal(JsonElement el, out decimal value)
+    {
+        if (el.ValueKind == JsonValueKind.Number && el.TryGetDecimal(out value))
+            return true;
+
+        if (el.ValueKind == JsonValueKind.String &&
+            decimal.TryParse(el.GetString(), NumberStyles.Any, CultureInfo.InvariantCulture, out value))
+            return true;
+
+        value = 0;
+        return false;
     }
 
     private static void ApplyBookUpdates(JsonElement data, string prop, Dictionary<decimal, decimal> side)
@@ -238,8 +351,7 @@ public sealed class BybitMarketWorker(
             if (level.GetArrayLength() < 2)
                 continue;
 
-            if (decimal.TryParse(level[0].GetString(), NumberStyles.Any, CultureInfo.InvariantCulture, out var p) &&
-                decimal.TryParse(level[1].GetString(), NumberStyles.Any, CultureInfo.InvariantCulture, out var q))
+            if (TryReadDecimal(level[0], out var p) && TryReadDecimal(level[1], out var q))
             {
                 if (q <= 0)
                     side.Remove(p);

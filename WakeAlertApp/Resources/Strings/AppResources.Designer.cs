@@ -268,6 +268,24 @@ namespace WakeAlertApp.Resources.Strings {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Report a bug or suggest a feature.
+        /// </summary>
+        internal static string ContactSupportSubtitle {
+            get {
+                return ResourceManager.GetString("ContactSupportSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Contact Support.
+        /// </summary>
+        internal static string ContactSupportTitle {
+            get {
+                return ResourceManager.GetString("ContactSupportTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Continue.
         /// </summary>
         internal static string ContinueButton {
@@ -349,6 +367,15 @@ namespace WakeAlertApp.Resources.Strings {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Long or Short futures liquidation above USD threshold.
+        /// </summary>
+        internal static string CryptoDescLiquidation {
+            get {
+                return ResourceManager.GetString("CryptoDescLiquidation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Alert when price reaches or exceeds target.
         /// </summary>
         internal static string CryptoDescPriceAbove {
@@ -390,6 +417,15 @@ namespace WakeAlertApp.Resources.Strings {
         internal static string CryptoDescWhale {
             get {
                 return ResourceManager.GetString("CryptoDescWhale", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Popular coins (or type any coin above):.
+        /// </summary>
+        internal static string CryptoPopularPairsHint {
+            get {
+                return ResourceManager.GetString("CryptoPopularPairsHint", resourceCulture);
             }
         }
         
@@ -444,6 +480,15 @@ namespace WakeAlertApp.Resources.Strings {
         internal static string CryptoTypeLabel {
             get {
                 return ResourceManager.GetString("CryptoTypeLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Large liquidation ($).
+        /// </summary>
+        internal static string CryptoTypeLiquidation {
+            get {
+                return ResourceManager.GetString("CryptoTypeLiquidation", resourceCulture);
             }
         }
         
@@ -543,6 +588,105 @@ namespace WakeAlertApp.Resources.Strings {
         internal static string DeleteRuleConfirm {
             get {
                 return ResourceManager.GetString("DeleteRuleConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Copy.
+        /// </summary>
+        internal static string DonateCopyBtn {
+            get {
+                return ResourceManager.GetString("DonateCopyBtn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Tap Copy to send any amount directly. No memo/tag required..
+        /// </summary>
+        internal static string DonateDirectDesc {
+            get {
+                return ResourceManager.GetString("DonateDirectDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Direct crypto transfer.
+        /// </summary>
+        internal static string DonateDirectHeader {
+            get {
+                return ResourceManager.GetString("DonateDirectHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на WakeAlert is built by an indie developer. Any donation helps cover 24/7 servers and speeds up new features..
+        /// </summary>
+        internal static string DonateHeroSubtitle {
+            get {
+                return ResourceManager.GetString("DonateHeroSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Help WakeAlert grow.
+        /// </summary>
+        internal static string DonateHeroTitle {
+            get {
+                return ResourceManager.GetString("DonateHeroTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Voluntary crypto donation.
+        /// </summary>
+        internal static string DonateMenuSubtitle {
+            get {
+                return ResourceManager.GetString("DonateMenuSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Support the Developer.
+        /// </summary>
+        internal static string DonateMenuTitle {
+            get {
+                return ResourceManager.GetString("DonateMenuTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Wallet addresses are currently unavailable. Check server connection..
+        /// </summary>
+        internal static string DonateNoWalletsMsg {
+            get {
+                return ResourceManager.GetString("DonateNoWalletsMsg", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Support Project.
+        /// </summary>
+        internal static string DonatePageTitle {
+            get {
+                return ResourceManager.GetString("DonatePageTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Instant payment in Telegram with zero network fee (USDT, TON, BTC, ETH)..
+        /// </summary>
+        internal static string DonateQuickCryptoDesc {
+            get {
+                return ResourceManager.GetString("DonateQuickCryptoDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Quick donate via @CryptoBot.
+        /// </summary>
+        internal static string DonateQuickCryptoHeader {
+            get {
+                return ResourceManager.GetString("DonateQuickCryptoHeader", resourceCulture);
             }
         }
         
@@ -718,6 +862,33 @@ namespace WakeAlertApp.Resources.Strings {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Download latest version.
+        /// </summary>
+        internal static string ForceUpdateButton {
+            get {
+                return ResourceManager.GetString("ForceUpdateButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на This beta version ({0}) is no longer supported. Please install version {1} or newer to continue..
+        /// </summary>
+        internal static string ForceUpdateMessage {
+            get {
+                return ResourceManager.GetString("ForceUpdateMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Update required.
+        /// </summary>
+        internal static string ForceUpdateTitle {
+            get {
+                return ResourceManager.GetString("ForceUpdateTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Active.
         /// </summary>
         internal static string GrantedBadge {
@@ -835,6 +1006,15 @@ namespace WakeAlertApp.Resources.Strings {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Liquidations work on Futures only.
+        /// </summary>
+        internal static string LiquidationFuturesOnlyHint {
+            get {
+                return ResourceManager.GetString("LiquidationFuturesOnlyHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Loading installed apps....
         /// </summary>
         internal static string LoadingAppsText {
@@ -930,6 +1110,51 @@ namespace WakeAlertApp.Resources.Strings {
         internal static string NotifTapToStop {
             get {
                 return ResourceManager.GetString("NotifTapToStop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Checking....
+        /// </summary>
+        internal static string OfflineCheckCheckingBtn {
+            get {
+                return ResourceManager.GetString("OfflineCheckCheckingBtn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на WakeAlert needs to verify the app version with the server at least once every 24 hours. Enable Wi-Fi or mobile data and tap Retry..
+        /// </summary>
+        internal static string OfflineCheckMessage {
+            get {
+                return ResourceManager.GetString("OfflineCheckMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Retry connection.
+        /// </summary>
+        internal static string OfflineCheckRetryBtn {
+            get {
+                return ResourceManager.GetString("OfflineCheckRetryBtn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Could not reach the server. Check your connection and try again..
+        /// </summary>
+        internal static string OfflineCheckStillNoNet {
+            get {
+                return ResourceManager.GetString("OfflineCheckStillNoNet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Internet connection required.
+        /// </summary>
+        internal static string OfflineCheckTitle {
+            get {
+                return ResourceManager.GetString("OfflineCheckTitle", resourceCulture);
             }
         }
         
@@ -1375,6 +1600,60 @@ namespace WakeAlertApp.Resources.Strings {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Any.
+        /// </summary>
+        internal static string SideAny {
+            get {
+                return ResourceManager.GetString("SideAny", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Buy (Bid).
+        /// </summary>
+        internal static string SideBuy {
+            get {
+                return ResourceManager.GetString("SideBuy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Direction / Side.
+        /// </summary>
+        internal static string SideFilterLabel {
+            get {
+                return ResourceManager.GetString("SideFilterLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Long.
+        /// </summary>
+        internal static string SideLong {
+            get {
+                return ResourceManager.GetString("SideLong", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Sell (Ask).
+        /// </summary>
+        internal static string SideSell {
+            get {
+                return ResourceManager.GetString("SideSell", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Short.
+        /// </summary>
+        internal static string SideShort {
+            get {
+                return ResourceManager.GetString("SideShort", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Starts in 5 sec so you can lock your phone and verify DND bypass.
         /// </summary>
         internal static string SirenTestDesc {
@@ -1456,6 +1735,60 @@ namespace WakeAlertApp.Resources.Strings {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на No email app found. Support email copied to clipboard:.
+        /// </summary>
+        internal static string SupportEmailCopiedMsg {
+            get {
+                return ResourceManager.GetString("SupportEmailCopiedMsg", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Email (auto-fills device info).
+        /// </summary>
+        internal static string SupportOptionEmail {
+            get {
+                return ResourceManager.GetString("SupportOptionEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Telegram Support.
+        /// </summary>
+        internal static string SupportOptionTelegram {
+            get {
+                return ResourceManager.GetString("SupportOptionTelegram", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Support &amp; Project.
+        /// </summary>
+        internal static string SupportSectionHeader {
+            get {
+                return ResourceManager.GetString("SupportSectionHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Choose how to contact us.
+        /// </summary>
+        internal static string SupportSheetTitle {
+            get {
+                return ResourceManager.GetString("SupportSheetTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Support contacts are loading. Check your internet connection and try again..
+        /// </summary>
+        internal static string SupportUnavailableMsg {
+            get {
+                return ResourceManager.GetString("SupportUnavailableMsg", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Min movement (BTC).
         /// </summary>
         internal static string TargetBtcAmountLabel {
@@ -1470,6 +1803,15 @@ namespace WakeAlertApp.Resources.Strings {
         internal static string TargetCoinAmountFormat {
             get {
                 return ResourceManager.GetString("TargetCoinAmountFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Minimum liquidation size (USD).
+        /// </summary>
+        internal static string TargetLiquidationUsdLabel {
+            get {
+                return ResourceManager.GetString("TargetLiquidationUsdLabel", resourceCulture);
             }
         }
         
@@ -1585,6 +1927,33 @@ namespace WakeAlertApp.Resources.Strings {
         internal static string WaitingPaymentStatus {
             get {
                 return ResourceManager.GetString("WaitingPaymentStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Checks deep order book within ±0.25% of target price.
+        /// </summary>
+        internal static string WallTargetPriceHint {
+            get {
+                return ResourceManager.GetString("WallTargetPriceHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Target price (optional).
+        /// </summary>
+        internal static string WallTargetPriceLabel {
+            get {
+                return ResourceManager.GetString("WallTargetPriceLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Empty = near market; e.g. 82000.
+        /// </summary>
+        internal static string WallTargetPricePlaceholder {
+            get {
+                return ResourceManager.GetString("WallTargetPricePlaceholder", resourceCulture);
             }
         }
         

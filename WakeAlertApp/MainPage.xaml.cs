@@ -85,7 +85,7 @@ public partial class MainPage : ContentPage
         }
 
         _ = _pushTokenService.SyncTokenWithServerAsync();
-        _ = _billingClient.SyncStatusAsync();
+        _ = SyncBillingAndConfigAsync();
         await LoadRulesAsync();
         StartPulseAnimation();
     }
@@ -409,7 +409,7 @@ public partial class MainPage : ContentPage
                 {
                     var marketTag = cloudConfig.Market == MarketType.Futures ? "FUTURES" : "SPOT";
                     chipsRow.Children.Add(MakeChip($"{cloudConfig.Exchange.ToString().ToUpperInvariant()} · {marketTag}", "#1E1B4B", "#A5B4FC"));
-                    chipsRow.Children.Add(MakeChip($"{cloudConfig.Symbol} • {cloudConfig.AlertType}", "#172554", "#60A5FA"));
+                    chipsRow.Children.Add(MakeChip(FormatCloudChip(cloudConfig), "#172554", "#60A5FA"));
                 }
             }
             else
@@ -551,6 +551,35 @@ public partial class MainPage : ContentPage
         await Navigation.PushAsync(new RuleEditorPage(_ruleRepository, _installedAppsService, _cloudClient, _billingClient));
     }
 
+    private static string FormatCloudChip(CloudRuleConfig cfg)
+    {
+        var sideLiq = cfg.SideFilter switch
+        {
+            AlertSideFilter.LongOrBuy => "LONG",
+            AlertSideFilter.ShortOrSell => "SHORT",
+            _ => "ANY"
+        };
+        var sideWall = cfg.SideFilter switch
+        {
+            AlertSideFilter.LongOrBuy => "BUY",
+            AlertSideFilter.ShortOrSell => "SELL",
+            _ => "WALL"
+        };
+
+        return cfg.AlertType switch
+        {
+            CloudAlertType.PriceAbove => $"{cfg.Symbol} ≥ ${cfg.TargetValue:N2}",
+            CloudAlertType.PriceBelow => $"{cfg.Symbol} ≤ ${cfg.TargetValue:N2}",
+            CloudAlertType.PumpDumpPercent => $"{cfg.Symbol} ±{cfg.TargetValue}% ({cfg.WindowMinutes}m)",
+            CloudAlertType.Liquidation => $"{cfg.Symbol} LIQ {sideLiq} ≥ ${cfg.TargetValue:N0}",
+            CloudAlertType.OrderBookWallUsd => cfg.TargetPrice > 0
+                ? $"{cfg.Symbol} {sideWall} ≥ ${cfg.TargetValue:N0} @ ${cfg.TargetPrice:N2}"
+                : $"{cfg.Symbol} {sideWall} ≥ ${cfg.TargetValue:N0}",
+            CloudAlertType.OrderBookVolumeSpike => $"{cfg.Symbol} Depth +{cfg.TargetValue}%",
+            _ => cfg.Symbol
+        };
+    }
+
     private static List<string> GetCallChannelLabels(CallRuleConfig callCfg)
     {
         var channels = new List<string>();
@@ -654,5 +683,80 @@ public partial class MainPage : ContentPage
     {
         if (HapticFeedback.Default.IsSupported)
             HapticFeedback.Default.Perform(HapticFeedbackType.Click);
+    }
+
+    private bool _guardModalOpen;
+    private bool _forceUpdateModalOpen;
+
+    private async Task SyncBillingAndConfigAsync()
+    {
+        // 1. Если в кеше версия уже устарела — сразу блокируем UI (чтобы нельзя было обойти в офлайне),
+        // но НЕ делаем return, а всё равно сверяемся с сервером
+        if (AppVersionGuard.IsOutdated())
+        {
+            await ShowForceUpdateModalAsync(AppVersionGuard.CachedMinVersion, AppVersionGuard.CachedUpdateUrl);
+        }
+
+        // 2. Всегда запрашиваем актуальный конфиг с сервера
+        var config = await _billingClient.GetAppConfigAsync();
+        var status = AppVersionGuard.EvaluateLocalStatus();
+
+        if (status == VersionGuardStatus.Ok)
+        {
+            // Сервер откатил MinAppVersion — перезаписали кеш и автоматически убираем заглушку
+            if (_forceUpdateModalOpen)
+            {
+                _forceUpdateModalOpen = false;
+                _guardModalOpen = false;
+                await MainThread.InvokeOnMainThreadAsync(async () =>
+                {
+                    if (Navigation.ModalStack.LastOrDefault() is ForceUpdatePage)
+                        await Navigation.PopModalAsync(animated: false);
+                });
+            }
+
+            _ = _billingClient.SyncStatusAsync();
+            return;
+        }
+
+        if (status == VersionGuardStatus.Outdated)
+        {
+            await ShowForceUpdateModalAsync(
+                config?.MinAppVersion ?? AppVersionGuard.CachedMinVersion,
+                config?.UpdateUrl ?? AppVersionGuard.CachedUpdateUrl);
+        }
+        else if (status == VersionGuardStatus.OfflineSyncRequired)
+        {
+            await ShowOfflineCheckModalAsync();
+        }
+    }
+
+    private async Task ShowForceUpdateModalAsync(string requiredVersion, string? updateUrl)
+    {
+        if (_guardModalOpen)
+            return;
+
+        _guardModalOpen = true;
+        _forceUpdateModalOpen = true;
+        await MainThread.InvokeOnMainThreadAsync(async () =>
+        {
+            await Navigation.PushModalAsync(
+                new ForceUpdatePage(AppInfo.Current.VersionString, requiredVersion, updateUrl),
+                animated: false);
+        });
+    }
+
+    private async Task ShowOfflineCheckModalAsync()
+    {
+        if (_guardModalOpen)
+            return;
+
+        _guardModalOpen = true;
+        await MainThread.InvokeOnMainThreadAsync(async () =>
+        {
+            await Navigation.PushModalAsync(
+                new OfflineCheckPage(_billingClient, () => _guardModalOpen = false),
+                animated: false);
+        });
     }
 }

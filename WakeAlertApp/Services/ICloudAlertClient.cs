@@ -66,8 +66,10 @@ public sealed class CloudAlertClient : ICloudAlertClient
                 AlertType = config.AlertType,
                 Exchange = config.Exchange,
                 Market = config.Market,
+                SideFilter = config.SideFilter,
                 Symbol = config.Symbol,
                 TargetValue = config.TargetValue,
+                TargetPrice = config.TargetPrice,
                 WindowMinutes = config.WindowMinutes,
                 WalletAddress = config.WalletAddress,
                 CooldownSeconds = rule.CooldownSeconds

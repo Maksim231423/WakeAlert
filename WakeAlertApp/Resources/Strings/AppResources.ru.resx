@@ -207,4 +207,49 @@ WakeAlert — вспомогательный инструмент оповеще
   <data name="ApkRestrictedDesc" xml:space="preserve"><value>Если «Доступ к уведомлениям» серый: нажмите «О приложении» → три точки ⋮ вверху справа → «Разрешить ограниченные настройки», затем вернитесь и включите.</value></data>
   <data name="OpenAppInfoBtn" xml:space="preserve"><value>О приложении</value></data>
   <data name="DebugProToggleLabel" xml:space="preserve"><value>[DEBUG] Режим WakeAlert PRO</value></data>
+
+  <data name="CryptoTypeLiquidation" xml:space="preserve"><value>Крупная ликвидация ($)</value></data>
+  <data name="CryptoDescLiquidation" xml:space="preserve"><value>Ликвидация Лонг или Шорт позиций на фьючерсах от заданной суммы</value></data>
+  <data name="TargetLiquidationUsdLabel" xml:space="preserve"><value>Минимальная сумма ликвидации (USD)</value></data>
+  <data name="SideFilterLabel" xml:space="preserve"><value>Направление / Сторона</value></data>
+  <data name="SideAny" xml:space="preserve"><value>Любая</value></data>
+  <data name="SideLong" xml:space="preserve"><value>Лонг</value></data>
+  <data name="SideShort" xml:space="preserve"><value>Шорт</value></data>
+  <data name="SideBuy" xml:space="preserve"><value>Покупка (Bid)</value></data>
+  <data name="SideSell" xml:space="preserve"><value>Продажа (Ask)</value></data>
+  <data name="WallTargetPriceLabel" xml:space="preserve"><value>Целевая цена ордера (необязательно)</value></data>
+  <data name="WallTargetPricePlaceholder" xml:space="preserve"><value>Пусто = возле цены; напр. 82000</value></data>
+  <data name="WallTargetPriceHint" xml:space="preserve"><value>Проверяет глубокий стакан в допуске ±0.25% от указанной цены</value></data>
+  <data name="LiquidationFuturesOnlyHint" xml:space="preserve"><value>Ликвидации отслеживаются только на фьючерсах</value></data>
+
+  <data name="CryptoPopularPairsHint" xml:space="preserve"><value>Популярные монеты (или введите любую другую выше):</value></data>
+
+  <data name="SupportSectionHeader" xml:space="preserve"><value>Помощь и проект</value></data>
+  <data name="ContactSupportTitle" xml:space="preserve"><value>Связаться с поддержкой</value></data>
+  <data name="ContactSupportSubtitle" xml:space="preserve"><value>Сообщить о баге или предложить идею</value></data>
+  <data name="SupportSheetTitle" xml:space="preserve"><value>Как вам удобнее написать?</value></data>
+  <data name="SupportOptionEmail" xml:space="preserve"><value>Email (с тех. данными устройства)</value></data>
+  <data name="SupportOptionTelegram" xml:space="preserve"><value>Telegram поддержка</value></data>
+  <data name="SupportEmailCopiedMsg" xml:space="preserve"><value>Почтовый клиент не найден. Адрес поддержки скопирован:</value></data>
+  <data name="SupportUnavailableMsg" xml:space="preserve"><value>Контакты поддержки не загрузились. Проверьте интернет и попробуйте снова.</value></data>
+  <data name="DonateMenuTitle" xml:space="preserve"><value>Поддержать проект</value></data>
+  <data name="DonateMenuSubtitle" xml:space="preserve"><value>Добровольный донат в крипте</value></data>
+  <data name="DonatePageTitle" xml:space="preserve"><value>Поддержать проект</value></data>
+  <data name="DonateHeroTitle" xml:space="preserve"><value>Помогите развитию WakeAlert</value></data>
+  <data name="DonateHeroSubtitle" xml:space="preserve"><value>WakeAlert создаётся независимым разработчиком. Любой донат помогает оплачивать сервера 24/7 и ускоряет выход новых функций.</value></data>
+  <data name="DonateQuickCryptoHeader" xml:space="preserve"><value>Быстрый донат через @CryptoBot</value></data>
+  <data name="DonateQuickCryptoDesc" xml:space="preserve"><value>Оплата в 2 клика в Telegram без комиссии сети (USDT, TON, BTC, ETH).</value></data>
+  <data name="DonateDirectHeader" xml:space="preserve"><value>Прямой перевод на кошелёк</value></data>
+  <data name="DonateDirectDesc" xml:space="preserve"><value>Нажмите «Скопировать» и отправьте любую сумму. Memo/Tag не требуется.</value></data>
+  <data name="DonateCopyBtn" xml:space="preserve"><value>Копировать</value></data>
+  <data name="DonateNoWalletsMsg" xml:space="preserve"><value>Адреса кошельков не загрузились. Проверьте подключение к серверу.</value></data>
+  <data name="ForceUpdateTitle" xml:space="preserve"><value>Требуется обновление</value></data>
+  <data name="ForceUpdateMessage" xml:space="preserve"><value>Эта тестовая версия ({0}) устарела. Установите версию {1} или выше, чтобы продолжить работу.</value></data>
+  <data name="ForceUpdateButton" xml:space="preserve"><value>Скачать новую версию</value></data>
+  <data name="OfflineCheckTitle" xml:space="preserve"><value>Нужно подключение к интернету</value></data>
+  <data name="OfflineCheckMessage" xml:space="preserve"><value>WakeAlert проверяет актуальность версии на сервере минимум раз в 24 часа. Включите Wi-Fi или мобильный интернет и нажмите «Повторить».</value></data>
+  <data name="OfflineCheckRetryBtn" xml:space="preserve"><value>Повторить проверку</value></data>
+  <data name="OfflineCheckCheckingBtn" xml:space="preserve"><value>Проверка...</value></data>
+  <data name="OfflineCheckStillNoNet" xml:space="preserve"><value>Нет связи с сервером. Проверьте интернет и попробуйте снова.</value></data>
+  
 </root>
