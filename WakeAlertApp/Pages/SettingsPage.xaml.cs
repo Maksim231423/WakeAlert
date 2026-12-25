@@ -11,6 +11,11 @@ public partial class SettingsPage : ContentPage
     private CancellationTokenSource? _countdownCts;
     private Window? _attachedWindow;
     private bool _isLoadingVolume;
+    private string? _supportEmail;
+    private string? _supportTelegramUrl;
+    private bool _isSupportSheetAnimating;
+    private bool _supportIconsLoaded;
+
 #if DEBUG
     private bool _suppressDebugSwitch;
 #endif
@@ -33,6 +38,16 @@ public partial class SettingsPage : ContentPage
 
         Loaded += OnPageLoaded;
         Unloaded += OnPageUnloaded;
+    }
+
+    protected override bool OnBackButtonPressed()
+    {
+        if (SupportSheetOverlay.IsVisible)
+        {
+            _ = CloseSupportSheetAsync();
+            return true;
+        }
+        return base.OnBackButtonPressed();
     }
 
     private void OnPageLoaded(object? sender, EventArgs e)
@@ -120,28 +135,28 @@ public partial class SettingsPage : ContentPage
 
         if (isPro)
         {
-            PlanBannerCard.BackgroundColor = Color.FromArgb("#06281E");
-            PlanBannerCard.Stroke = Color.FromArgb("#059669");
+            PlanBannerCard.Background = MakeLinearGradient("#241F16", "#151412");
+            PlanBannerCard.Stroke = Color.FromArgb("#4A3E26");
             PlanBannerTitle.Text = loc["PlanProName"];
             var until = AppSettings.ProExpiresAtUtc?.ToLocalTime() ?? DateTime.Now.AddDays(30);
             PlanBannerSubtitle.Text = string.Format(loc["PlanProActiveUntilFormat"], until);
 
-            PlanBannerPill.BackgroundColor = Color.FromArgb("#065F46");
-            PlanBannerPill.Stroke = Color.FromArgb("#10B981");
+            PlanBannerPill.BackgroundColor = Color.FromArgb("#241F16");
+            PlanBannerPill.Stroke = Color.FromArgb("#4A3E26");
             PlanBannerPillLabel.Text = "PRO";
-            PlanBannerPillLabel.TextColor = Color.FromArgb("#34D399");
+            PlanBannerPillLabel.TextColor = Color.FromArgb("#D4AF6A");
         }
         else
         {
-            PlanBannerCard.BackgroundColor = Color.FromArgb("#151C2B");
-            PlanBannerCard.Stroke = Color.FromArgb("#334155");
+            PlanBannerCard.Background = MakeLinearGradient("#181E2B", "#12161F");
+            PlanBannerCard.Stroke = Color.FromArgb("#252C3D");
             PlanBannerTitle.Text = loc["PlanFreeName"];
             PlanBannerSubtitle.Text = loc["PlanFreeShortDesc"];
 
-            PlanBannerPill.BackgroundColor = Color.FromArgb("#451A03");
-            PlanBannerPill.Stroke = Color.FromArgb("#B45309");
+            PlanBannerPill.BackgroundColor = Color.FromArgb("#241F16");
+            PlanBannerPill.Stroke = Color.FromArgb("#4A3E26");
             PlanBannerPillLabel.Text = loc["UpgradeBadge"];
-            PlanBannerPillLabel.TextColor = Color.FromArgb("#FBBF24");
+            PlanBannerPillLabel.TextColor = Color.FromArgb("#D4AF6A");
         }
 
 #if DEBUG
@@ -150,6 +165,15 @@ public partial class SettingsPage : ContentPage
         _suppressDebugSwitch = false;
 #endif
     }
+
+    private static LinearGradientBrush MakeLinearGradient(string startHex, string endHex) =>
+        new(
+            [
+                new GradientStop(Color.FromArgb(startHex), 0.0f),
+                new GradientStop(Color.FromArgb(endHex), 1.0f)
+            ],
+            new Point(0, 0),
+            new Point(1, 1));
 
     private async void OnOpenPaywallTapped(object? sender, TappedEventArgs e)
     {
@@ -176,19 +200,12 @@ public partial class SettingsPage : ContentPage
 
         if (hasEmail && hasTg)
         {
-            var optEmail = loc["SupportOptionEmail"];
-            var optTg = loc["SupportOptionTelegram"];
-            var choice = await DisplayActionSheet(
-                loc["SupportSheetTitle"],
-                loc["CancelButton"],
-                null,
-                optEmail,
-                optTg);
-
-            if (choice == optEmail)
-                await OpenSupportEmailAsync(email!);
-            else if (choice == optTg)
-                await OpenExternalUrlAsync(tgUrl!);
+            _supportEmail = email;
+            _supportTelegramUrl = tgUrl;
+            SupportEmailSubLabel.Text = email;
+            SupportTelegramSubLabel.Text = FormatTelegramDisplay(tgUrl!);
+            await LoadSupportAppIconsAsync();
+            await OpenSupportSheetAsync();
             return;
         }
 
@@ -196,6 +213,132 @@ public partial class SettingsPage : ContentPage
             await OpenSupportEmailAsync(email!);
         else
             await OpenExternalUrlAsync(tgUrl!);
+    }
+
+    private static string FormatTelegramDisplay(string url)
+    {
+        var trimmed = url.Trim().TrimEnd('/');
+        const string prefix = "https://t.me/";
+        if (trimmed.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            return "@" + trimmed[prefix.Length..];
+        return trimmed;
+    }
+
+    private static readonly string[] GmailPackages =
+    [
+        "com.google.android.gm",
+        "com.google.android.gm.lite"
+    ];
+
+    private static readonly string[] TelegramPackages =
+    [
+        "org.telegram.messenger",
+        "org.telegram.messenger.web",
+        "org.thunderdog.challegram",
+        "org.telegram.plus",
+        "tw.nekomimi.nekogram",
+        "com.exteragram.messenger"
+    ];
+
+    private async Task LoadSupportAppIconsAsync()
+    {
+        if (_supportIconsLoaded)
+            return;
+
+        _supportIconsLoaded = true;
+        var appsService = IPlatformApplication.Current?.Services.GetService<IInstalledAppsService>();
+        if (appsService is null)
+            return;
+
+        var apps = await appsService.GetInstalledAppsAsync();
+        var byPackage = apps.ToDictionary(a => a.PackageName, StringComparer.OrdinalIgnoreCase);
+
+        var gmailApp = GmailPackages
+            .Select(p => byPackage.TryGetValue(p, out var info) ? info : null)
+            .FirstOrDefault(info => info is not null && info.HasIcon);
+
+        if (gmailApp is not null)
+        {
+            SupportEmailAppIcon.Source = gmailApp.IconSource;
+            SupportEmailAppIcon.IsVisible = true;
+            SupportEmailFallbackIcon.IsVisible = false;
+            SupportEmailIconBox.BackgroundColor = Color.FromArgb("#131720");
+            SupportEmailIconBox.Stroke = Color.FromArgb("#252C3D");
+            SupportEmailIconBox.Padding = new Thickness(5);
+        }
+
+        var telegramApp = TelegramPackages
+            .Select(p => byPackage.TryGetValue(p, out var info) ? info : null)
+            .FirstOrDefault(info => info is not null && info.HasIcon);
+
+        if (telegramApp is not null)
+        {
+            SupportTelegramAppIcon.Source = telegramApp.IconSource;
+            SupportTelegramAppIcon.IsVisible = true;
+            SupportTelegramFallbackIcon.IsVisible = false;
+            SupportTelegramIconBox.BackgroundColor = Color.FromArgb("#131720");
+            SupportTelegramIconBox.Stroke = Color.FromArgb("#252C3D");
+            SupportTelegramIconBox.Padding = new Thickness(5);
+        }
+    }
+
+    private async Task OpenSupportSheetAsync()
+    {
+        if (_isSupportSheetAnimating) return;
+        _isSupportSheetAnimating = true;
+
+        SupportSheetBackdrop.Opacity = 0;
+        SupportSheetPanel.TranslationY = 360;
+        SupportSheetOverlay.IsVisible = true;
+
+        await Task.WhenAll(
+            SupportSheetBackdrop.FadeTo(1.0, 200, Easing.CubicOut),
+            SupportSheetPanel.TranslateTo(0, 0, 260, Easing.CubicOut));
+
+        _isSupportSheetAnimating = false;
+    }
+
+    private async Task CloseSupportSheetAsync()
+    {
+        if (_isSupportSheetAnimating || !SupportSheetOverlay.IsVisible) return;
+        _isSupportSheetAnimating = true;
+
+        await Task.WhenAll(
+            SupportSheetBackdrop.FadeTo(0, 160, Easing.CubicIn),
+            SupportSheetPanel.TranslateTo(0, 360, 200, Easing.CubicIn));
+
+        SupportSheetOverlay.IsVisible = false;
+        _isSupportSheetAnimating = false;
+    }
+
+    private async void OnCloseSupportSheetTapped(object? sender, TappedEventArgs e)
+    {
+        TriggerHaptic();
+        await CloseSupportSheetAsync();
+    }
+
+    private async void OnCloseSupportSheetClicked(object? sender, EventArgs e)
+    {
+        TriggerHaptic();
+        await CloseSupportSheetAsync();
+    }
+
+    private async void OnSupportEmailCardTapped(object? sender, TappedEventArgs e)
+    {
+        TriggerHaptic();
+        var email = _supportEmail;
+        await CloseSupportSheetAsync();
+        if (!string.IsNullOrWhiteSpace(email))
+            await OpenSupportEmailAsync(email);
+    }
+
+    private async void OnSupportTelegramCardTapped(object? sender, TappedEventArgs e)
+    {
+        TriggerHaptic();
+        var tgUrl = _supportTelegramUrl;
+        await CloseSupportSheetAsync();
+        if (!string.IsNullOrWhiteSpace(tgUrl))
+            await OpenExternalUrlAsync(tgUrl);
     }
 
     private async Task OpenSupportEmailAsync(string supportEmail)
@@ -288,8 +431,10 @@ public partial class SettingsPage : ContentPage
 
     private static void StyleLangButton(Button btn, bool selected)
     {
-        btn.BackgroundColor = selected ? Color.FromArgb("#3B82F6") : Colors.Transparent;
-        btn.TextColor = selected ? Colors.White : Color.FromArgb("#94A3B8");
+        btn.BackgroundColor = selected ? Color.FromArgb("#1A243B") : Colors.Transparent;
+        btn.TextColor = Color.FromArgb(selected ? "#5E8BFF" : "#8E98AB");
+        btn.BorderColor = selected ? Color.FromArgb("#304778") : Colors.Transparent;
+        btn.BorderWidth = selected ? 1 : 0;
     }
 
     private void RefreshPermissionsUi()
@@ -307,14 +452,16 @@ public partial class SettingsPage : ContentPage
         var loc = LocalizationManager.Instance;
         if (granted)
         {
-            badge.BackgroundColor = Color.FromArgb("#064E3B");
-            label.TextColor = Color.FromArgb("#34D399");
+            badge.BackgroundColor = Color.FromArgb("#112621");
+            badge.Stroke = Color.FromArgb("#1F4D40");
+            label.TextColor = Color.FromArgb("#36B389");
             label.Text = loc["GrantedBadge"];
         }
         else
         {
-            badge.BackgroundColor = Color.FromArgb("#451A03");
-            label.TextColor = Color.FromArgb("#FBBF24");
+            badge.BackgroundColor = Color.FromArgb("#241F16");
+            badge.Stroke = Color.FromArgb("#4A3E26");
+            label.TextColor = Color.FromArgb("#D4AF6A");
             label.Text = loc["RequiredBadge"];
         }
     }
@@ -363,14 +510,14 @@ public partial class SettingsPage : ContentPage
         if (isPlaying)
         {
             TestStatusLabel.Text = loc["StatusActive"];
-            TestStatusLabel.TextColor = Color.FromArgb("#EF4444");
+            TestStatusLabel.TextColor = Color.FromArgb("#D9535B");
             DelayedTestButton.IsVisible = false;
             StopTestButton.IsVisible = true;
         }
         else
         {
             TestStatusLabel.Text = loc["StatusWaiting"];
-            TestStatusLabel.TextColor = Color.FromArgb("#10B981");
+            TestStatusLabel.TextColor = Color.FromArgb("#36B389");
             DelayedTestButton.IsVisible = true;
             StopTestButton.IsVisible = false;
         }
@@ -393,8 +540,8 @@ public partial class SettingsPage : ContentPage
                 int current = seconds;
                 MainThread.BeginInvokeOnMainThread(() =>
                 {
-                    TestStatusLabel.Text = $"⏱ {current}s...";
-                    TestStatusLabel.TextColor = Color.FromArgb("#F59E0B");
+                    TestStatusLabel.Text = $"{current}s...";
+                    TestStatusLabel.TextColor = Color.FromArgb("#D4AF6A");
                 });
                 await Task.Delay(1000, token).ConfigureAwait(false);
             }

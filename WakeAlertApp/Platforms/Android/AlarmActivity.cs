@@ -34,9 +34,10 @@ public sealed class AlarmActivity : Activity
     private TextView? _avatarLetterView;
     private TextView? _clockView;
     private TextView? _badgeView;
+    private TextView? _sourceMetaView;
+    private TextView? _bubbleTimeView;
     private TextView? _titleView;
     private TextView? _messageView;
-    private TextView? _bubbleTimeView;
     private AndroidButton? _stopButton;
 
     private AnimatorSet? _ringPulseSet;
@@ -55,7 +56,7 @@ public sealed class AlarmActivity : Activity
 
         Window?.AddFlags(WindowManagerFlags.KeepScreenOn);
 
-        // Edge-to-Edge с белыми иконками строки состояния (как на iOS)
+        // Edge-to-Edge со светлыми иконками строки состояния
         if (Window is not null)
         {
             WindowCompat.SetDecorFitsSystemWindows(Window, false);
@@ -67,7 +68,7 @@ public sealed class AlarmActivity : Activity
             }
         }
 
-        BuildTelegramIosUi();
+        BuildWakeAlertUi();
         UpdateContent(Intent);
         PlayEntranceAnimation();
 
@@ -104,7 +105,7 @@ public sealed class AlarmActivity : Activity
         }
     }
 
-    private void BuildTelegramIosUi()
+    private void BuildWakeAlertUi()
     {
         _rootLayout = new LinearLayout(this)
         {
@@ -117,14 +118,14 @@ public sealed class AlarmActivity : Activity
         var bgGradient = new GradientDrawable(
             GradientDrawable.Orientation.TopBottom,
             [
-                AndroidColor.ParseColor("#131D2B").ToArgb(),
-                AndroidColor.ParseColor("#0E1621").ToArgb(),
-                AndroidColor.ParseColor("#080D14").ToArgb()
+                AndroidColor.ParseColor("#11151E").ToArgb(),
+                AndroidColor.ParseColor("#0B0D12").ToArgb(),
+                AndroidColor.ParseColor("#0B0D12").ToArgb()
             ]);
         _rootLayout.Background = bgGradient;
 
         // ============================================================
-        // 1. ВЕРХНЯЯ ЧАСТЬ: пульсирующая иконка приложения + время + бейдж
+        // 1. ВЕРХНЯЯ ЧАСТЬ: радар-кольца, иконка, время, статус-пилюля
         // ============================================================
         _headerContainer = new LinearLayout(this)
         {
@@ -134,20 +135,19 @@ public sealed class AlarmActivity : Activity
                 ViewGroup.LayoutParams.WrapContent)
         };
         _headerContainer.SetGravity(GravityFlags.CenterHorizontal);
-        _headerContainer.SetPadding(Dp(24), Dp(28), Dp(24), Dp(14));
+        _headerContainer.SetPadding(Dp(20), Dp(28), Dp(20), Dp(12));
 
         var pulseContainer = new FrameLayout(this)
         {
-            LayoutParameters = new LinearLayout.LayoutParams(Dp(108), Dp(108))
+            LayoutParameters = new LinearLayout.LayoutParams(Dp(116), Dp(116))
         };
 
-        var outerRing = CreatePulseRing(Dp(86), "#44FF453A");
-        var innerRing = CreatePulseRing(Dp(86), "#663B82F6");
+        var outerRing = CreatePulseRing(Dp(86), "#66D9535B");
+        var innerRing = CreatePulseRing(Dp(86), "#3AD9535B");
 
         _avatarCircle = new FrameLayout(this)
         {
-            LayoutParameters = new FrameLayout.LayoutParams(Dp(68), Dp(68), GravityFlags.Center),
-            Elevation = Dp(8)
+            LayoutParameters = new FrameLayout.LayoutParams(Dp(68), Dp(68), GravityFlags.Center)
         };
         ApplyAvatarBackground(hasAppIcon: false);
 
@@ -159,7 +159,7 @@ public sealed class AlarmActivity : Activity
                 ViewGroup.LayoutParams.MatchParent)
         };
         _avatarIconView.SetScaleType(AndroidImageView.ScaleType.FitCenter);
-        _avatarIconView.SetPadding(Dp(10), Dp(10), Dp(10), Dp(10));
+        _avatarIconView.SetPadding(Dp(12), Dp(12), Dp(12), Dp(12));
 
         _avatarLetterView = new TextView(this)
         {
@@ -169,54 +169,22 @@ public sealed class AlarmActivity : Activity
                 ViewGroup.LayoutParams.MatchParent,
                 ViewGroup.LayoutParams.MatchParent)
         };
-        _avatarLetterView.SetTextColor(AndroidColor.White);
-        _avatarLetterView.SetTextSize(ComplexUnitType.Sp, 26);
+        _avatarLetterView.SetTextColor(AndroidColor.ParseColor("#5E8BFF"));
+        _avatarLetterView.SetTextSize(ComplexUnitType.Sp, 24);
         _avatarLetterView.SetTypeface(Typeface.Create("sans-serif-medium", TypefaceStyle.Bold), TypefaceStyle.Bold);
 
         _avatarCircle.AddView(_avatarIconView);
         _avatarCircle.AddView(_avatarLetterView);
 
-        // Красный индикатор критической тревоги в углу круга
-        var liveDot = new AndroidView(this)
-        {
-            LayoutParameters = new FrameLayout.LayoutParams(Dp(16), Dp(16), GravityFlags.Center)
-            {
-                LeftMargin = Dp(23),
-                TopMargin = Dp(23)
-            },
-            Elevation = Dp(10)
-        };
-        var dotBg = new GradientDrawable();
-        dotBg.SetShape(ShapeType.Oval);
-        dotBg.SetColor(AndroidColor.ParseColor("#FF453A").ToArgb());
-        dotBg.SetStroke(Dp(2.5f), AndroidColor.ParseColor("#0E1621"));
-        liveDot.Background = dotBg;
-
         pulseContainer.AddView(outerRing);
         pulseContainer.AddView(innerRing);
         pulseContainer.AddView(_avatarCircle);
-        pulseContainer.AddView(liveDot);
         StartRingPulseAnimation(outerRing, innerRing);
 
         _clockView = new TextView(this)
         {
             Gravity = GravityFlags.Center,
-            LayoutParameters = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WrapContent,
-                ViewGroup.LayoutParams.WrapContent)
-            {
-                TopMargin = Dp(4)
-            }
-        };
-        _clockView.SetTextColor(AndroidColor.White);
-        _clockView.SetTextSize(ComplexUnitType.Sp, 38);
-        _clockView.SetTypeface(Typeface.Create("sans-serif-light", TypefaceStyle.Normal), TypefaceStyle.Normal);
-
-        _badgeView = new TextView(this)
-        {
-            Text = LocalizationManager.Instance["AlarmBadge"],
-            Gravity = GravityFlags.Center,
-            LetterSpacing = 0.08f,
+            LetterSpacing = -0.02f,
             LayoutParameters = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WrapContent,
                 ViewGroup.LayoutParams.WrapContent)
@@ -224,23 +192,64 @@ public sealed class AlarmActivity : Activity
                 TopMargin = Dp(8)
             }
         };
-        _badgeView.SetTextColor(AndroidColor.ParseColor("#FF6961"));
-        _badgeView.SetTextSize(ComplexUnitType.Sp, 11);
-        _badgeView.SetTypeface(Typeface.Create("sans-serif-medium", TypefaceStyle.Bold), TypefaceStyle.Bold);
-        _badgeView.SetPadding(Dp(14), Dp(5), Dp(14), Dp(5));
+        _clockView.SetTextColor(AndroidColor.ParseColor("#F1F4F9"));
+        _clockView.SetTextSize(ComplexUnitType.Sp, 44);
+        _clockView.SetTypeface(Typeface.Create("sans-serif-light", TypefaceStyle.Normal), TypefaceStyle.Normal);
+
+        // Аккуратная статус-пилюля (точка 8x8 + текст)
+        var badgePill = new LinearLayout(this)
+        {
+            Orientation = Orientation.Horizontal,
+            LayoutParameters = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WrapContent,
+                ViewGroup.LayoutParams.WrapContent)
+            {
+                TopMargin = Dp(10)
+            }
+        };
+        badgePill.SetGravity(GravityFlags.CenterVertical);
+        badgePill.SetPadding(Dp(12), Dp(6), Dp(14), Dp(6));
 
         var badgeBg = new GradientDrawable();
         badgeBg.SetCornerRadius(Dp(20));
-        badgeBg.SetColor(AndroidColor.ParseColor("#26FF453A").ToArgb());
-        badgeBg.SetStroke(Dp(1), AndroidColor.ParseColor("#44FF453A"));
-        _badgeView.Background = badgeBg;
+        badgeBg.SetColor(AndroidColor.ParseColor("#2A1519").ToArgb());
+        badgeBg.SetStroke(Math.Max(1, Dp(1)), AndroidColor.ParseColor("#57252B"));
+        badgePill.Background = badgeBg;
+
+        var badgeDot = new AndroidView(this)
+        {
+            LayoutParameters = new LinearLayout.LayoutParams(Dp(8), Dp(8))
+            {
+                RightMargin = Dp(8)
+            }
+        };
+        var badgeDotBg = new GradientDrawable();
+        badgeDotBg.SetShape(ShapeType.Oval);
+        badgeDotBg.SetColor(AndroidColor.ParseColor("#D9535B").ToArgb());
+        badgeDot.Background = badgeDotBg;
+
+        _badgeView = new TextView(this)
+        {
+            Text = LocalizationManager.Instance["AlarmBadge"],
+            Gravity = GravityFlags.CenterVertical,
+            LetterSpacing = 0.09f,
+            LayoutParameters = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WrapContent,
+                ViewGroup.LayoutParams.WrapContent)
+        };
+        _badgeView.SetTextColor(AndroidColor.ParseColor("#D9535B"));
+        _badgeView.SetTextSize(ComplexUnitType.Sp, 11);
+        _badgeView.SetTypeface(Typeface.Create("sans-serif-medium", TypefaceStyle.Bold), TypefaceStyle.Bold);
+
+        badgePill.AddView(badgeDot);
+        badgePill.AddView(_badgeView);
 
         _headerContainer.AddView(pulseContainer);
         _headerContainer.AddView(_clockView);
-        _headerContainer.AddView(_badgeView);
+        _headerContainer.AddView(badgePill);
 
         // ============================================================
-        // 2. ЦЕНТР: Скроллируемый «пузырь» сообщения Telegram iOS
+        // 2. ЦЕНТР: Премиальная карточка события
         // ============================================================
         var scrollView = new AndroidScrollView(this)
         {
@@ -261,25 +270,88 @@ public sealed class AlarmActivity : Activity
                 ViewGroup.LayoutParams.WrapContent)
         };
         scrollContent.SetGravity(GravityFlags.CenterVertical);
-        scrollContent.SetPadding(Dp(18), Dp(8), Dp(18), Dp(18));
+        scrollContent.SetPadding(Dp(20), Dp(10), Dp(20), Dp(20));
 
-        var messageBubble = new LinearLayout(this)
+        var alertCard = new LinearLayout(this)
         {
             Orientation = Orientation.Vertical,
-            Elevation = Dp(6),
             LayoutParameters = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MatchParent,
                 ViewGroup.LayoutParams.WrapContent)
         };
-        messageBubble.SetPadding(Dp(18), Dp(16), Dp(18), Dp(14));
+        alertCard.SetPadding(Dp(20), Dp(16), Dp(20), Dp(20));
 
-        float r = Dp(20);
-        float tail = Dp(6);
-        var bubbleBg = new GradientDrawable();
-        bubbleBg.SetColor(AndroidColor.ParseColor("#182533").ToArgb());
-        bubbleBg.SetCornerRadii([r, r, r, r, r, r, tail, tail]);
-        bubbleBg.SetStroke(Dp(1), AndroidColor.ParseColor("#26384C"));
-        messageBubble.Background = bubbleBg;
+        var cardBg = new GradientDrawable(
+            GradientDrawable.Orientation.TlBr,
+            [
+                AndroidColor.ParseColor("#181E2B").ToArgb(),
+                AndroidColor.ParseColor("#12161F").ToArgb()
+            ]);
+        cardBg.SetCornerRadius(Dp(18));
+        cardBg.SetStroke(Math.Max(1, Dp(1)), AndroidColor.ParseColor("#252C3D"));
+        alertCard.Background = cardBg;
+
+        // Мета-строка карточки: источник слева, время справа
+        var metaRow = new LinearLayout(this)
+        {
+            Orientation = Orientation.Horizontal,
+            LayoutParameters = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MatchParent,
+                ViewGroup.LayoutParams.WrapContent)
+        };
+        metaRow.SetGravity(GravityFlags.CenterVertical);
+
+        var metaAccentDot = new AndroidView(this)
+        {
+            LayoutParameters = new LinearLayout.LayoutParams(Dp(6), Dp(6))
+            {
+                RightMargin = Dp(8)
+            }
+        };
+        var metaDotBg = new GradientDrawable();
+        metaDotBg.SetShape(ShapeType.Oval);
+        metaDotBg.SetColor(AndroidColor.ParseColor("#5E8BFF").ToArgb());
+        metaAccentDot.Background = metaDotBg;
+
+        _sourceMetaView = new TextView(this)
+        {
+            LetterSpacing = 0.08f,
+            LayoutParameters = new LinearLayout.LayoutParams(
+                0,
+                ViewGroup.LayoutParams.WrapContent,
+                1f)
+        };
+        _sourceMetaView.SetTextColor(AndroidColor.ParseColor("#8E98AB"));
+        _sourceMetaView.SetTextSize(ComplexUnitType.Sp, 11);
+        _sourceMetaView.SetTypeface(Typeface.Create("sans-serif-medium", TypefaceStyle.Bold), TypefaceStyle.Bold);
+
+        _bubbleTimeView = new TextView(this)
+        {
+            Gravity = GravityFlags.End,
+            LetterSpacing = 0.04f,
+            LayoutParameters = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WrapContent,
+                ViewGroup.LayoutParams.WrapContent)
+        };
+        _bubbleTimeView.SetTextColor(AndroidColor.ParseColor("#5A6478"));
+        _bubbleTimeView.SetTextSize(ComplexUnitType.Sp, 11);
+        _bubbleTimeView.SetTypeface(Typeface.Create("sans-serif-medium", TypefaceStyle.Bold), TypefaceStyle.Bold);
+
+        metaRow.AddView(metaAccentDot);
+        metaRow.AddView(_sourceMetaView);
+        metaRow.AddView(_bubbleTimeView);
+
+        var cardDivider = new AndroidView(this)
+        {
+            LayoutParameters = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MatchParent,
+                Math.Max(1, Dp(1)))
+            {
+                TopMargin = Dp(12),
+                BottomMargin = Dp(14)
+            }
+        };
+        cardDivider.SetBackgroundColor(AndroidColor.ParseColor("#1F2534"));
 
         _titleView = new TextView(this)
         {
@@ -287,8 +359,8 @@ public sealed class AlarmActivity : Activity
                 ViewGroup.LayoutParams.MatchParent,
                 ViewGroup.LayoutParams.WrapContent)
         };
-        _titleView.SetTextColor(AndroidColor.ParseColor("#64B5F6"));
-        _titleView.SetTextSize(ComplexUnitType.Sp, 17);
+        _titleView.SetTextColor(AndroidColor.ParseColor("#F1F4F9"));
+        _titleView.SetTextSize(ComplexUnitType.Sp, 19);
         _titleView.SetTypeface(Typeface.Create("sans-serif-medium", TypefaceStyle.Bold), TypefaceStyle.Bold);
 
         _messageView = new TextView(this)
@@ -300,32 +372,20 @@ public sealed class AlarmActivity : Activity
                 TopMargin = Dp(8)
             }
         };
-        _messageView.SetTextColor(AndroidColor.ParseColor("#F1F5F9"));
-        _messageView.SetTextSize(ComplexUnitType.Sp, 16);
-        _messageView.SetLineSpacing(Dp(3), 1.15f);
+        _messageView.SetTextColor(AndroidColor.ParseColor("#B8C1D1"));
+        _messageView.SetTextSize(ComplexUnitType.Sp, 15);
+        _messageView.SetLineSpacing(Dp(3), 1.2f);
 
-        _bubbleTimeView = new TextView(this)
-        {
-            Gravity = GravityFlags.End,
-            LayoutParameters = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MatchParent,
-                ViewGroup.LayoutParams.WrapContent)
-            {
-                TopMargin = Dp(10)
-            }
-        };
-        _bubbleTimeView.SetTextColor(AndroidColor.ParseColor("#6C8299"));
-        _bubbleTimeView.SetTextSize(ComplexUnitType.Sp, 12);
+        alertCard.AddView(metaRow);
+        alertCard.AddView(cardDivider);
+        alertCard.AddView(_titleView);
+        alertCard.AddView(_messageView);
 
-        messageBubble.AddView(_titleView);
-        messageBubble.AddView(_messageView);
-        messageBubble.AddView(_bubbleTimeView);
-
-        scrollContent.AddView(messageBubble);
+        scrollContent.AddView(alertCard);
         scrollView.AddView(scrollContent);
 
         // ============================================================
-        // 3. НИЖНЯЯ ПАНЕЛЬ С ВЕРХНЕЙ РАЗДЕЛИТЕЛЬНОЙ ПОЛОСКОЙ И КНОПКОЙ
+        // 3. НИЖНЯЯ ПАНЕЛЬ С ТОНКИМ РАЗДЕЛИТЕЛЕМ И КНОПКОЙ ОСТАНОВКИ
         // ============================================================
         var bottomWrapper = new LinearLayout(this)
         {
@@ -341,7 +401,7 @@ public sealed class AlarmActivity : Activity
                 ViewGroup.LayoutParams.MatchParent,
                 Math.Max(1, Dp(1)))
         };
-        topDivider.SetBackgroundColor(AndroidColor.ParseColor("#2B3B4E"));
+        topDivider.SetBackgroundColor(AndroidColor.ParseColor("#1F2534"));
 
         _bottomDock = new LinearLayout(this)
         {
@@ -350,38 +410,33 @@ public sealed class AlarmActivity : Activity
                 ViewGroup.LayoutParams.MatchParent,
                 ViewGroup.LayoutParams.WrapContent)
         };
-        _bottomDock.SetBackgroundColor(AndroidColor.ParseColor("#0F1824"));
+        _bottomDock.SetBackgroundColor(AndroidColor.ParseColor("#0B0D12"));
         _bottomDock.SetPadding(Dp(20), Dp(16), Dp(20), Dp(24));
 
         _stopButton = new AndroidButton(this)
         {
             Text = LocalizationManager.Instance["StopSirenButton"],
-            LetterSpacing = 0.04f,
+            LetterSpacing = 0.03f,
             StateListAnimator = null,
-            Elevation = Dp(6),
+            Elevation = 0f,
             LayoutParameters = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MatchParent,
-                Dp(58))
+                Dp(54))
         };
         _stopButton.SetAllCaps(false);
-        _stopButton.SetTextColor(AndroidColor.White);
-        _stopButton.SetTextSize(ComplexUnitType.Sp, 17);
+        _stopButton.SetTextColor(AndroidColor.ParseColor("#F1F4F9"));
+        _stopButton.SetTextSize(ComplexUnitType.Sp, 15);
         _stopButton.SetTypeface(Typeface.Create("sans-serif-medium", TypefaceStyle.Bold), TypefaceStyle.Bold);
 
-        var btnContent = new GradientDrawable(
-            GradientDrawable.Orientation.TopBottom,
-            [
-                AndroidColor.ParseColor("#FF453A").ToArgb(),
-                AndroidColor.ParseColor("#DC2626").ToArgb()
-            ]);
-        btnContent.SetCornerRadius(Dp(16));
-        btnContent.SetStroke(Dp(1), AndroidColor.ParseColor("#38FFFFFF"));
+        var btnContent = new GradientDrawable();
+        btnContent.SetCornerRadius(Dp(14));
+        btnContent.SetColor(AndroidColor.ParseColor("#D9535B").ToArgb());
 
         var btnMask = new GradientDrawable();
-        btnMask.SetCornerRadius(Dp(16));
+        btnMask.SetCornerRadius(Dp(14));
         btnMask.SetColor(AndroidColor.White.ToArgb());
 
-        var rippleColor = AndroidColorStateList.ValueOf(AndroidColor.ParseColor("#55FFFFFF"));
+        var rippleColor = AndroidColorStateList.ValueOf(AndroidColor.ParseColor("#33FFFFFF"));
         _stopButton.Background = new RippleDrawable(rippleColor, btnContent, btnMask);
 
         _stopButton.Touch += (_, e) =>
@@ -394,10 +449,10 @@ public sealed class AlarmActivity : Activity
                 case MotionEventActions.Down:
                     _stopButton.PerformHapticFeedback(FeedbackConstants.KeyboardTap);
                     _stopButton.Animate()?
-                        .ScaleX(0.94f)
-                        .ScaleY(0.94f)
+                        .ScaleX(0.96f)
+                        .ScaleY(0.96f)
                         .Alpha(0.90f)
-                        .SetDuration(90)
+                        .SetDuration(85)
                         .SetInterpolator(new DecelerateInterpolator())
                         .Start();
                     break;
@@ -408,8 +463,8 @@ public sealed class AlarmActivity : Activity
                         .ScaleX(1.0f)
                         .ScaleY(1.0f)
                         .Alpha(1.0f)
-                        .SetDuration(240)
-                        .SetInterpolator(new OvershootInterpolator(2.2f))
+                        .SetDuration(220)
+                        .SetInterpolator(new OvershootInterpolator(1.8f))
                         .Start();
                     break;
             }
@@ -433,7 +488,7 @@ public sealed class AlarmActivity : Activity
             _rootLayout,
             new EdgeToEdgeInsetsListener((topInset, bottomInset) =>
             {
-                _headerContainer.SetPadding(Dp(24), topInset + Dp(20), Dp(24), Dp(14));
+                _headerContainer.SetPadding(Dp(20), topInset + Dp(24), Dp(20), Dp(12));
                 _bottomDock.SetPadding(Dp(20), Dp(16), Dp(20), bottomInset + Dp(20));
             }));
 
@@ -461,10 +516,16 @@ public sealed class AlarmActivity : Activity
             _clockView.Text = nowText;
 
         if (_badgeView is not null)
-            _badgeView.Text = loc["AlarmBadge"];
+            _badgeView.Text = loc["AlarmBadge"].ToUpperInvariant();
 
         if (_stopButton is not null)
             _stopButton.Text = loc["StopSirenButton"];
+
+        if (_sourceMetaView is not null)
+            _sourceMetaView.Text = ResolveSourceLabel(packageName, loc["AppTitle"]).ToUpperInvariant();
+
+        if (_bubbleTimeView is not null)
+            _bubbleTimeView.Text = nowText;
 
         if (_titleView is not null)
             _titleView.Text = title;
@@ -477,10 +538,26 @@ public sealed class AlarmActivity : Activity
                 : ViewStates.Visible;
         }
 
-        if (_bubbleTimeView is not null)
-            _bubbleTimeView.Text = $"{loc["AppTitle"]} • {nowText}";
-
         UpdateAvatarIcon(packageName, title);
+    }
+
+    private string ResolveSourceLabel(string? packageName, string fallback)
+    {
+        if (!string.IsNullOrWhiteSpace(packageName) && PackageManager is not null)
+        {
+            try
+            {
+                var appInfo = PackageManager.GetApplicationInfo(packageName, 0);
+                var label = PackageManager.GetApplicationLabel(appInfo)?.ToString();
+                if (!string.IsNullOrWhiteSpace(label))
+                    return label;
+            }
+            catch
+            {
+            }
+        }
+
+        return fallback;
     }
 
     private void UpdateAvatarIcon(string? packageName, string fallbackTitle)
@@ -521,26 +598,21 @@ public sealed class AlarmActivity : Activity
         if (_avatarCircle is null)
             return;
 
+        var bg = new GradientDrawable();
+        bg.SetShape(ShapeType.Oval);
+
         if (hasAppIcon)
         {
-            var darkBg = new GradientDrawable();
-            darkBg.SetShape(ShapeType.Oval);
-            darkBg.SetColor(AndroidColor.ParseColor("#182533").ToArgb());
-            darkBg.SetStroke(Dp(1.5f), AndroidColor.ParseColor("#334D66"));
-            _avatarCircle.Background = darkBg;
+            bg.SetColor(AndroidColor.ParseColor("#131720").ToArgb());
+            bg.SetStroke(Math.Max(1, Dp(1)), AndroidColor.ParseColor("#252C3D"));
         }
         else
         {
-            var gradientBg = new GradientDrawable(
-                GradientDrawable.Orientation.TlBr,
-                [
-                    AndroidColor.ParseColor("#38BDF8").ToArgb(),
-                    AndroidColor.ParseColor("#2563EB").ToArgb()
-                ]);
-            gradientBg.SetShape(ShapeType.Oval);
-            gradientBg.SetStroke(Dp(1.5f), AndroidColor.ParseColor("#55FFFFFF"));
-            _avatarCircle.Background = gradientBg;
+            bg.SetColor(AndroidColor.ParseColor("#1A243B").ToArgb());
+            bg.SetStroke(Math.Max(1, Dp(1)), AndroidColor.ParseColor("#304778"));
         }
+
+        _avatarCircle.Background = bg;
     }
 
     private static string ExtractAvatarInitial(string title)
@@ -562,7 +634,7 @@ public sealed class AlarmActivity : Activity
         var drawable = new GradientDrawable();
         drawable.SetShape(ShapeType.Oval);
         drawable.SetColor(AndroidColor.Transparent.ToArgb());
-        drawable.SetStroke(Dp(2.5f), AndroidColor.ParseColor(hexColor));
+        drawable.SetStroke(Math.Max(1, Dp(1.5f)), AndroidColor.ParseColor(hexColor));
         ring.Background = drawable;
         return ring;
     }
@@ -571,7 +643,7 @@ public sealed class AlarmActivity : Activity
     {
         var set = new AnimatorSet();
         var a1 = BuildSingleRingWave(ring1, startDelayMs: 0);
-        var a2 = BuildSingleRingWave(ring2, startDelayMs: 750);
+        var a2 = BuildSingleRingWave(ring2, startDelayMs: 850);
         set.PlayTogether(a1, a2);
         set.Start();
         _ringPulseSet = set;
@@ -579,13 +651,13 @@ public sealed class AlarmActivity : Activity
 
     private static AnimatorSet BuildSingleRingWave(AndroidView ring, long startDelayMs)
     {
-        var sx = ObjectAnimator.OfFloat(ring, "scaleX", 0.78f, 1.48f)!;
-        var sy = ObjectAnimator.OfFloat(ring, "scaleY", 0.78f, 1.48f)!;
-        var alpha = ObjectAnimator.OfFloat(ring, "alpha", 0.9f, 0f)!;
+        var sx = ObjectAnimator.OfFloat(ring, "scaleX", 0.80f, 1.44f)!;
+        var sy = ObjectAnimator.OfFloat(ring, "scaleY", 0.80f, 1.44f)!;
+        var alpha = ObjectAnimator.OfFloat(ring, "alpha", 0.85f, 0f)!;
 
         foreach (var anim in new[] { sx, sy, alpha })
         {
-            anim.SetDuration(1500);
+            anim.SetDuration(1700);
             anim.StartDelay = startDelayMs;
             anim.RepeatCount = ValueAnimator.Infinite;
             anim.RepeatMode = ValueAnimatorRepeatMode.Restart;
@@ -599,8 +671,8 @@ public sealed class AlarmActivity : Activity
 
     private void StartButtonBreathingAnimation(AndroidView button)
     {
-        var anim = ObjectAnimator.OfFloat(button, "alpha", 1.0f, 0.86f)!;
-        anim.SetDuration(950);
+        var anim = ObjectAnimator.OfFloat(button, "alpha", 1.0f, 0.88f)!;
+        anim.SetDuration(1100);
         anim.RepeatCount = ValueAnimator.Infinite;
         anim.RepeatMode = ValueAnimatorRepeatMode.Reverse;
         anim.SetInterpolator(new AccelerateDecelerateInterpolator());
@@ -614,13 +686,13 @@ public sealed class AlarmActivity : Activity
             return;
 
         _rootLayout.Alpha = 0f;
-        _rootLayout.ScaleX = 0.96f;
-        _rootLayout.ScaleY = 0.96f;
+        _rootLayout.ScaleX = 0.97f;
+        _rootLayout.ScaleY = 0.97f;
         _rootLayout.Animate()?
             .Alpha(1f)
             .ScaleX(1f)
             .ScaleY(1f)
-            .SetDuration(240)
+            .SetDuration(220)
             .SetInterpolator(new DecelerateInterpolator())
             .Start();
     }
@@ -645,9 +717,9 @@ public sealed class AlarmActivity : Activity
 
         _rootLayout.Animate()?
             .Alpha(0f)
-            .ScaleX(0.95f)
-            .ScaleY(0.95f)
-            .SetDuration(170)
+            .ScaleX(0.96f)
+            .ScaleY(0.96f)
+            .SetDuration(160)
             .SetInterpolator(new AccelerateInterpolator())
             .WithEndAction(new Java.Lang.Runnable(Finish))
             .Start();

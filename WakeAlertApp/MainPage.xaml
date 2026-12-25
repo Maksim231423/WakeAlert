@@ -4,151 +4,156 @@
              xmlns:services="clr-namespace:WakeAlertApp.Services"
              x:Class="WakeAlertApp.MainPage"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="#0B0E14">
+             BackgroundColor="{StaticResource BgCanvas}">
 
     <Grid>
         <Grid RowDefinitions="Auto,*">
 
             <!-- Верхняя панель -->
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Padding="20,16,20,10">
-                <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
                     <Border WidthRequest="34" HeightRequest="34"
                             StrokeShape="RoundRectangle 10"
-                            BackgroundColor="#172554" Stroke="#1E3A8A" StrokeThickness="1">
+                            BackgroundColor="{StaticResource AccentPrimarySoft}"
+                            Stroke="{StaticResource AccentPrimaryBorder}"
+                            StrokeThickness="1">
                         <Path Data="M12,22 C12,22 20,18 20,12 V5 L12,2 L4,5 V12 C4,18 12,22 12,22 Z"
-                              Stroke="#60A5FA" StrokeThickness="2"
+                              Stroke="{StaticResource AccentPrimary}" StrokeThickness="1.8"
                               StrokeLineCap="Round" StrokeLineJoin="Round"
-                              Aspect="Uniform" WidthRequest="17" HeightRequest="17"
+                              Aspect="Uniform" WidthRequest="16" HeightRequest="16"
                               HorizontalOptions="Center" VerticalOptions="Center" />
                     </Border>
                     <Label Text="{Binding [AppTitle], Source={x:Static services:LocalizationManager.Instance}}"
-                           FontSize="22" FontAttributes="Bold"
-                           TextColor="#F8FAFC" VerticalOptions="Center" />
+                           Style="{StaticResource PageTitleLabel}"
+                           VerticalOptions="Center" />
                 </HorizontalStackLayout>
 
                 <!-- Кнопка Настроек -->
-                <Border Grid.Column="1"
-                        WidthRequest="42" HeightRequest="42"
-                        StrokeShape="RoundRectangle 13"
-                        BackgroundColor="#131822"
-                        Stroke="#242D3D" StrokeThickness="1">
+                <Border Grid.Column="1" Style="{StaticResource HeaderIconBorder}">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnSettingsTapped" />
                     </Border.GestureRecognizers>
                     <Path Data="M4,21 V14 M4,10 V3 M12,21 V12 M12,8 V3 M20,21 V16 M20,12 V3 M1,14 H7 M9,8 H15 M17,16 H23"
-                          Stroke="#CBD5E1" StrokeThickness="1.8"
+                          Stroke="{StaticResource TextSecondary}" StrokeThickness="1.8"
                           StrokeLineCap="Round" StrokeLineJoin="Round"
-                          Aspect="Uniform" WidthRequest="19" HeightRequest="19"
+                          Aspect="Uniform" WidthRequest="18" HeightRequest="18"
                           HorizontalOptions="Center" VerticalOptions="Center" />
                 </Border>
             </Grid>
 
             <!-- Основная лента -->
             <ScrollView Grid.Row="1">
-                <VerticalStackLayout Padding="20,8,20,100" Spacing="18">
+                <VerticalStackLayout Padding="20,8,20,104" Spacing="16">
 
-                    <!-- Экстренный баннер (появляется только когда сирена орёт) -->
+                    <!-- Экстренный баннер (появляется только когда сирена активна) -->
                     <Border x:Name="ActiveSirenBanner"
                             IsVisible="False"
                             StrokeShape="RoundRectangle 18"
-                            BackgroundColor="#450A0A"
-                            Stroke="#EF4444" StrokeThickness="1.5"
-                            Padding="16">
+                            BackgroundColor="{StaticResource DangerSoft}"
+                            Stroke="{StaticResource DangerBorder}" StrokeThickness="1"
+                            Padding="18,16">
                         <VerticalStackLayout Spacing="12">
-                            <Label Text="{Binding [StatusActive], Source={x:Static services:LocalizationManager.Instance}}"
-                                   FontSize="15" FontAttributes="Bold" TextColor="#FCA5A5"
-                                   HorizontalTextAlignment="Center" />
+                            <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                                <Ellipse WidthRequest="8" HeightRequest="8"
+                                         Fill="{StaticResource Danger}" VerticalOptions="Center" />
+                                <Label Text="{Binding [StatusActive], Source={x:Static services:LocalizationManager.Instance}}"
+                                       FontSize="13" FontAttributes="Bold" CharacterSpacing="0.6"
+                                       TextColor="{StaticResource Danger}" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
                             <Button Text="{Binding [StopButton], Source={x:Static services:LocalizationManager.Instance}}"
-                                    HeightRequest="46" CornerRadius="12"
-                                    BackgroundColor="#EF4444" TextColor="White"
-                                    FontAttributes="Bold"
+                                    Style="{StaticResource DangerCtaButton}"
                                     Clicked="OnStopSirenClicked" />
                         </VerticalStackLayout>
                     </Border>
 
-                    <!-- Карточка статуса защиты -->
+                    <!-- Карточка статуса защиты (с деликатным градиентом) -->
                     <Border x:Name="GuardStatusCard"
-                            StrokeShape="RoundRectangle 20"
-                            BackgroundColor="#131822"
-                            Stroke="#242D3D" StrokeThickness="1"
-                            Padding="18">
+                            Style="{StaticResource PremiumCardBorder}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnGuardCardTapped" />
                         </Border.GestureRecognizers>
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
 
-                            <!-- Пульсирующий индикатор -->
-                            <Grid Grid.Column="0" WidthRequest="38" HeightRequest="38" VerticalOptions="Center">
+                            <!-- Компактный пульсирующий индикатор (8x8 точка) -->
+                            <Grid Grid.Column="0" WidthRequest="28" HeightRequest="28" VerticalOptions="Center">
                                 <Ellipse x:Name="PulseRing"
-                                         WidthRequest="32" HeightRequest="32"
-                                         Fill="#10B981" Opacity="0.22"
+                                         WidthRequest="22" HeightRequest="22"
+                                         Fill="{StaticResource StatusLive}" Opacity="0.22"
                                          HorizontalOptions="Center" VerticalOptions="Center" />
                                 <Ellipse x:Name="StatusDot"
-                                         WidthRequest="12" HeightRequest="12"
-                                         Fill="#10B981"
+                                         WidthRequest="8" HeightRequest="8"
+                                         Fill="{StaticResource StatusLive}"
                                          HorizontalOptions="Center" VerticalOptions="Center" />
                             </Grid>
 
                             <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="3">
                                 <Label x:Name="GuardTitleLabel"
-                                       FontSize="16" FontAttributes="Bold" TextColor="#F8FAFC" />
+                                       FontSize="16" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
                                 <Label x:Name="GuardSubtitleLabel"
-                                       FontSize="13" TextColor="#94A3B8" />
+                                       FontSize="12" TextColor="{StaticResource TextSecondary}" />
                             </VerticalStackLayout>
 
                             <Border x:Name="GuardActionPill" Grid.Column="2"
                                     IsVisible="False"
-                                    StrokeShape="RoundRectangle 10"
-                                    BackgroundColor="#451A03" StrokeThickness="0"
-                                    Padding="12,6" VerticalOptions="Center">
+                                    Style="{StaticResource ProPillBorder}">
                                 <Label Text="{Binding [FixNowButton], Source={x:Static services:LocalizationManager.Instance}}"
-                                       FontSize="12" FontAttributes="Bold" TextColor="#FBBF24" />
+                                       FontSize="11" FontAttributes="Bold" TextColor="{StaticResource ProGold}" />
                             </Border>
                         </Grid>
                     </Border>
 
                     <!-- Заголовок списка правил -->
-                    <Grid ColumnDefinitions="*,Auto" Margin="4,4,4,0">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
                         <Label Grid.Column="0"
-                               Text="{Binding [RulesSectionTitle], Source={x:Static services:LocalizationManager.Instance}}"
-                               FontSize="14" FontAttributes="Bold" TextColor="#94A3B8" VerticalOptions="Center" />
+                                Text="{Binding [RulesSectionTitle], Source={x:Static services:LocalizationManager.Instance}}"
+                                Style="{StaticResource SectionHeaderLabel}"
+                                Margin="4,0,0,0"
+                                VerticalOptions="Center" />
                         <Border Grid.Column="1"
-                                StrokeShape="RoundRectangle 8" BackgroundColor="#131822" Stroke="#242D3D" StrokeThickness="1" Padding="10,3">
-                            <Label x:Name="RulesCountLabel" Text="0" FontSize="12" FontAttributes="Bold" TextColor="#94A3B8" />
+                                MinimumWidthRequest="38"
+                                StrokeShape="RoundRectangle 12"
+                                BackgroundColor="{StaticResource BgSurfaceElevated}"
+                                Stroke="{StaticResource BorderSubtle}" StrokeThickness="1"
+                                Padding="12,5"
+                                VerticalOptions="Center">
+                            <Label x:Name="RulesCountLabel" Text="0"
+                                FontSize="15" FontAttributes="Bold"
+                                TextColor="{StaticResource TextPrimary}"
+                                HorizontalTextAlignment="Center"
+                                VerticalTextAlignment="Center" />
                         </Border>
                     </Grid>
 
                     <!-- Поиск и фильтры по категориям -->
-                    <VerticalStackLayout x:Name="SearchFilterSection" IsVisible="False" Spacing="10">
-                        <Border StrokeShape="RoundRectangle 14"
-                                BackgroundColor="#131822"
-                                Stroke="#242D3D" StrokeThickness="1"
-                                Padding="12,3">
+                    <VerticalStackLayout x:Name="SearchFilterSection" IsVisible="False" Spacing="12">
+                        <Border Style="{StaticResource InputBorder}">
                             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
                                 <Path Grid.Column="0"
                                       Data="M11,19 A8,8 0 1,1 11,3 A8,8 0 1,1 11,19 Z M21,21 L16.65,16.65"
-                                      Stroke="#64748B" StrokeThickness="2"
+                                      Stroke="{StaticResource TextMuted}" StrokeThickness="1.8"
                                       StrokeLineCap="Round" StrokeLineJoin="Round"
-                                      Aspect="Uniform" WidthRequest="16" HeightRequest="16"
+                                      Aspect="Uniform" WidthRequest="15" HeightRequest="15"
                                       VerticalOptions="Center" />
 
                                 <Entry x:Name="SearchRulesEntry" Grid.Column="1"
                                        Placeholder="{Binding [SearchRulesPlaceholder], Source={x:Static services:LocalizationManager.Instance}}"
-                                       TextColor="#F8FAFC" PlaceholderColor="#475569"
+                                       TextColor="{StaticResource TextPrimary}"
+                                       PlaceholderColor="{StaticResource TextMuted}"
                                        FontSize="14"
                                        TextChanged="OnSearchRulesTextChanged" />
 
                                 <Border x:Name="ClearSearchBtn" Grid.Column="2"
                                         IsVisible="False"
-                                        WidthRequest="26" HeightRequest="26"
-                                        StrokeShape="RoundRectangle 13"
-                                        BackgroundColor="#1E293B" StrokeThickness="0"
+                                        WidthRequest="24" HeightRequest="24"
+                                        StrokeShape="RoundRectangle 12"
+                                        BackgroundColor="{StaticResource BgSurface}"
+                                        Stroke="{StaticResource BorderSubtle}" StrokeThickness="1"
                                         VerticalOptions="Center">
                                     <Border.GestureRecognizers>
                                         <TapGestureRecognizer Tapped="OnClearSearchTapped" />
                                     </Border.GestureRecognizers>
-                                    <Label Text="✕" FontSize="11" FontAttributes="Bold"
-                                           TextColor="#94A3B8"
+                                    <Label Text="✕" FontSize="10" FontAttributes="Bold"
+                                           TextColor="{StaticResource TextSecondary}"
                                            HorizontalOptions="Center" VerticalOptions="Center" />
                                 </Border>
                             </Grid>
@@ -158,43 +163,36 @@
                             <HorizontalStackLayout Spacing="8">
                                 <Button x:Name="FilterAllBtn"
                                         Text="{Binding [FilterAll], Source={x:Static services:LocalizationManager.Instance}}"
-                                        HeightRequest="34" Padding="14,0" CornerRadius="10"
-                                        FontSize="12" FontAttributes="Bold"
+                                        Style="{StaticResource ChipButton}"
                                         Clicked="OnFilterAllClicked" />
                                 <Button x:Name="FilterNotifBtn"
                                         Text="{Binding [FilterNotifications], Source={x:Static services:LocalizationManager.Instance}}"
-                                        HeightRequest="34" Padding="14,0" CornerRadius="10"
-                                        FontSize="12" FontAttributes="Bold"
+                                        Style="{StaticResource ChipButton}"
                                         Clicked="OnFilterNotifClicked" />
                                 <Button x:Name="FilterCallBtn"
                                         Text="{Binding [FilterCalls], Source={x:Static services:LocalizationManager.Instance}}"
-                                        HeightRequest="34" Padding="14,0" CornerRadius="10"
-                                        FontSize="12" FontAttributes="Bold"
+                                        Style="{StaticResource ChipButton}"
                                         Clicked="OnFilterCallClicked" />
                                 <Button x:Name="FilterCryptoBtn"
                                         Text="{Binding [FilterCrypto], Source={x:Static services:LocalizationManager.Instance}}"
-                                        HeightRequest="34" Padding="14,0" CornerRadius="10"
-                                        FontSize="12" FontAttributes="Bold"
+                                        Style="{StaticResource ChipButton}"
                                         Clicked="OnFilterCryptoClicked" />
                             </HorizontalStackLayout>
                         </ScrollView>
                     </VerticalStackLayout>
-                    
+
                     <!-- Пустое состояние -->
                     <Border x:Name="EmptyStateCard"
                             IsVisible="False"
-                            StrokeShape="RoundRectangle 20"
-                            BackgroundColor="#131822"
-                            Stroke="#242D3D" StrokeThickness="1"
+                            Style="{StaticResource CardBorder}"
                             Padding="24,28">
-                        <VerticalStackLayout Spacing="14" HorizontalOptions="Center">
+                        <VerticalStackLayout Spacing="16" HorizontalOptions="Center">
                             <Label Text="{Binding [NoRulesText], Source={x:Static services:LocalizationManager.Instance}}"
-                                   FontSize="14" TextColor="#94A3B8"
-                                   HorizontalTextAlignment="Center" />
+                                   FontSize="14" TextColor="{StaticResource TextSecondary}"
+                                   HorizontalTextAlignment="Center" LineHeight="1.35" />
                             <Button Text="{Binding [CreateFirstRuleButton], Source={x:Static services:LocalizationManager.Instance}}"
-                                    HeightRequest="46" CornerRadius="13"
-                                    BackgroundColor="#3B82F6" TextColor="White"
-                                    FontAttributes="Bold" Padding="20,0"
+                                    Style="{StaticResource PrimaryCtaButton}"
+                                    Padding="24,0"
                                     Clicked="OnAddRuleClicked" />
                         </VerticalStackLayout>
                     </Border>
@@ -202,15 +200,13 @@
                     <!-- Пустой результат поиска / фильтра -->
                     <Border x:Name="NoFilterMatchesCard"
                             IsVisible="False"
-                            StrokeShape="RoundRectangle 18"
-                            BackgroundColor="#131822"
-                            Stroke="#242D3D" StrokeThickness="1"
+                            Style="{StaticResource CardBorder}"
                             Padding="20,22">
                         <Label Text="{Binding [NoFilteredRulesText], Source={x:Static services:LocalizationManager.Instance}}"
-                               FontSize="14" TextColor="#94A3B8"
+                               FontSize="13" TextColor="{StaticResource TextSecondary}"
                                HorizontalTextAlignment="Center" />
                     </Border>
-                    
+
                     <!-- Контейнер карточек правил -->
                     <VerticalStackLayout x:Name="RulesListContainer" Spacing="12" />
 
@@ -219,22 +215,20 @@
         </Grid>
 
         <!-- Плавающая кнопка добавления (+) -->
-        <Border WidthRequest="60" HeightRequest="60"
-                StrokeShape="RoundRectangle 20"
-                BackgroundColor="#3B82F6"
-                StrokeThickness="0"
+        <Border WidthRequest="56" HeightRequest="56"
+                StrokeShape="RoundRectangle 16"
+                BackgroundColor="{StaticResource AccentPrimary}"
+                Stroke="{StaticResource AccentPrimaryBorder}"
+                StrokeThickness="1"
                 HorizontalOptions="End" VerticalOptions="End"
-                Margin="0,0,22,26">
-            <Border.Shadow>
-                <Shadow Brush="#3B82F6" Offset="0,6" Radius="18" Opacity="0.45" />
-            </Border.Shadow>
+                Margin="0,0,20,24">
             <Border.GestureRecognizers>
                 <TapGestureRecognizer Tapped="OnFabTapped" />
             </Border.GestureRecognizers>
             <Path Data="M12,5 V19 M5,12 H19"
-                  Stroke="White" StrokeThickness="2.6"
+                  Stroke="{StaticResource TextPrimary}" StrokeThickness="2.4"
                   StrokeLineCap="Round"
-                  Aspect="Uniform" WidthRequest="24" HeightRequest="24"
+                  Aspect="Uniform" WidthRequest="22" HeightRequest="22"
                   HorizontalOptions="Center" VerticalOptions="Center" />
         </Border>
     </Grid>

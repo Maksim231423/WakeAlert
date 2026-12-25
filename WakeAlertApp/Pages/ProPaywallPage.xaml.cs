@@ -1,4 +1,5 @@
 using WakeAlertApp.Services;
+using System.Globalization;
 
 namespace WakeAlertApp.Pages;
 
@@ -28,7 +29,6 @@ public partial class ProPaywallPage : ContentPage
     {
         base.OnAppearing();
 
-        // Если пользователь только что вернулся из Telegram после оплаты — проверяем счёт автоматически
         if (_pendingInvoiceId.HasValue)
         {
             await CheckPendingInvoiceAsync(silentIfUnpaid: true);
@@ -48,6 +48,7 @@ public partial class ProPaywallPage : ContentPage
 
         Plan1MPriceLabel.Text = $"${AppSettings.MonthPriceUsd}";
         Plan3MPriceLabel.Text = $"${AppSettings.QuarterPriceUsd}";
+        UpdateDiscountBadge();
 
         bool isPro = AppSettings.IsPro;
         ActiveProCard.IsVisible = isPro;
@@ -62,17 +63,56 @@ public partial class ProPaywallPage : ContentPage
         }
     }
 
+    private void UpdateDiscountBadge()
+    {
+        var monthRaw = (AppSettings.MonthPriceUsd ?? string.Empty).Trim().Replace(',', '.');
+        var quarterRaw = (AppSettings.QuarterPriceUsd ?? string.Empty).Trim().Replace(',', '.');
+
+        if (!decimal.TryParse(monthRaw, NumberStyles.Number, CultureInfo.InvariantCulture, out var monthPrice) ||
+            !decimal.TryParse(quarterRaw, NumberStyles.Number, CultureInfo.InvariantCulture, out var quarterPrice) ||
+            monthPrice <= 0m || quarterPrice <= 0m)
+        {
+            Plan3MDiscountBadge.IsVisible = false;
+            return;
+        }
+
+        var fullThreeMonths = monthPrice * 3m;
+        if (quarterPrice >= fullThreeMonths)
+        {
+            Plan3MDiscountBadge.IsVisible = false;
+            return;
+        }
+
+        int discountPercent = (int)Math.Round(
+            (1m - (quarterPrice / fullThreeMonths)) * 100m,
+            MidpointRounding.AwayFromZero);
+
+        if (discountPercent <= 0)
+        {
+            Plan3MDiscountBadge.IsVisible = false;
+            return;
+        }
+
+        Plan3MDiscountLabel.Text = LocalizationManager.Instance.CurrentLanguageCode switch
+        {
+            "ru" => $"ВЫГОДА {discountPercent}%",
+            "uk" => $"ВИГОДА {discountPercent}%",
+            _ => $"SAVE {discountPercent}%"
+        };
+        Plan3MDiscountBadge.IsVisible = true;
+    }
+
     private void UpdatePlanSelectionUi()
     {
         bool is1M = _selectedPlanId == "pro_1m";
 
-        Plan1MCard.BackgroundColor = Color.FromArgb(is1M ? "#172235" : "#131822");
-        Plan1MCard.Stroke = Color.FromArgb(is1M ? "#3B82F6" : "#242D3D");
-        Plan1MCard.StrokeThickness = is1M ? 1.8 : 1;
+        Plan1MCard.BackgroundColor = Color.FromArgb(is1M ? "#241F16" : "#131720");
+        Plan1MCard.Stroke = Color.FromArgb(is1M ? "#D4AF6A" : "#252C3D");
+        Plan1MCard.StrokeThickness = is1M ? 1.5 : 1;
 
-        Plan3MCard.BackgroundColor = Color.FromArgb(!is1M ? "#172235" : "#131822");
-        Plan3MCard.Stroke = Color.FromArgb(!is1M ? "#3B82F6" : "#242D3D");
-        Plan3MCard.StrokeThickness = !is1M ? 1.8 : 1;
+        Plan3MCard.BackgroundColor = Color.FromArgb(!is1M ? "#241F16" : "#131720");
+        Plan3MCard.Stroke = Color.FromArgb(!is1M ? "#D4AF6A" : "#252C3D");
+        Plan3MCard.StrokeThickness = !is1M ? 1.5 : 1;
     }
 
     private void OnSelectPlan1MTapped(object? sender, TappedEventArgs e)
@@ -182,8 +222,14 @@ public partial class ProPaywallPage : ContentPage
 
         var loc = LocalizationManager.Instance;
         CopyKeyBtn.Text = loc["CopiedToast"];
+        CopyKeyBtn.BackgroundColor = Color.FromArgb("#112621");
+        CopyKeyBtn.BorderColor = Color.FromArgb("#1F4D40");
+        CopyKeyBtn.TextColor = Color.FromArgb("#36B389");
         await Task.Delay(1500);
         CopyKeyBtn.Text = loc["CopyKeyBtn"];
+        CopyKeyBtn.BackgroundColor = Color.FromArgb("#1B212E");
+        CopyKeyBtn.BorderColor = Color.FromArgb("#4A3E26");
+        CopyKeyBtn.TextColor = Color.FromArgb("#D4AF6A");
     }
 
     private async void OnRestoreKeyClicked(object? sender, EventArgs e)

@@ -128,27 +128,27 @@ public partial class MainPage : ContentPage
 
         if (!permsOk)
         {
-            GuardStatusCard.Stroke = Color.FromArgb("#78350F");
-            StatusDot.Fill = Color.FromArgb("#F59E0B");
-            PulseRing.Fill = Color.FromArgb("#F59E0B");
+            GuardStatusCard.Stroke = Color.FromArgb("#4A3E26");
+            StatusDot.Fill = Color.FromArgb("#D4AF6A");
+            PulseRing.Fill = Color.FromArgb("#D4AF6A");
             GuardTitleLabel.Text = loc["GuardSetupTitle"];
             GuardSubtitleLabel.Text = loc["GuardSetupSubtitle"];
             GuardActionPill.IsVisible = true;
         }
         else if (activeCount == 0)
         {
-            GuardStatusCard.Stroke = Color.FromArgb("#242D3D");
-            StatusDot.Fill = Color.FromArgb("#64748B");
-            PulseRing.Fill = Color.FromArgb("#64748B");
+            GuardStatusCard.Stroke = Color.FromArgb("#252C3D");
+            StatusDot.Fill = Color.FromArgb("#5A6478");
+            PulseRing.Fill = Color.FromArgb("#5A6478");
             GuardTitleLabel.Text = loc["GuardIdleTitle"];
             GuardSubtitleLabel.Text = loc["GuardIdleSubtitle"];
             GuardActionPill.IsVisible = false;
         }
         else
         {
-            GuardStatusCard.Stroke = Color.FromArgb("#065F46");
-            StatusDot.Fill = Color.FromArgb("#10B981");
-            PulseRing.Fill = Color.FromArgb("#10B981");
+            GuardStatusCard.Stroke = Color.FromArgb("#1F4D40");
+            StatusDot.Fill = Color.FromArgb("#36B389");
+            PulseRing.Fill = Color.FromArgb("#36B389");
             GuardTitleLabel.Text = loc["GuardActiveTitle"];
             GuardSubtitleLabel.Text = string.Format(loc["GuardActiveSubtitle"], activeCount);
             GuardActionPill.IsVisible = false;
@@ -237,17 +237,17 @@ public partial class MainPage : ContentPage
 
     private void RefreshFilterButtons()
     {
-        StyleFilterChip(FilterAllBtn, _activeFilter is null, "#1E3A8A", "#93C5FD", "#3B82F6");
-        StyleFilterChip(FilterNotifBtn, _activeFilter == RuleSourceType.Notification, "#1E3A8A", "#93C5FD", "#3B82F6");
-        StyleFilterChip(FilterCallBtn, _activeFilter == RuleSourceType.IncomingCall, "#064E3B", "#6EE7B7", "#10B981");
-        StyleFilterChip(FilterCryptoBtn, _activeFilter == RuleSourceType.CloudCrypto, "#312E81", "#C7D2FE", "#6366F1");
+        StyleFilterChip(FilterAllBtn, _activeFilter is null, "#1A243B", "#5E8BFF", "#304778");
+        StyleFilterChip(FilterNotifBtn, _activeFilter == RuleSourceType.Notification, "#1A243B", "#5E8BFF", "#304778");
+        StyleFilterChip(FilterCallBtn, _activeFilter == RuleSourceType.IncomingCall, "#112621", "#36B389", "#1F4D40");
+        StyleFilterChip(FilterCryptoBtn, _activeFilter == RuleSourceType.CloudCrypto, "#241F16", "#D4AF6A", "#4A3E26");
     }
 
     private static void StyleFilterChip(Button btn, bool active, string bgHex, string fgHex, string strokeHex)
     {
-        btn.BackgroundColor = Color.FromArgb(active ? bgHex : "#131822");
-        btn.TextColor = Color.FromArgb(active ? fgHex : "#94A3B8");
-        btn.BorderColor = Color.FromArgb(active ? strokeHex : "#242D3D");
+        btn.BackgroundColor = Color.FromArgb(active ? bgHex : "#1B212E");
+        btn.TextColor = Color.FromArgb(active ? fgHex : "#8E98AB");
+        btn.BorderColor = Color.FromArgb(active ? strokeHex : "#252C3D");
         btn.BorderWidth = 1;
     }
 
@@ -261,15 +261,15 @@ public partial class MainPage : ContentPage
         {
             ColumnDefinitions =
             {
-                new ColumnDefinition(44),
+                new ColumnDefinition(42),
                 new ColumnDefinition(GridLength.Star),
                 new ColumnDefinition(GridLength.Auto)
             },
-            ColumnSpacing = 12,
-            Padding = new Thickness(14, 14)
+            ColumnSpacing = 14,
+            Padding = new Thickness(16, 15)
         };
 
-        // 1. Иконка источника (облачная крипта / звонок / приложение / любое приложение)
+        // 1. Иконка источника
         View iconView;
         if (rule.SourceType == RuleSourceType.CloudCrypto)
         {
@@ -288,10 +288,10 @@ public partial class MainPage : ContentPage
                     WidthRequest = 42,
                     HeightRequest = 42,
                     StrokeShape = new RoundRectangle { CornerRadius = 12 },
-                    BackgroundColor = Color.FromArgb("#1B2230"),
-                    Stroke = Color.FromArgb("#4338CA"),
+                    BackgroundColor = Color.FromArgb("#1B212E"),
+                    Stroke = Color.FromArgb("#252C3D"),
                     StrokeThickness = 1,
-                    Padding = 5,
+                    Padding = 6,
                     VerticalOptions = LayoutOptions.Center,
                     Content = new Image { Source = installedExchange.IconSource, Aspect = Aspect.AspectFit }
                 };
@@ -303,15 +303,15 @@ public partial class MainPage : ContentPage
                     WidthRequest = 42,
                     HeightRequest = 42,
                     StrokeShape = new RoundRectangle { CornerRadius = 12 },
-                    BackgroundColor = Color.FromArgb(exchangeInfo?.AccentBgHex ?? "#1E1B4B"),
-                    Stroke = Color.FromArgb("#4338CA"),
+                    BackgroundColor = Color.FromArgb(isWhale ? "#112621" : "#1A243B"),
+                    Stroke = Color.FromArgb(isWhale ? "#1F4D40" : "#304778"),
                     StrokeThickness = 1,
                     VerticalOptions = LayoutOptions.Center,
                     Content = new Label
                     {
-                        Text = isWhale ? "🐋" : (exchangeInfo?.ShortGlyph ?? "⚡"),
-                        TextColor = Color.FromArgb(exchangeInfo?.AccentFgHex ?? "#A5B4FC"),
-                        FontSize = isWhale ? 19 : 15,
+                        Text = isWhale ? "◎" : (exchangeInfo?.ShortGlyph ?? "◈"),
+                        TextColor = Color.FromArgb(isWhale ? "#36B389" : "#5E8BFF"),
+                        FontSize = isWhale ? 18 : 13,
                         FontAttributes = FontAttributes.Bold,
                         HorizontalOptions = LayoutOptions.Center,
                         VerticalOptions = LayoutOptions.Center
@@ -326,14 +326,17 @@ public partial class MainPage : ContentPage
                 WidthRequest = 42,
                 HeightRequest = 42,
                 StrokeShape = new RoundRectangle { CornerRadius = 12 },
-                BackgroundColor = Color.FromArgb("#064E3B"),
-                Stroke = Color.FromArgb("#059669"),
+                BackgroundColor = Color.FromArgb("#112621"),
+                Stroke = Color.FromArgb("#1F4D40"),
                 StrokeThickness = 1,
                 VerticalOptions = LayoutOptions.Center,
                 Content = new Label
                 {
-                    Text = "📞",
-                    FontSize = 18,
+                    Text = "CALL",
+                    TextColor = Color.FromArgb("#36B389"),
+                    FontSize = 10,
+                    FontAttributes = FontAttributes.Bold,
+                    CharacterSpacing = 0.6,
                     HorizontalOptions = LayoutOptions.Center,
                     VerticalOptions = LayoutOptions.Center
                 }
@@ -348,9 +351,10 @@ public partial class MainPage : ContentPage
                 WidthRequest = 42,
                 HeightRequest = 42,
                 StrokeShape = new RoundRectangle { CornerRadius = 12 },
-                BackgroundColor = Color.FromArgb("#1B2230"),
-                StrokeThickness = 0,
-                Padding = 5,
+                BackgroundColor = Color.FromArgb("#1B212E"),
+                Stroke = Color.FromArgb("#252C3D"),
+                StrokeThickness = 1,
+                Padding = 6,
                 VerticalOptions = LayoutOptions.Center,
                 Content = new Image { Source = appInfo.IconSource, Aspect = Aspect.AspectFit }
             };
@@ -362,30 +366,32 @@ public partial class MainPage : ContentPage
                 WidthRequest = 42,
                 HeightRequest = 42,
                 StrokeShape = new RoundRectangle { CornerRadius = 12 },
-                BackgroundColor = Color.FromArgb("#172554"),
-                StrokeThickness = 0,
+                BackgroundColor = Color.FromArgb("#1A243B"),
+                Stroke = Color.FromArgb("#304778"),
+                StrokeThickness = 1,
                 VerticalOptions = LayoutOptions.Center,
                 Content = new Label
                 {
-                    Text = "*",
-                    TextColor = Color.FromArgb("#60A5FA"),
-                    FontSize = 22,
+                    Text = "ALL",
+                    TextColor = Color.FromArgb("#5E8BFF"),
+                    FontSize = 10,
                     FontAttributes = FontAttributes.Bold,
+                    CharacterSpacing = 0.6,
                     HorizontalOptions = LayoutOptions.Center,
                     VerticalOptions = LayoutOptions.Center
                 }
             };
         }
 
-        // 2. Текст и чипы
-        var textStack = new VerticalStackLayout { Spacing = 6, VerticalOptions = LayoutOptions.Center };
+        // 2. Заголовок и чипы
+        var textStack = new VerticalStackLayout { Spacing = 7, VerticalOptions = LayoutOptions.Center };
 
         var titleLabel = new Label
         {
             Text = rule.Name,
             FontSize = 15,
             FontAttributes = FontAttributes.Bold,
-            TextColor = rule.IsEnabled ? Color.FromArgb("#F8FAFC") : Color.FromArgb("#64748B"),
+            TextColor = rule.IsEnabled ? Color.FromArgb("#F1F4F9") : Color.FromArgb("#5A6478"),
             LineBreakMode = LineBreakMode.TailTruncation
         };
         textStack.Children.Add(titleLabel);
@@ -402,19 +408,19 @@ public partial class MainPage : ContentPage
             {
                 if (cloudConfig.AlertType == CloudAlertType.WhaleWalletMove)
                 {
-                    chipsRow.Children.Add(MakeChip("WHALE 24/7", "#083344", "#22D3EE"));
-                    chipsRow.Children.Add(MakeChip($"{cloudConfig.Symbol} ≥ {cloudConfig.TargetValue}", "#172554", "#60A5FA"));
+                    chipsRow.Children.Add(MakeChip("WHALE 24/7", "#112621", "#36B389", "#1F4D40"));
+                    chipsRow.Children.Add(MakeChip($"{cloudConfig.Symbol} ≥ {cloudConfig.TargetValue}", "#1A243B", "#5E8BFF", "#304778"));
                 }
                 else
                 {
                     var marketTag = cloudConfig.Market == MarketType.Futures ? "FUTURES" : "SPOT";
-                    chipsRow.Children.Add(MakeChip($"{cloudConfig.Exchange.ToString().ToUpperInvariant()} · {marketTag}", "#1E1B4B", "#A5B4FC"));
-                    chipsRow.Children.Add(MakeChip(FormatCloudChip(cloudConfig), "#172554", "#60A5FA"));
+                    chipsRow.Children.Add(MakeChip($"{cloudConfig.Exchange.ToString().ToUpperInvariant()} · {marketTag}", "#1B212E", "#8E98AB", "#252C3D"));
+                    chipsRow.Children.Add(MakeChip(FormatCloudChip(cloudConfig), "#1A243B", "#5E8BFF", "#304778"));
                 }
             }
             else
             {
-                chipsRow.Children.Add(MakeChip("CLOUD 24/7", "#1E1B4B", "#A5B4FC"));
+                chipsRow.Children.Add(MakeChip("CLOUD 24/7", "#1A243B", "#5E8BFF", "#304778"));
             }
         }
         else if (rule.SourceType == RuleSourceType.IncomingCall)
@@ -422,29 +428,29 @@ public partial class MainPage : ContentPage
             var callCfg = CallRuleConfig.FromJson(rule.CallConfigJson);
             var channels = GetCallChannelLabels(callCfg);
             if (channels.Count > 0)
-                chipsRow.Children.Add(MakeChip(string.Join(" · ", channels), "#064E3B", "#6EE7B7"));
+                chipsRow.Children.Add(MakeChip(string.Join(" · ", channels), "#112621", "#36B389", "#1F4D40"));
 
             var callerText = string.IsNullOrWhiteSpace(rule.SenderFilter)
                 ? LocalizationManager.Instance["CallAnyCallerChip"]
                 : rule.SenderFilter;
-            chipsRow.Children.Add(MakeChip(callerText, "#1E293B", "#93C5FD"));
+            chipsRow.Children.Add(MakeChip(callerText, "#1A243B", "#5E8BFF", "#304778"));
 
             var scheduleText = rule.UseSchedule ? $"{rule.ScheduleStart}–{rule.ScheduleEnd}" : "24/7";
-            chipsRow.Children.Add(MakeChip(scheduleText, "#1B2230", "#94A3B8"));
+            chipsRow.Children.Add(MakeChip(scheduleText, "#1B212E", "#8E98AB", "#252C3D"));
         }
         else
         {
             if (!string.IsNullOrWhiteSpace(rule.SenderFilter))
-                chipsRow.Children.Add(MakeChip($"@{rule.SenderFilter}", "#1E293B", "#93C5FD"));
+                chipsRow.Children.Add(MakeChip($"@{rule.SenderFilter}", "#1B212E", "#F1F4F9", "#252C3D"));
 
             if (!string.IsNullOrWhiteSpace(rule.IncludeKeywords))
-                chipsRow.Children.Add(MakeChip(rule.IncludeKeywords, "#172554", "#60A5FA"));
+                chipsRow.Children.Add(MakeChip(rule.IncludeKeywords, "#1A243B", "#5E8BFF", "#304778"));
 
             if (!string.IsNullOrWhiteSpace(rule.ExcludeKeywords))
-                chipsRow.Children.Add(MakeChip($"-{rule.ExcludeKeywords}", "#2B1216", "#FCA5A5"));
+                chipsRow.Children.Add(MakeChip($"-{rule.ExcludeKeywords}", "#2A1519", "#D9535B", "#57252B"));
 
             var scheduleText = rule.UseSchedule ? $"{rule.ScheduleStart}–{rule.ScheduleEnd}" : "24/7";
-            chipsRow.Children.Add(MakeChip(scheduleText, "#1B2230", "#94A3B8"));
+            chipsRow.Children.Add(MakeChip(scheduleText, "#1B212E", "#8E98AB", "#252C3D"));
         }
 
         textStack.Children.Add(chipsRow);
@@ -453,18 +459,18 @@ public partial class MainPage : ContentPage
         var toggle = new Switch
         {
             IsToggled = rule.IsEnabled,
-            OnColor = Color.FromArgb(rule.SourceType == RuleSourceType.IncomingCall ? "#10B981" : "#3B82F6"),
-            ThumbColor = Colors.White,
+            OnColor = Color.FromArgb(rule.SourceType == RuleSourceType.IncomingCall ? "#36B389" : "#5E8BFF"),
+            ThumbColor = Color.FromArgb("#F1F4F9"),
             VerticalOptions = LayoutOptions.Center
         };
 
         var cardBorder = new Border
         {
             StrokeShape = new RoundRectangle { CornerRadius = 18 },
-            BackgroundColor = Color.FromArgb("#131822"),
-            Stroke = Color.FromArgb(rule.IsEnabled ? "#242D3D" : "#181E2B"),
+            BackgroundColor = Color.FromArgb("#131720"),
+            Stroke = Color.FromArgb(rule.IsEnabled ? "#252C3D" : "#1B212E"),
             StrokeThickness = 1,
-            Opacity = rule.IsEnabled ? 1.0 : 0.72,
+            Opacity = rule.IsEnabled ? 1.0 : 0.65,
             Content = cardGrid
         };
 
@@ -508,9 +514,9 @@ public partial class MainPage : ContentPage
             rule.IsEnabled = newValue;
             await _ruleRepository.SaveAsync(rule);
 
-            titleLabel.TextColor = rule.IsEnabled ? Color.FromArgb("#F8FAFC") : Color.FromArgb("#64748B");
-            cardBorder.Stroke = Color.FromArgb(rule.IsEnabled ? "#242D3D" : "#181E2B");
-            cardBorder.Opacity = rule.IsEnabled ? 1.0 : 0.72;
+            titleLabel.TextColor = rule.IsEnabled ? Color.FromArgb("#F1F4F9") : Color.FromArgb("#5A6478");
+            cardBorder.Stroke = Color.FromArgb(rule.IsEnabled ? "#252C3D" : "#1B212E");
+            cardBorder.Opacity = rule.IsEnabled ? 1.0 : 0.65;
             RefreshGuardCard();
         };
 
@@ -592,14 +598,15 @@ public partial class MainPage : ContentPage
         return channels;
     }
 
-    private static View MakeChip(string text, string bgHex, string fgHex)
+    private static View MakeChip(string text, string bgHex, string fgHex, string strokeHex)
     {
         return new Border
         {
-            StrokeShape = new RoundRectangle { CornerRadius = 7 },
+            StrokeShape = new RoundRectangle { CornerRadius = 20 },
             BackgroundColor = Color.FromArgb(bgHex),
-            StrokeThickness = 0,
-            Padding = new Thickness(8, 3),
+            Stroke = Color.FromArgb(strokeHex),
+            StrokeThickness = 1,
+            Padding = new Thickness(9, 3),
             Margin = new Thickness(0, 0, 6, 4),
             Content = new Label
             {
@@ -690,20 +697,16 @@ public partial class MainPage : ContentPage
 
     private async Task SyncBillingAndConfigAsync()
     {
-        // 1. Если в кеше версия уже устарела — сразу блокируем UI (чтобы нельзя было обойти в офлайне),
-        // но НЕ делаем return, а всё равно сверяемся с сервером
         if (AppVersionGuard.IsOutdated())
         {
             await ShowForceUpdateModalAsync(AppVersionGuard.CachedMinVersion, AppVersionGuard.CachedUpdateUrl);
         }
 
-        // 2. Всегда запрашиваем актуальный конфиг с сервера
         var config = await _billingClient.GetAppConfigAsync();
         var status = AppVersionGuard.EvaluateLocalStatus();
 
         if (status == VersionGuardStatus.Ok)
         {
-            // Сервер откатил MinAppVersion — перезаписали кеш и автоматически убираем заглушку
             if (_forceUpdateModalOpen)
             {
                 _forceUpdateModalOpen = false;

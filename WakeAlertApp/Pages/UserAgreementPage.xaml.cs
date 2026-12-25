@@ -15,7 +15,6 @@ public partial class UserAgreementPage : ContentPage
 
         if (_isReadOnly)
         {
-            BackHeaderButton.IsVisible = true;
             LangSwitchRow.IsVisible = false;
             SubtitleLabel.IsVisible = false;
             AcceptRow.IsVisible = false;
@@ -31,7 +30,6 @@ public partial class UserAgreementPage : ContentPage
 
     protected override bool OnBackButtonPressed()
     {
-        // Блокируем кнопку «Назад», пока пользователь не принял соглашение
         if (!_isReadOnly)
             return true;
 
@@ -52,12 +50,10 @@ public partial class UserAgreementPage : ContentPage
     private void UpdateContinueButtonStyle(bool isChecked)
     {
         ContinueButton.IsEnabled = isChecked;
-        ContinueButton.BackgroundColor = isChecked
-            ? Color.FromArgb("#3B82F6")
-            : Color.FromArgb("#1E293B");
-        ContinueButton.TextColor = isChecked
-            ? Colors.White
-            : Color.FromArgb("#64748B");
+        ContinueButton.BackgroundColor = Color.FromArgb(isChecked ? "#5E8BFF" : "#1B212E");
+        ContinueButton.TextColor = Color.FromArgb(isChecked ? "#F1F4F9" : "#5A6478");
+        ContinueButton.BorderColor = Color.FromArgb(isChecked ? "#5E8BFF" : "#252C3D");
+        ContinueButton.BorderWidth = isChecked ? 0 : 1;
     }
 
     private void OnContinueClicked(object? sender, EventArgs e)
@@ -90,9 +86,9 @@ public partial class UserAgreementPage : ContentPage
 
     private static void StyleLangButton(Button btn, bool active)
     {
-        btn.BackgroundColor = active ? Color.FromArgb("#3B82F6") : Color.FromArgb("#131822");
-        btn.TextColor = active ? Colors.White : Color.FromArgb("#94A3B8");
-        btn.BorderColor = active ? Color.FromArgb("#3B82F6") : Color.FromArgb("#242D3D");
+        btn.BackgroundColor = Color.FromArgb(active ? "#1A243B" : "#131720");
+        btn.TextColor = Color.FromArgb(active ? "#5E8BFF" : "#8E98AB");
+        btn.BorderColor = Color.FromArgb(active ? "#304778" : "#252C3D");
         btn.BorderWidth = 1;
     }
 

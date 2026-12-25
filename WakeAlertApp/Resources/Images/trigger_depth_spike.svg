@@ -1,0 +1,39 @@
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="dGlow" cx="60%" cy="40%" r="50%">
+      <stop offset="0%" stop-color="#5E8BFF" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#5E8BFF" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="bar1Front" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5A7AD1" />
+      <stop offset="100%" stop-color="#22356B" />
+    </linearGradient>
+    <linearGradient id="bar2Front" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#76A0FF" />
+      <stop offset="100%" stop-color="#2F52AD" />
+    </linearGradient>
+    <linearGradient id="bar3Front" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9CC8FF" />
+      <stop offset="45%" stop-color="#5E8BFF" />
+      <stop offset="100%" stop-color="#294A9E" />
+    </linearGradient>
+  </defs>
+  <circle cx="34" cy="30" r="28" fill="url(#dGlow)" />
+  <ellipse cx="32" cy="56" rx="22" ry="3.5" fill="#000000" opacity="0.4" />
+
+  
+  <polygon points="10,41 16,38 22,41 16,44" fill="#82A2F0" />
+  <polygon points="10,41 16,44 16,54 10,51" fill="url(#bar1Front)" />
+  <polygon points="22,41 16,44 16,54 22,51" fill="#182752" />
+
+  
+  <polygon points="26,31 32,28 38,31 32,34" fill="#A6C4FF" />
+  <polygon points="26,31 32,34 32,54 26,51" fill="url(#bar2Front)" />
+  <polygon points="38,31 32,34 32,54 38,51" fill="#1D3370" />
+
+  
+  <polygon points="42,14 48,11 54,14 48,17" fill="#D9ECFF" />
+  <polygon points="42,14 48,17 48,54 42,51" fill="url(#bar3Front)" />
+  <polygon points="54,14 48,17 48,54 54,51" fill="#233E87" />
+  <path d="M44 14 L48 12 L52 14" fill="none" stroke="#FFFFFF" stroke-width="1.2" opacity="0.8" />
+</svg>

@@ -32,20 +32,20 @@ public partial class RuleEditorPage : ContentPage
         CloudAlertType Type,
         string TitleKey,
         string DescKey,
-        string IconGlyph,
+        string IconFile,
         string IconBgHex,
-        string IconFgHex,
+        string IconBorderHex,
         bool IsPro);
 
     private static readonly TriggerOptionMeta[] TriggerOptions =
     [
-        new(CloudAlertType.PriceAbove, "CryptoTypePriceAbove", "CryptoDescPriceAbove", "↗", "#064E3B", "#34D399", false),
-        new(CloudAlertType.PriceBelow, "CryptoTypePriceBelow", "CryptoDescPriceBelow", "↘", "#450A0A", "#F87171", false),
-        new(CloudAlertType.PumpDumpPercent, "CryptoTypePumpDump", "CryptoDescPumpDump", "⚡", "#451A03", "#FBBF24", true),
-        new(CloudAlertType.Liquidation, "CryptoTypeLiquidation", "CryptoDescLiquidation", "🔥", "#4C0519", "#FB7185", true),
-        new(CloudAlertType.OrderBookWallUsd, "CryptoTypeWall", "CryptoDescWall", "▤", "#1E1B4B", "#A5B4FC", true),
-        new(CloudAlertType.OrderBookVolumeSpike, "CryptoTypeDepthSpike", "CryptoDescDepthSpike", "▲", "#172554", "#60A5FA", true),
-        new(CloudAlertType.WhaleWalletMove, "CryptoTypeWhale", "CryptoDescWhale", "🐋", "#083344", "#22D3EE", true)
+        new(CloudAlertType.PriceAbove, "CryptoTypePriceAbove", "CryptoDescPriceAbove", "trigger_price_above.png", "#112621", "#1F4D40", false),
+        new(CloudAlertType.PriceBelow, "CryptoTypePriceBelow", "CryptoDescPriceBelow", "trigger_price_below.png", "#2A1519", "#57252B", false),
+        new(CloudAlertType.PumpDumpPercent, "CryptoTypePumpDump", "CryptoDescPumpDump", "trigger_pump_dump.png", "#241F16", "#4A3E26", true),
+        new(CloudAlertType.Liquidation, "CryptoTypeLiquidation", "CryptoDescLiquidation", "trigger_liquidation.png", "#2A1519", "#57252B", true),
+        new(CloudAlertType.OrderBookWallUsd, "CryptoTypeWall", "CryptoDescWall", "trigger_wall.png", "#1A243B", "#304778", true),
+        new(CloudAlertType.OrderBookVolumeSpike, "CryptoTypeDepthSpike", "CryptoDescDepthSpike", "trigger_depth_spike.png", "#1A243B", "#304778", true),
+        new(CloudAlertType.WhaleWalletMove, "CryptoTypeWhale", "CryptoDescWhale", "trigger_whale.png", "#112621", "#1F4D40", true)
     ];
 
     public RuleEditorPage(
@@ -104,12 +104,10 @@ public partial class RuleEditorPage : ContentPage
     {
         base.OnAppearing();
 
-        // Обновляем список приложений (пользователь мог только что установить биржу по ссылке)
         var apps = await _installedAppsService.GetInstalledAppsAsync(forceRefresh: _appsLoaded);
         _appsByPackage = apps.ToDictionary(a => a.PackageName, StringComparer.OrdinalIgnoreCase);
         _appsLoaded = true;
 
-        // Для нового крипто-правила автоматически выбираем первую установленную поддерживаемую биржу
         if (_editingRule is null)
         {
             var firstInstalled = ExchangeCatalog.All.FirstOrDefault(ex =>
@@ -224,19 +222,22 @@ public partial class RuleEditorPage : ContentPage
     {
         _activeSource = source;
 
-        SourceNotifBtn.BackgroundColor = source == RuleSourceType.Notification ? Color.FromArgb("#3B82F6") : Colors.Transparent;
-        SourceNotifBtn.TextColor = source == RuleSourceType.Notification ? Colors.White : Color.FromArgb("#94A3B8");
-
-        SourceCallBtn.BackgroundColor = source == RuleSourceType.IncomingCall ? Color.FromArgb("#065F46") : Colors.Transparent;
-        SourceCallBtn.TextColor = source == RuleSourceType.IncomingCall ? Color.FromArgb("#6EE7B7") : Color.FromArgb("#94A3B8");
-
-        SourceCryptoBtn.BackgroundColor = source == RuleSourceType.CloudCrypto ? Color.FromArgb("#1E3A8A") : Colors.Transparent;
-        SourceCryptoBtn.TextColor = source == RuleSourceType.CloudCrypto ? Color.FromArgb("#93C5FD") : Color.FromArgb("#94A3B8");
+        StyleSegmentTab(SourceNotifBtn, source == RuleSourceType.Notification, "#1A243B", "#5E8BFF", "#304778");
+        StyleSegmentTab(SourceCallBtn, source == RuleSourceType.IncomingCall, "#112621", "#36B389", "#1F4D40");
+        StyleSegmentTab(SourceCryptoBtn, source == RuleSourceType.CloudCrypto, "#241F16", "#D4AF6A", "#4A3E26");
 
         NotificationFormContainer.IsVisible = source == RuleSourceType.Notification;
         CallFormContainer.IsVisible = source == RuleSourceType.IncomingCall;
         CryptoFormContainer.IsVisible = source == RuleSourceType.CloudCrypto;
         SaveFooter.IsVisible = true;
+    }
+
+    private static void StyleSegmentTab(Button btn, bool active, string bgHex, string fgHex, string strokeHex)
+    {
+        btn.BackgroundColor = active ? Color.FromArgb(bgHex) : Colors.Transparent;
+        btn.TextColor = Color.FromArgb(active ? fgHex : "#8E98AB");
+        btn.BorderColor = active ? Color.FromArgb(strokeHex) : Colors.Transparent;
+        btn.BorderWidth = active ? 1 : 0;
     }
 
     private void OnSourceNotifClicked(object? sender, EventArgs e) { TriggerHaptic(); SelectSourceTab(RuleSourceType.Notification); }
@@ -271,9 +272,9 @@ public partial class RuleEditorPage : ContentPage
 
     private static void StyleCallChip(Button btn, bool active)
     {
-        btn.BackgroundColor = active ? Color.FromArgb("#064E3B") : Color.FromArgb("#131822");
-        btn.TextColor = active ? Color.FromArgb("#6EE7B7") : Color.FromArgb("#94A3B8");
-        btn.BorderColor = active ? Color.FromArgb("#10B981") : Color.FromArgb("#242D3D");
+        btn.BackgroundColor = active ? Color.FromArgb("#112621") : Color.FromArgb("#1B212E");
+        btn.TextColor = active ? Color.FromArgb("#36B389") : Color.FromArgb("#8E98AB");
+        btn.BorderColor = active ? Color.FromArgb("#1F4D40") : Color.FromArgb("#252C3D");
         btn.BorderWidth = 1;
     }
 
@@ -294,28 +295,40 @@ public partial class RuleEditorPage : ContentPage
         if (ExchangeCatalog.HasAnyInstalledExchange(_appsByPackage))
             return;
 
+        var config = _billingClient.LastAppConfig ?? await _billingClient.GetAppConfigAsync();
+        var availableWithLinks = ExchangeCatalog.All
+            .Where(ex => !string.IsNullOrWhiteSpace(config?.GetExchangeReferralUrl(ex.Exchange)))
+            .ToList();
+
+        if (availableWithLinks.Count == 0)
+            return;
+
         _noExchangePopupShownThisVisit = true;
-        RenderNoExchangePopupItems();
+        RenderNoExchangePopupItems(config!, availableWithLinks);
         await OpenNoExchangePopupAsync();
     }
 
-    private void RenderNoExchangePopupItems()
+    private void RenderNoExchangePopupItems(AppRemoteConfigDto config, IReadOnlyList<ExchangeInfo> exchanges)
     {
         var loc = LocalizationManager.Instance;
         NoExchangePopupList.Children.Clear();
 
-        foreach (var ex in ExchangeCatalog.All)
+        foreach (var ex in exchanges)
         {
+            var refUrl = config.GetExchangeReferralUrl(ex.Exchange);
+            if (string.IsNullOrWhiteSpace(refUrl))
+                continue;
+
             var grid = new Grid
             {
                 ColumnDefinitions =
-                {
-                    new ColumnDefinition(38),
-                    new ColumnDefinition(GridLength.Star),
-                    new ColumnDefinition(GridLength.Auto)
-                },
+            {
+                new ColumnDefinition(38),
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Auto)
+            },
                 ColumnSpacing = 12,
-                Padding = new Thickness(12, 10)
+                Padding = new Thickness(12, 11)
             };
 
             var iconBox = new Border
@@ -323,14 +336,15 @@ public partial class RuleEditorPage : ContentPage
                 WidthRequest = 38,
                 HeightRequest = 38,
                 StrokeShape = new RoundRectangle { CornerRadius = 11 },
-                BackgroundColor = Color.FromArgb(ex.AccentBgHex),
-                StrokeThickness = 0,
+                BackgroundColor = Color.FromArgb("#131720"),
+                Stroke = Color.FromArgb("#252C3D"),
+                StrokeThickness = 1,
                 VerticalOptions = LayoutOptions.Center,
                 Content = new Label
                 {
                     Text = ex.ShortGlyph,
-                    TextColor = Color.FromArgb(ex.AccentFgHex),
-                    FontSize = 14,
+                    TextColor = Color.FromArgb("#F1F4F9"),
+                    FontSize = 13,
                     FontAttributes = FontAttributes.Bold,
                     HorizontalOptions = LayoutOptions.Center,
                     VerticalOptions = LayoutOptions.Center
@@ -343,28 +357,29 @@ public partial class RuleEditorPage : ContentPage
                 Text = ex.DisplayName,
                 FontSize = 14,
                 FontAttributes = FontAttributes.Bold,
-                TextColor = Color.FromArgb("#F8FAFC")
+                TextColor = Color.FromArgb("#F1F4F9")
             });
             textStack.Children.Add(new Label
             {
                 Text = ex.IsMonitoringSupported ? "Spot & Futures" : loc["ExchangeSoonBadge"],
                 FontSize = 11,
-                TextColor = Color.FromArgb("#94A3B8")
+                TextColor = Color.FromArgb("#8E98AB")
             });
 
             var installPill = new Border
             {
-                StrokeShape = new RoundRectangle { CornerRadius = 10 },
-                BackgroundColor = Color.FromArgb("#1D4ED8"),
-                StrokeThickness = 0,
-                Padding = new Thickness(12, 7),
+                StrokeShape = new RoundRectangle { CornerRadius = 20 },
+                BackgroundColor = Color.FromArgb("#1A243B"),
+                Stroke = Color.FromArgb("#304778"),
+                StrokeThickness = 1,
+                Padding = new Thickness(12, 6),
                 VerticalOptions = LayoutOptions.Center,
                 Content = new Label
                 {
                     Text = loc["ExchangeInstallBtn"],
-                    FontSize = 12,
+                    FontSize = 11,
                     FontAttributes = FontAttributes.Bold,
-                    TextColor = Colors.White
+                    TextColor = Color.FromArgb("#5E8BFF")
                 }
             };
 
@@ -375,8 +390,8 @@ public partial class RuleEditorPage : ContentPage
             var card = new Border
             {
                 StrokeShape = new RoundRectangle { CornerRadius = 14 },
-                BackgroundColor = Color.FromArgb("#151C28"),
-                Stroke = Color.FromArgb("#222C3E"),
+                BackgroundColor = Color.FromArgb("#1B212E"),
+                Stroke = Color.FromArgb("#252C3D"),
                 StrokeThickness = 1,
                 Content = grid
             };
@@ -385,7 +400,7 @@ public partial class RuleEditorPage : ContentPage
             tap.Tapped += async (_, _) =>
             {
                 TriggerHaptic();
-                await OpenReferralLinkAsync(ex.ReferralUrl);
+                await OpenReferralLinkAsync(refUrl);
             };
             card.GestureRecognizers.Add(tap);
 
@@ -507,7 +522,7 @@ public partial class RuleEditorPage : ContentPage
                     new ColumnDefinition(GridLength.Auto)
                 },
                 ColumnSpacing = 12,
-                Padding = new Thickness(12, 12)
+                Padding = new Thickness(14, 12)
             };
 
             View iconView;
@@ -518,9 +533,10 @@ public partial class RuleEditorPage : ContentPage
                     WidthRequest = 42,
                     HeightRequest = 42,
                     StrokeShape = new RoundRectangle { CornerRadius = 12 },
-                    BackgroundColor = Color.FromArgb("#1B2230"),
-                    StrokeThickness = 0,
-                    Padding = 5,
+                    BackgroundColor = Color.FromArgb("#131720"),
+                    Stroke = Color.FromArgb("#252C3D"),
+                    StrokeThickness = 1,
+                    Padding = 6,
                     VerticalOptions = LayoutOptions.Center,
                     Content = new Image { Source = installedApp.IconSource, Aspect = Aspect.AspectFit }
                 };
@@ -532,14 +548,15 @@ public partial class RuleEditorPage : ContentPage
                     WidthRequest = 42,
                     HeightRequest = 42,
                     StrokeShape = new RoundRectangle { CornerRadius = 12 },
-                    BackgroundColor = Color.FromArgb(ex.AccentBgHex),
-                    StrokeThickness = 0,
+                    BackgroundColor = Color.FromArgb("#131720"),
+                    Stroke = Color.FromArgb("#252C3D"),
+                    StrokeThickness = 1,
                     VerticalOptions = LayoutOptions.Center,
                     Content = new Label
                     {
                         Text = ex.ShortGlyph,
-                        TextColor = Color.FromArgb(ex.AccentFgHex),
-                        FontSize = 15,
+                        TextColor = Color.FromArgb("#F1F4F9"),
+                        FontSize = 13,
                         FontAttributes = FontAttributes.Bold,
                         HorizontalOptions = LayoutOptions.Center,
                         VerticalOptions = LayoutOptions.Center
@@ -553,18 +570,18 @@ public partial class RuleEditorPage : ContentPage
                 Text = ex.DisplayName,
                 FontSize = 15,
                 FontAttributes = FontAttributes.Bold,
-                TextColor = Color.FromArgb("#F8FAFC")
+                TextColor = Color.FromArgb("#F1F4F9")
             });
 
             var statusText = isInstalled
-                ? (ex.IsMonitoringSupported ? loc["ExchangeInstalledBadge"] : $"{loc["ExchangeInstalledBadge"]} • {loc["ExchangeSoonBadge"]}")
+                ? (ex.IsMonitoringSupported ? loc["ExchangeInstalledBadge"] : $"{loc["ExchangeInstalledBadge"]} · {loc["ExchangeSoonBadge"]}")
                 : loc["ExchangeNotInstalledHint"];
 
             textStack.Children.Add(new Label
             {
                 Text = statusText,
                 FontSize = 11,
-                TextColor = Color.FromArgb(isInstalled ? "#34D399" : "#F59E0B"),
+                TextColor = Color.FromArgb(isInstalled ? "#36B389" : "#D4AF6A"),
                 LineBreakMode = LineBreakMode.TailTruncation,
                 MaxLines = 2
             });
@@ -574,9 +591,10 @@ public partial class RuleEditorPage : ContentPage
             {
                 rightView = new Border
                 {
-                    StrokeShape = new RoundRectangle { CornerRadius = 8 },
-                    BackgroundColor = Color.FromArgb("#1E293B"),
-                    StrokeThickness = 0,
+                    StrokeShape = new RoundRectangle { CornerRadius = 20 },
+                    BackgroundColor = Color.FromArgb("#131720"),
+                    Stroke = Color.FromArgb("#252C3D"),
+                    StrokeThickness = 1,
                     Padding = new Thickness(9, 4),
                     VerticalOptions = LayoutOptions.Center,
                     Content = new Label
@@ -584,7 +602,7 @@ public partial class RuleEditorPage : ContentPage
                         Text = loc["ExchangeSoonBadge"],
                         FontSize = 10,
                         FontAttributes = FontAttributes.Bold,
-                        TextColor = Color.FromArgb("#94A3B8")
+                        TextColor = Color.FromArgb("#8E98AB")
                     }
                 };
             }
@@ -595,8 +613,8 @@ public partial class RuleEditorPage : ContentPage
                     WidthRequest = 22,
                     HeightRequest = 22,
                     StrokeShape = new RoundRectangle { CornerRadius = 11 },
-                    BackgroundColor = isSelected ? Color.FromArgb("#3B82F6") : Colors.Transparent,
-                    Stroke = Color.FromArgb(isSelected ? "#3B82F6" : "#334155"),
+                    BackgroundColor = isSelected ? Color.FromArgb("#5E8BFF") : Colors.Transparent,
+                    Stroke = Color.FromArgb(isSelected ? "#5E8BFF" : "#343E54"),
                     StrokeThickness = 1.5,
                     VerticalOptions = LayoutOptions.Center,
                     Content = new Label
@@ -604,7 +622,7 @@ public partial class RuleEditorPage : ContentPage
                         Text = isSelected ? "✓" : string.Empty,
                         FontSize = 12,
                         FontAttributes = FontAttributes.Bold,
-                        TextColor = Colors.White,
+                        TextColor = Color.FromArgb("#F1F4F9"),
                         HorizontalOptions = LayoutOptions.Center,
                         VerticalOptions = LayoutOptions.Center
                     }
@@ -616,12 +634,15 @@ public partial class RuleEditorPage : ContentPage
                 {
                     Text = isSelected ? "✓" : loc["ExchangeUseAnywayBtn"],
                     HeightRequest = 32,
-                    Padding = new Thickness(11, 0),
-                    CornerRadius = 10,
+                    MinimumHeightRequest = 32,
+                    Padding = new Thickness(12, 0),
+                    CornerRadius = 16,
                     FontSize = 11,
                     FontAttributes = FontAttributes.Bold,
-                    BackgroundColor = Color.FromArgb(isSelected ? "#3B82F6" : "#1E293B"),
-                    TextColor = Colors.White,
+                    BackgroundColor = Color.FromArgb(isSelected ? "#1A243B" : "#131720"),
+                    TextColor = Color.FromArgb(isSelected ? "#5E8BFF" : "#F1F4F9"),
+                    BorderColor = Color.FromArgb(isSelected ? "#304778" : "#252C3D"),
+                    BorderWidth = 1,
                     VerticalOptions = LayoutOptions.Center
                 };
                 useBtn.Clicked += async (_, _) =>
@@ -641,9 +662,9 @@ public partial class RuleEditorPage : ContentPage
             var card = new Border
             {
                 StrokeShape = new RoundRectangle { CornerRadius = 16 },
-                BackgroundColor = Color.FromArgb(isSelected ? "#172235" : "#151C28"),
-                Stroke = Color.FromArgb(isSelected ? "#3B82F6" : "#222C3E"),
-                StrokeThickness = isSelected ? 1.5 : 1,
+                BackgroundColor = Color.FromArgb(isSelected ? "#1A243B" : "#1B212E"),
+                Stroke = Color.FromArgb(isSelected ? "#304778" : "#252C3D"),
+                StrokeThickness = 1,
                 Content = rowGrid
             };
 
@@ -651,13 +672,22 @@ public partial class RuleEditorPage : ContentPage
             tap.Tapped += async (_, _) =>
             {
                 TriggerHaptic();
-                await card.ScaleTo(0.97, 70, Easing.CubicOut);
+                await card.ScaleTo(0.98, 70, Easing.CubicOut);
                 await card.ScaleTo(1.0, 90, Easing.CubicIn);
 
                 if (!isInstalled)
                 {
-                    await OpenReferralLinkAsync(ex.ReferralUrl);
-                    return;
+                    var config = _billingClient.LastAppConfig ?? await _billingClient.GetAppConfigAsync();
+                    var refUrl = config?.GetExchangeReferralUrl(ex.Exchange);
+                    if (!string.IsNullOrWhiteSpace(refUrl))
+                    {
+                        await OpenReferralLinkAsync(refUrl);
+                        return;
+                    }
+
+                    // Если ссылки для этой биржи на сервере нет, но мониторинг поддерживается — просто выбираем её
+                    if (!ex.IsMonitoringSupported)
+                        return;
                 }
 
                 if (!ex.IsMonitoringSupported)
@@ -692,26 +722,28 @@ public partial class RuleEditorPage : ContentPage
         {
             SelectedExchangeAppIconWrap.IsVisible = false;
             SelectedExchangeFallbackBox.IsVisible = true;
-            SelectedExchangeFallbackBox.BackgroundColor = Color.FromArgb(ex.AccentBgHex);
+            SelectedExchangeFallbackBox.BackgroundColor = Color.FromArgb("#1B212E");
             SelectedExchangeFallbackLabel.Text = ex.ShortGlyph;
-            SelectedExchangeFallbackLabel.TextColor = Color.FromArgb(ex.AccentFgHex);
+            SelectedExchangeFallbackLabel.TextColor = Color.FromArgb("#F1F4F9");
         }
 
         if (isInstalled)
         {
             SelectedExchangeStatusLabel.Text = loc["ExchangeInstalledBadge"];
-            SelectedExchangeStatusLabel.TextColor = Color.FromArgb("#34D399");
-            SelectedExchangeBadge.BackgroundColor = Color.FromArgb("#064E3B");
+            SelectedExchangeStatusLabel.TextColor = Color.FromArgb("#36B389");
+            SelectedExchangeBadge.BackgroundColor = Color.FromArgb("#112621");
+            SelectedExchangeBadge.Stroke = Color.FromArgb("#1F4D40");
             SelectedExchangeBadgeLabel.Text = "LIVE";
-            SelectedExchangeBadgeLabel.TextColor = Color.FromArgb("#34D399");
+            SelectedExchangeBadgeLabel.TextColor = Color.FromArgb("#36B389");
         }
         else
         {
             SelectedExchangeStatusLabel.Text = loc["ExchangeNotInstalledHint"];
-            SelectedExchangeStatusLabel.TextColor = Color.FromArgb("#F59E0B");
-            SelectedExchangeBadge.BackgroundColor = Color.FromArgb("#451A03");
+            SelectedExchangeStatusLabel.TextColor = Color.FromArgb("#D4AF6A");
+            SelectedExchangeBadge.BackgroundColor = Color.FromArgb("#241F16");
+            SelectedExchangeBadge.Stroke = Color.FromArgb("#4A3E26");
             SelectedExchangeBadgeLabel.Text = "WEB";
-            SelectedExchangeBadgeLabel.TextColor = Color.FromArgb("#FBBF24");
+            SelectedExchangeBadgeLabel.TextColor = Color.FromArgb("#D4AF6A");
         }
     }
 
@@ -751,7 +783,7 @@ public partial class RuleEditorPage : ContentPage
             _selectedMarket = MarketType.Futures;
 
         MarketSpotBtn.IsEnabled = !isLiquidation;
-        MarketSpotBtn.Opacity = isLiquidation ? 0.35 : 1.0;
+        MarketSpotBtn.Opacity = isLiquidation ? 0.38 : 1.0;
         LiquidationFuturesHintLabel.IsVisible = isLiquidation;
 
         StyleChip(MarketSpotBtn, _selectedMarket == MarketType.Spot);
@@ -776,14 +808,14 @@ public partial class RuleEditorPage : ContentPage
 
         StyleChip(SideAnyBtn, _selectedSide == AlertSideFilter.Any);
 
-        SideLongBuyBtn.BackgroundColor = _selectedSide == AlertSideFilter.LongOrBuy ? Color.FromArgb("#064E3B") : Color.FromArgb("#131822");
-        SideLongBuyBtn.TextColor = _selectedSide == AlertSideFilter.LongOrBuy ? Color.FromArgb("#34D399") : Color.FromArgb("#94A3B8");
-        SideLongBuyBtn.BorderColor = _selectedSide == AlertSideFilter.LongOrBuy ? Color.FromArgb("#10B981") : Color.FromArgb("#242D3D");
+        SideLongBuyBtn.BackgroundColor = _selectedSide == AlertSideFilter.LongOrBuy ? Color.FromArgb("#112621") : Color.FromArgb("#1B212E");
+        SideLongBuyBtn.TextColor = _selectedSide == AlertSideFilter.LongOrBuy ? Color.FromArgb("#36B389") : Color.FromArgb("#8E98AB");
+        SideLongBuyBtn.BorderColor = _selectedSide == AlertSideFilter.LongOrBuy ? Color.FromArgb("#1F4D40") : Color.FromArgb("#252C3D");
         SideLongBuyBtn.BorderWidth = 1;
 
-        SideShortSellBtn.BackgroundColor = _selectedSide == AlertSideFilter.ShortOrSell ? Color.FromArgb("#450A0A") : Color.FromArgb("#131822");
-        SideShortSellBtn.TextColor = _selectedSide == AlertSideFilter.ShortOrSell ? Color.FromArgb("#FCA5A5") : Color.FromArgb("#94A3B8");
-        SideShortSellBtn.BorderColor = _selectedSide == AlertSideFilter.ShortOrSell ? Color.FromArgb("#EF4444") : Color.FromArgb("#242D3D");
+        SideShortSellBtn.BackgroundColor = _selectedSide == AlertSideFilter.ShortOrSell ? Color.FromArgb("#2A1519") : Color.FromArgb("#1B212E");
+        SideShortSellBtn.TextColor = _selectedSide == AlertSideFilter.ShortOrSell ? Color.FromArgb("#D9535B") : Color.FromArgb("#8E98AB");
+        SideShortSellBtn.BorderColor = _selectedSide == AlertSideFilter.ShortOrSell ? Color.FromArgb("#57252B") : Color.FromArgb("#252C3D");
         SideShortSellBtn.BorderWidth = 1;
     }
 
@@ -845,31 +877,29 @@ public partial class RuleEditorPage : ContentPage
             {
                 ColumnDefinitions =
                 {
-                    new ColumnDefinition(42),
+                    new ColumnDefinition(44),
                     new ColumnDefinition(GridLength.Star),
                     new ColumnDefinition(GridLength.Auto),
                     new ColumnDefinition(GridLength.Auto)
                 },
                 ColumnSpacing = 12,
-                Padding = new Thickness(12, 12)
+                Padding = new Thickness(14, 12)
             };
 
             var iconBox = new Border
             {
-                WidthRequest = 40,
-                HeightRequest = 40,
+                WidthRequest = 44,
+                HeightRequest = 44,
                 StrokeShape = new RoundRectangle { CornerRadius = 12 },
                 BackgroundColor = Color.FromArgb(opt.IconBgHex),
-                StrokeThickness = 0,
+                Stroke = Color.FromArgb(opt.IconBorderHex),
+                StrokeThickness = 1,
+                Padding = 5,
                 VerticalOptions = LayoutOptions.Center,
-                Content = new Label
+                Content = new Image
                 {
-                    Text = opt.IconGlyph,
-                    TextColor = Color.FromArgb(opt.IconFgHex),
-                    FontSize = 18,
-                    FontAttributes = FontAttributes.Bold,
-                    HorizontalOptions = LayoutOptions.Center,
-                    VerticalOptions = LayoutOptions.Center
+                    Source = opt.IconFile,
+                    Aspect = Aspect.AspectFit
                 }
             };
 
@@ -879,32 +909,33 @@ public partial class RuleEditorPage : ContentPage
                 Text = loc[opt.TitleKey],
                 FontSize = 14,
                 FontAttributes = FontAttributes.Bold,
-                TextColor = Color.FromArgb("#F8FAFC"),
+                TextColor = Color.FromArgb("#F1F4F9"),
                 LineBreakMode = LineBreakMode.TailTruncation
             });
             textStack.Children.Add(new Label
             {
                 Text = loc[opt.DescKey],
                 FontSize = 11,
-                TextColor = Color.FromArgb("#94A3B8"),
+                TextColor = Color.FromArgb("#8E98AB"),
                 LineBreakMode = LineBreakMode.TailTruncation,
                 MaxLines = 2
             });
 
             var badge = new Border
             {
-                StrokeShape = new RoundRectangle { CornerRadius = 7 },
-                BackgroundColor = Color.FromArgb(opt.IsPro ? "#451A03" : "#064E3B"),
-                Stroke = Color.FromArgb(opt.IsPro ? "#B45309" : "#059669"),
+                StrokeShape = new RoundRectangle { CornerRadius = 20 },
+                BackgroundColor = Color.FromArgb(opt.IsPro ? "#241F16" : "#112621"),
+                Stroke = Color.FromArgb(opt.IsPro ? "#4A3E26" : "#1F4D40"),
                 StrokeThickness = 1,
-                Padding = new Thickness(8, 3),
+                Padding = new Thickness(9, 3),
                 VerticalOptions = LayoutOptions.Center,
                 Content = new Label
                 {
                     Text = opt.IsPro ? "PRO" : "FREE",
                     FontSize = 10,
                     FontAttributes = FontAttributes.Bold,
-                    TextColor = Color.FromArgb(opt.IsPro ? "#FBBF24" : "#34D399")
+                    CharacterSpacing = 0.5,
+                    TextColor = Color.FromArgb(opt.IsPro ? "#D4AF6A" : "#36B389")
                 }
             };
 
@@ -913,8 +944,8 @@ public partial class RuleEditorPage : ContentPage
                 WidthRequest = 22,
                 HeightRequest = 22,
                 StrokeShape = new RoundRectangle { CornerRadius = 11 },
-                BackgroundColor = isSelected ? Color.FromArgb("#3B82F6") : Colors.Transparent,
-                Stroke = Color.FromArgb(isSelected ? "#3B82F6" : "#334155"),
+                BackgroundColor = isSelected ? Color.FromArgb("#5E8BFF") : Colors.Transparent,
+                Stroke = Color.FromArgb(isSelected ? "#5E8BFF" : "#343E54"),
                 StrokeThickness = 1.5,
                 VerticalOptions = LayoutOptions.Center,
                 Content = new Label
@@ -922,7 +953,7 @@ public partial class RuleEditorPage : ContentPage
                     Text = isSelected ? "✓" : string.Empty,
                     FontSize = 12,
                     FontAttributes = FontAttributes.Bold,
-                    TextColor = Colors.White,
+                    TextColor = Color.FromArgb("#F1F4F9"),
                     HorizontalOptions = LayoutOptions.Center,
                     VerticalOptions = LayoutOptions.Center
                 }
@@ -936,9 +967,9 @@ public partial class RuleEditorPage : ContentPage
             var card = new Border
             {
                 StrokeShape = new RoundRectangle { CornerRadius = 16 },
-                BackgroundColor = Color.FromArgb(isSelected ? "#172235" : "#151C28"),
-                Stroke = Color.FromArgb(isSelected ? "#3B82F6" : "#222C3E"),
-                StrokeThickness = isSelected ? 1.5 : 1,
+                BackgroundColor = Color.FromArgb(isSelected ? "#1A243B" : "#1B212E"),
+                Stroke = Color.FromArgb(isSelected ? "#304778" : "#252C3D"),
+                StrokeThickness = 1,
                 Content = rowGrid
             };
 
@@ -946,7 +977,7 @@ public partial class RuleEditorPage : ContentPage
             tap.Tapped += async (_, _) =>
             {
                 TriggerHaptic();
-                await card.ScaleTo(0.97, 70, Easing.CubicOut);
+                await card.ScaleTo(0.98, 70, Easing.CubicOut);
                 await card.ScaleTo(1.0, 90, Easing.CubicIn);
 
                 if (opt.IsPro && !AppSettings.IsPro)
@@ -972,14 +1003,15 @@ public partial class RuleEditorPage : ContentPage
         var meta = TriggerOptions.First(o => o.Type == _selectedCryptoType);
 
         SelectedTriggerIconBox.BackgroundColor = Color.FromArgb(meta.IconBgHex);
-        SelectedTriggerIconLabel.Text = meta.IconGlyph;
-        SelectedTriggerIconLabel.TextColor = Color.FromArgb(meta.IconFgHex);
+        SelectedTriggerIconBox.Stroke = Color.FromArgb(meta.IconBorderHex);
+        SelectedTriggerIconImage.Source = meta.IconFile;
         SelectedTriggerTitleLabel.Text = loc[meta.TitleKey];
         SelectedTriggerDescLabel.Text = loc[meta.DescKey];
 
-        SelectedTriggerBadge.BackgroundColor = Color.FromArgb(meta.IsPro ? "#451A03" : "#064E3B");
+        SelectedTriggerBadge.BackgroundColor = Color.FromArgb(meta.IsPro ? "#241F16" : "#112621");
+        SelectedTriggerBadge.Stroke = Color.FromArgb(meta.IsPro ? "#4A3E26" : "#1F4D40");
         SelectedTriggerBadgeLabel.Text = meta.IsPro ? "PRO" : "FREE";
-        SelectedTriggerBadgeLabel.TextColor = Color.FromArgb(meta.IsPro ? "#FBBF24" : "#34D399");
+        SelectedTriggerBadgeLabel.TextColor = Color.FromArgb(meta.IsPro ? "#D4AF6A" : "#36B389");
 
         bool isWhale = _selectedCryptoType == CloudAlertType.WhaleWalletMove;
         bool usesWindow = _selectedCryptoType is CloudAlertType.PumpDumpPercent or CloudAlertType.OrderBookVolumeSpike;
@@ -1099,9 +1131,9 @@ public partial class RuleEditorPage : ContentPage
 
     private static void StyleChip(Button btn, bool active)
     {
-        btn.BackgroundColor = active ? Color.FromArgb("#1E3A8A") : Color.FromArgb("#131822");
-        btn.TextColor = active ? Color.FromArgb("#93C5FD") : Color.FromArgb("#94A3B8");
-        btn.BorderColor = active ? Color.FromArgb("#3B82F6") : Color.FromArgb("#242D3D");
+        btn.BackgroundColor = active ? Color.FromArgb("#1A243B") : Color.FromArgb("#1B212E");
+        btn.TextColor = active ? Color.FromArgb("#5E8BFF") : Color.FromArgb("#8E98AB");
+        btn.BorderColor = active ? Color.FromArgb("#304778") : Color.FromArgb("#252C3D");
         btn.BorderWidth = 1;
     }
 
@@ -1208,7 +1240,6 @@ public partial class RuleEditorPage : ContentPage
             return;
         }
 
-        // Необязательная целевая цена ордера для стенки в стакане
         decimal targetPrice = 0;
         if (alertType == CloudAlertType.OrderBookWallUsd)
         {

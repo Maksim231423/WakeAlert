@@ -1,0 +1,28 @@
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="fGlow" cx="50%" cy="54%" r="48%">
+      <stop offset="0%" stop-color="#EF5350" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#D9535B" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="fOuter" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#FF8A7A" />
+      <stop offset="50%" stop-color="#D9535B" />
+      <stop offset="100%" stop-color="#781A22" />
+    </linearGradient>
+    <linearGradient id="fInner" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2B2" />
+      <stop offset="55%" stop-color="#F5B461" />
+      <stop offset="100%" stop-color="#D9535B" />
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="34" r="28" fill="url(#fGlow)" />
+  <ellipse cx="32" cy="56" rx="15" ry="3.5" fill="#000000" opacity="0.42" />
+  
+  <path d="M33 9 C38 19 49 25 49 38 C49 48 42 54 32 54 C22 54 15 47 15 37 C15 29 20 23 23 19 C23 24 25 26 27 26 C26 20 29 13 33 9 Z" transform="translate(2,2)" fill="#5C131A" opacity="0.8" />
+  
+  <path d="M33 9 C38 19 49 25 49 38 C49 48 42 54 32 54 C22 54 15 47 15 37 C15 29 20 23 23 19 C23 24 25 26 27 26 C26 20 29 13 33 9 Z" fill="url(#fOuter)" />
+  
+  <path d="M32 24 C36 30 42 34 42 42 C42 48 38 52 32 52 C26 52 22 48 22 42 C22 36 27 32 32 24 Z" fill="url(#fInner)" />
+  
+  <ellipse cx="29" cy="43" rx="4" ry="5.5" fill="#FFFBE6" opacity="0.6" />
+</svg>

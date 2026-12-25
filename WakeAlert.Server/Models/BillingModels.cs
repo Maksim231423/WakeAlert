@@ -87,7 +87,8 @@ public sealed record AppRemoteConfigResponse(
     bool ShowDonations,
     bool CryptoPayReady,
     bool IsTestnet,
-    List<DonationWalletConfig> Wallets);
+    List<DonationWalletConfig> Wallets,
+    Dictionary<string, string> ExchangeReferrals);
 
 public sealed record CreateDonationInvoiceRequest(
     string DeviceId,

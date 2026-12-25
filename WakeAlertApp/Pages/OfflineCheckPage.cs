@@ -17,16 +17,41 @@ public sealed class OfflineCheckPage : ContentPage
         _onDismissed = onDismissed;
 
         Shell.SetNavBarIsVisible(this, false);
-        BackgroundColor = Color.FromArgb("#0B0E14");
+        BackgroundColor = Color.FromArgb("#0B0D12");
 
         var loc = LocalizationManager.Instance;
+
+        var signalBars = new HorizontalStackLayout
+        {
+            Spacing = 4,
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center,
+            Children =
+            {
+                new BoxView { WidthRequest = 4, HeightRequest = 9, CornerRadius = 2, Color = Color.FromArgb("#5E8BFF"), VerticalOptions = LayoutOptions.End },
+                new BoxView { WidthRequest = 4, HeightRequest = 15, CornerRadius = 2, Color = Color.FromArgb("#5E8BFF"), Opacity = 0.55, VerticalOptions = LayoutOptions.End },
+                new BoxView { WidthRequest = 4, HeightRequest = 21, CornerRadius = 2, Color = Color.FromArgb("#5A6478"), Opacity = 0.4, VerticalOptions = LayoutOptions.End }
+            }
+        };
+
+        var iconBadge = new Border
+        {
+            WidthRequest = 56,
+            HeightRequest = 56,
+            HorizontalOptions = LayoutOptions.Center,
+            StrokeShape = new RoundRectangle { CornerRadius = 18 },
+            BackgroundColor = Color.FromArgb("#1A243B"),
+            Stroke = Color.FromArgb("#304778"),
+            StrokeThickness = 1,
+            Content = signalBars
+        };
 
         _errorLabel = new Label
         {
             Text = string.Empty,
             IsVisible = false,
             FontSize = 12,
-            TextColor = Color.FromArgb("#F87171"),
+            TextColor = Color.FromArgb("#D9535B"),
             HorizontalTextAlignment = TextAlignment.Center
         };
 
@@ -34,52 +59,55 @@ public sealed class OfflineCheckPage : ContentPage
         {
             Text = loc["OfflineCheckRetryBtn"],
             HeightRequest = 52,
-            CornerRadius = 15,
-            BackgroundColor = Color.FromArgb("#3B82F6"),
-            TextColor = Colors.White,
+            CornerRadius = 14,
+            BackgroundColor = Color.FromArgb("#5E8BFF"),
+            TextColor = Color.FromArgb("#F1F4F9"),
             FontSize = 15,
             FontAttributes = FontAttributes.Bold,
             Margin = new Thickness(0, 6, 0, 0)
         };
         _retryBtn.Clicked += OnRetryClicked;
 
+        var cardGradient = new LinearGradientBrush(
+            [
+                new GradientStop(Color.FromArgb("#181E2B"), 0.0f),
+                new GradientStop(Color.FromArgb("#12161F"), 1.0f)
+            ],
+            new Point(0, 0),
+            new Point(1, 1));
+
         Content = new Grid
         {
-            Padding = new Thickness(24),
+            Padding = new Thickness(20),
             Children =
             {
                 new Border
                 {
                     VerticalOptions = LayoutOptions.Center,
-                    StrokeShape = new RoundRectangle { CornerRadius = 22 },
-                    BackgroundColor = Color.FromArgb("#131822"),
-                    Stroke = Color.FromArgb("#242D3D"),
+                    StrokeShape = new RoundRectangle { CornerRadius = 20 },
+                    Background = cardGradient,
+                    Stroke = Color.FromArgb("#252C3D"),
                     StrokeThickness = 1,
-                    Padding = new Thickness(22, 26),
+                    Padding = new Thickness(22, 28),
                     Content = new VerticalStackLayout
                     {
                         Spacing = 14,
                         Children =
                         {
-                            new Label
-                            {
-                                Text = "📡",
-                                FontSize = 36,
-                                HorizontalTextAlignment = TextAlignment.Center
-                            },
+                            iconBadge,
                             new Label
                             {
                                 Text = loc["OfflineCheckTitle"],
                                 FontSize = 20,
                                 FontAttributes = FontAttributes.Bold,
-                                TextColor = Color.FromArgb("#F8FAFC"),
+                                TextColor = Color.FromArgb("#F1F4F9"),
                                 HorizontalTextAlignment = TextAlignment.Center
                             },
                             new Label
                             {
                                 Text = loc["OfflineCheckMessage"],
-                                FontSize = 14,
-                                TextColor = Color.FromArgb("#94A3B8"),
+                                FontSize = 13,
+                                TextColor = Color.FromArgb("#8E98AB"),
                                 HorizontalTextAlignment = TextAlignment.Center,
                                 LineHeight = 1.35
                             },

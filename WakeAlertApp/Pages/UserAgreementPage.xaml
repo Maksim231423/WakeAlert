@@ -4,64 +4,44 @@
              xmlns:services="clr-namespace:WakeAlertApp.Services"
              x:Class="WakeAlertApp.Pages.UserAgreementPage"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="#0B0E14">
+             BackgroundColor="{StaticResource BgCanvas}">
 
     <Grid RowDefinitions="Auto,*,Auto" Padding="20,16,20,22" RowSpacing="16">
 
         <!-- Шапка -->
         <VerticalStackLayout Grid.Row="0" Spacing="12">
-            <Grid ColumnDefinitions="44,*,Auto">
-                <!-- Кнопка Назад (только в режиме просмотра из Настроек) -->
-                <Border x:Name="BackHeaderButton" Grid.Column="0"
-                        IsVisible="False"
-                        WidthRequest="40" HeightRequest="40"
-                        StrokeShape="RoundRectangle 12"
-                        BackgroundColor="#131822"
-                        Stroke="#242D3D" StrokeThickness="1">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnCloseClicked" />
-                    </Border.GestureRecognizers>
-                    <Path Data="M19,12 H5 M12,19 L5,12 L12,5"
-                          Stroke="#F8FAFC" StrokeThickness="2"
-                          StrokeLineCap="Round" StrokeLineJoin="Round"
-                          Aspect="Uniform" WidthRequest="18" HeightRequest="18"
-                          HorizontalOptions="Center" VerticalOptions="Center" />
-                </Border>
-
-                <!-- Переключатель языка (удобно выбрать язык до входа в приложение) -->
-                <HorizontalStackLayout x:Name="LangSwitchRow" Grid.Column="2" Spacing="6" VerticalOptions="Center">
-                    <Button x:Name="LangEnBtn" Text="EN" WidthRequest="44" HeightRequest="32"
-                            Padding="0" CornerRadius="8" FontSize="12" FontAttributes="Bold"
-                            Clicked="OnLangEnClicked" />
-                    <Button x:Name="LangRuBtn" Text="RU" WidthRequest="44" HeightRequest="32"
-                            Padding="0" CornerRadius="8" FontSize="12" FontAttributes="Bold"
-                            Clicked="OnLangRuClicked" />
-                    <Button x:Name="LangUkBtn" Text="UK" WidthRequest="44" HeightRequest="32"
-                            Padding="0" CornerRadius="8" FontSize="12" FontAttributes="Bold"
-                            Clicked="OnLangUkClicked" />
-                </HorizontalStackLayout>
-            </Grid>
+            <!-- Переключатель языка (показывается только при первом запуске) -->
+            <HorizontalStackLayout x:Name="LangSwitchRow"
+                                   HorizontalOptions="End"
+                                   Spacing="6">
+                <Button x:Name="LangEnBtn" Text="EN" WidthRequest="44" HeightRequest="32" MinimumHeightRequest="32"
+                        Padding="0" CornerRadius="10" FontSize="11" FontAttributes="Bold"
+                        Clicked="OnLangEnClicked" />
+                <Button x:Name="LangRuBtn" Text="RU" WidthRequest="44" HeightRequest="32" MinimumHeightRequest="32"
+                        Padding="0" CornerRadius="10" FontSize="11" FontAttributes="Bold"
+                        Clicked="OnLangRuClicked" />
+                <Button x:Name="LangUkBtn" Text="UK" WidthRequest="44" HeightRequest="32" MinimumHeightRequest="32"
+                        Padding="0" CornerRadius="10" FontSize="11" FontAttributes="Bold"
+                        Clicked="OnLangUkClicked" />
+            </HorizontalStackLayout>
 
             <VerticalStackLayout Spacing="4">
                 <Label Text="{Binding [UserAgreementTitle], Source={x:Static services:LocalizationManager.Instance}}"
-                       FontSize="24" FontAttributes="Bold" TextColor="#F8FAFC" />
+                       Style="{StaticResource PageTitleLabel}" />
                 <Label x:Name="SubtitleLabel"
                        Text="{Binding [UserAgreementSubtitle], Source={x:Static services:LocalizationManager.Instance}}"
-                       FontSize="13" TextColor="#94A3B8" />
+                       Style="{StaticResource BodyMutedLabel}" FontSize="13" />
             </VerticalStackLayout>
         </VerticalStackLayout>
 
-        <!-- Текст соглашения -->
-        <Border Grid.Row="1"
-                StrokeShape="RoundRectangle 18"
-                BackgroundColor="#131822"
-                Stroke="#242D3D" StrokeThickness="1"
-                Padding="18">
-            <ScrollView>
+        <!-- Текст соглашения (без видимого скроллбара) -->
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="18,16">
+            <ScrollView VerticalScrollBarVisibility="Never">
                 <Label Text="{Binding [UserAgreementBody], Source={x:Static services:LocalizationManager.Instance}}"
                        FontSize="14"
                        LineHeight="1.35"
-                       TextColor="#CBD5E1" />
+                       LineBreakMode="WordWrap"
+                       TextColor="{StaticResource TextSecondary}" />
             </ScrollView>
         </Border>
 
@@ -76,30 +56,30 @@
 
                 <CheckBox x:Name="AcceptCheckBox"
                           Grid.Column="0"
-                          Color="#3B82F6"
+                          Color="{StaticResource AccentPrimary}"
                           VerticalOptions="Center"
                           CheckedChanged="OnAcceptCheckedChanged" />
 
                 <Label Grid.Column="1"
                        Text="{Binding [UserAgreementAcceptCheck], Source={x:Static services:LocalizationManager.Instance}}"
                        FontSize="13"
-                       TextColor="#E2E8F0"
+                       TextColor="{StaticResource TextPrimary}"
+                       LineHeight="1.3"
                        VerticalOptions="Center" />
             </Grid>
 
             <Button x:Name="ContinueButton"
                     Text="{Binding [ContinueButton], Source={x:Static services:LocalizationManager.Instance}}"
-                    HeightRequest="54" CornerRadius="16"
-                    FontSize="16" FontAttributes="Bold"
+                    HeightRequest="52" CornerRadius="14"
+                    FontSize="15" FontAttributes="Bold"
                     IsEnabled="False"
                     Clicked="OnContinueClicked" />
 
             <Button x:Name="CloseButton"
                     IsVisible="False"
                     Text="{Binding [CloseButton], Source={x:Static services:LocalizationManager.Instance}}"
-                    HeightRequest="50" CornerRadius="14"
-                    BackgroundColor="#1E293B" TextColor="#F8FAFC"
-                    FontSize="15" FontAttributes="Bold"
+                    Style="{StaticResource SecondaryGhostButton}"
+                    HeightRequest="50"
                     Clicked="OnCloseClicked" />
         </VerticalStackLayout>
 

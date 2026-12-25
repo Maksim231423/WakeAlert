@@ -1,5 +1,6 @@
 ﻿using System.Net.Http.Json;
 using System.Text.Json;
+using WakeAlertApp.Models;
 
 namespace WakeAlertApp.Services;
 
@@ -38,7 +39,27 @@ public sealed record AppRemoteConfigDto(
     bool ShowDonations,
     bool CryptoPayReady,
     bool IsTestnet,
-    List<DonationWalletDto> Wallets);
+    List<DonationWalletDto> Wallets,
+    Dictionary<string, string>? ExchangeReferrals = null)
+{
+    public string? GetExchangeReferralUrl(CryptoExchange exchange)
+    {
+        if (ExchangeReferrals is null || ExchangeReferrals.Count == 0)
+            return null;
+
+        var key = exchange.ToString();
+        foreach (var kv in ExchangeReferrals)
+        {
+            if (string.Equals(kv.Key, key, StringComparison.OrdinalIgnoreCase) &&
+                !string.IsNullOrWhiteSpace(kv.Value))
+            {
+                return kv.Value.Trim();
+            }
+        }
+
+        return null;
+    }
+}
 
 public sealed record DonationInvoiceDto(
     long InvoiceId,

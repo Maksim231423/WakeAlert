@@ -199,6 +199,12 @@ public sealed class BillingService(
             .Where(w => !string.IsNullOrWhiteSpace(w.Network) && !string.IsNullOrWhiteSpace(w.Address))
             .ToList();
 
+        var rawReferrals = config.GetSection("App:ExchangeReferrals")
+            .Get<Dictionary<string, string>>() ?? new Dictionary<string, string>();
+        var cleanReferrals = rawReferrals
+            .Where(kv => !string.IsNullOrWhiteSpace(kv.Key) && !string.IsNullOrWhiteSpace(kv.Value))
+            .ToDictionary(kv => kv.Key.Trim(), kv => kv.Value.Trim());
+
         return new AppRemoteConfigResponse(
             MinAppVersion: (config["App:MinAppVersion"] ?? "0.9.0").Trim(),
             UpdateUrl: config["App:UpdateUrl"]?.Trim(),
@@ -207,7 +213,8 @@ public sealed class BillingService(
             ShowDonations: config.GetValue("App:ShowDonations", true),
             CryptoPayReady: cryptoPay.IsConfigured,
             IsTestnet: cryptoPay.UseTestnet,
-            Wallets: cleanWallets);
+            Wallets: cleanWallets,
+            ExchangeReferrals: cleanReferrals);
     }
 
     public async Task<(CreateDonationInvoiceResponse? Data, string? Error)> CreateDonationInvoiceAsync(

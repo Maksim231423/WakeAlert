@@ -1,0 +1,32 @@
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="rGlow" cx="50%" cy="52%" r="50%">
+      <stop offset="0%" stop-color="#D9535B" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#D9535B" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="rFront" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF9CA2" />
+      <stop offset="45%" stop-color="#D9535B" />
+      <stop offset="100%" stop-color="#7A1D24" />
+    </linearGradient>
+    <linearGradient id="rSide" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8C232A" />
+      <stop offset="100%" stop-color="#450D12" />
+    </linearGradient>
+    <linearGradient id="rBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4A5568" stop-opacity="0.4" />
+      <stop offset="50%" stop-color="#94A3B8" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#4A5568" stop-opacity="0.4" />
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="34" r="28" fill="url(#rGlow)" />
+  <ellipse cx="32" cy="56" rx="18" ry="3.5" fill="#000000" opacity="0.4" />
+  
+  <rect x="8" y="26" width="48" height="4" rx="2" fill="url(#rBar)" />
+  
+  <path d="M16 15 L29 28 L36 22 L51 42 L53 33 L56 49 L40 46 L47 43 L35 27 L28 33 L14 19 Z" transform="translate(0,3.5)" fill="url(#rSide)" />
+  
+  <path d="M16 15 L29 28 L36 22 L51 42 L53 33 L56 49 L40 46 L47 43 L35 27 L28 33 L14 19 Z" fill="url(#rFront)" />
+  
+  <path d="M16 16 L29 29 L36 23 L50 41" fill="none" stroke="#FFD1D4" stroke-width="1.5" stroke-linecap="round" opacity="0.7" />
+</svg>

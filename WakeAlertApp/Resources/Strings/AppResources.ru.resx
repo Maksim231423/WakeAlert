@@ -62,7 +62,7 @@
   <data name="SettingsTitle" xml:space="preserve"><value>Настройки</value></data>
   <data name="PermissionsSubtitle" xml:space="preserve"><value>Нужны для экрана блокировки и перехвата уведомлений</value></data>
   <data name="SirenTestHeader" xml:space="preserve"><value>Проверка сирены</value></data>
-  <data name="SirenTestDesc" xml:space="preserve"><value>Запуск через 5 сек — успеете заблокировать экран и проверить DND</value></data>
+  <data name="SirenTestDesc" xml:space="preserve"><value>Запуск через 5 сек — успейте заблокировать экран и проверить DND</value></data>
   <data name="EditorNewTitle" xml:space="preserve"><value>Новое правило</value></data>
   <data name="EditorEditTitle" xml:space="preserve"><value>Редактирование</value></data>
   <data name="SourceNotifTab" xml:space="preserve"><value>Уведомления</value></data>

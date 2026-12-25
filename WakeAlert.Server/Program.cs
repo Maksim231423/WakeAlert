@@ -5,6 +5,8 @@ using Google.Apis.Auth.OAuth2;
 using WakeAlert.Server.Models;
 using WakeAlert.Server.Services;
 using WakeAlert.Server.Workers;
+using Microsoft.AspNetCore.HttpOverrides;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -65,8 +67,16 @@ builder.Services.AddHostedService<DeepOrderBookWorker>();
 
 var app = builder.Build();
 
-app.UseSwagger();
-app.UseSwaggerUI();
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+});
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 // 1. Живой статус сервера
 app.MapGet("/api/status", (MarketAlertEngine engine, CryptoPayClient cryptoPay) => Results.Ok(new

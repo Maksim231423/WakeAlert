@@ -1,0 +1,75 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+  <style name="WakeAlert.BaseTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <item name="windowActionBar">false</item>
+    <item name="windowNoTitle">true</item>
+    <item name="windowActionModeOverlay">true</item>
+    <item name="android:windowBackground">#0B0D12</item>
+    <item name="android:statusBarColor">#0B0D12</item>
+    <item name="android:navigationBarColor">#0B0D12</item>
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="colorPrimary">#5E8BFF</item>
+    <item name="colorPrimaryDark">#0B0D12</item>
+    <item name="colorAccent">#5E8BFF</item>
+    <item name="colorSurface">#131720</item>
+    <item name="alertDialogTheme">@style/WakeAlert.AlertDialogTheme</item>
+    <item name="android:alertDialogTheme">@style/WakeAlert.AlertDialogTheme</item>
+    <item name="materialAlertDialogTheme">@style/WakeAlert.AlertDialogTheme</item>
+    <item name="dialogTheme">@style/WakeAlert.AlertDialogTheme</item>
+    <item name="android:dialogTheme">@style/WakeAlert.AlertDialogTheme</item>
+    <item name="android:timePickerDialogTheme">@style/WakeAlert.TimePickerDialogTheme</item>
+    <item name="android:textAllCaps">false</item>
+  </style>
+
+  <style name="Maui.MainTheme" parent="WakeAlert.BaseTheme" />
+  <style name="Maui.MainTheme.NoActionBar" parent="WakeAlert.BaseTheme" />
+
+  <style name="WakeAlert.AlertDialogTheme" parent="Theme.AppCompat.Dialog.Alert">
+    <item name="android:windowBackground">@drawable/wakealert_dialog_bg</item>
+    <item name="android:colorBackgroundFloating">#131720</item>
+    <item name="dialogCornerRadius">20dp</item>
+    <item name="android:backgroundDimEnabled">true</item>
+    <item name="android:backgroundDimAmount">0.72</item>
+    <item name="android:textColorPrimary">#F1F4F9</item>
+    <item name="android:textColorSecondary">#8E98AB</item>
+    <item name="textColorAlertDialogListItem">#F1F4F9</item>
+    <item name="android:textColorAlertDialogListItem">#F1F4F9</item>
+    <item name="colorAccent">#5E8BFF</item>
+    <item name="colorPrimary">#5E8BFF</item>
+    <item name="buttonBarPositiveButtonStyle">@style/WakeAlert.DialogButton.Positive</item>
+    <item name="android:buttonBarPositiveButtonStyle">@style/WakeAlert.DialogButton.Positive</item>
+    <item name="buttonBarNegativeButtonStyle">@style/WakeAlert.DialogButton.Negative</item>
+    <item name="android:buttonBarNegativeButtonStyle">@style/WakeAlert.DialogButton.Negative</item>
+    <item name="buttonBarNeutralButtonStyle">@style/WakeAlert.DialogButton.Negative</item>
+    <item name="android:buttonBarNeutralButtonStyle">@style/WakeAlert.DialogButton.Negative</item>
+  </style>
+
+  <style name="WakeAlert.TimePickerDialogTheme" parent="Theme.AppCompat.Dialog.Alert">
+    <item name="android:windowBackground">@drawable/wakealert_dialog_bg</item>
+    <item name="android:colorBackgroundFloating">#131720</item>
+    <item name="dialogCornerRadius">20dp</item>
+    <item name="android:backgroundDimEnabled">true</item>
+    <item name="android:backgroundDimAmount">0.72</item>
+    <item name="android:textColorPrimary">#F1F4F9</item>
+    <item name="android:textColorSecondary">#8E98AB</item>
+    <item name="colorAccent">#5E8BFF</item>
+    <item name="colorPrimary">#5E8BFF</item>
+    <item name="buttonBarPositiveButtonStyle">@style/WakeAlert.DialogButton.Positive</item>
+    <item name="android:buttonBarPositiveButtonStyle">@style/WakeAlert.DialogButton.Positive</item>
+    <item name="buttonBarNegativeButtonStyle">@style/WakeAlert.DialogButton.Negative</item>
+    <item name="android:buttonBarNegativeButtonStyle">@style/WakeAlert.DialogButton.Negative</item>
+  </style>
+
+  <style name="WakeAlert.DialogButton.Positive" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+    <item name="android:textColor">#5E8BFF</item>
+    <item name="android:textAllCaps">false</item>
+    <item name="android:textStyle">bold</item>
+  </style>
+
+  <style name="WakeAlert.DialogButton.Negative" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+    <item name="android:textColor">#8E98AB</item>
+    <item name="android:textAllCaps">false</item>
+  </style>
+
+</resources>

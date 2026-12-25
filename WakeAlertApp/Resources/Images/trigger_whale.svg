@@ -1,0 +1,32 @@
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="whGlow" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#36B389" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#36B389" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="whTail" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7AF5CB" />
+      <stop offset="50%" stop-color="#36B389" />
+      <stop offset="100%" stop-color="#135943" />
+    </linearGradient>
+    <linearGradient id="whShade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1C6E54" />
+      <stop offset="100%" stop-color="#0B3326" />
+    </linearGradient>
+    <linearGradient id="whWave" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1F4D40" stop-opacity="0.3" />
+      <stop offset="50%" stop-color="#36B389" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#1F4D40" stop-opacity="0.3" />
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="30" r="28" fill="url(#whGlow)" />
+  
+  <ellipse cx="32" cy="49" rx="22" ry="5" fill="#0D2B24" stroke="url(#whWave)" stroke-width="2" />
+  <ellipse cx="32" cy="49" rx="12" ry="2.5" fill="#18473A" />
+  
+  <path d="M29 48 C29 36 27 28 19 23 C14 20 11 16 12 13 C18 14 25 17 30 24 C32 27 33 27 35 24 C40 17 47 14 53 13 C54 16 51 20 46 23 C38 28 36 36 36 48 Z" transform="translate(2,2.5)" fill="url(#whShade)" />
+  
+  <path d="M29 48 C29 36 27 28 19 23 C14 20 11 16 12 13 C18 14 25 17 30 24 C32 27 33 27 35 24 C40 17 47 14 53 13 C54 16 51 20 46 23 C38 28 36 36 36 48 Z" fill="url(#whTail)" />
+  
+  <path d="M16 15 C22 17 27 20 30 25 M49 15 C43 17 38 20 35 25" fill="none" stroke="#C8FCEA" stroke-width="1.5" stroke-linecap="round" opacity="0.7" />
+</svg>

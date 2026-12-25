@@ -9,12 +9,10 @@ public sealed record ExchangeInfo(
     string AccentBgHex,
     string AccentFgHex,
     string[] PackageNames,
-    bool IsMonitoringSupported,
-    string ReferralUrl);
+    bool IsMonitoringSupported);
 
 public static class ExchangeCatalog
 {
-    // TODO: Подставь сюда свои реферальные ссылки, когда зарегистрируешься в партнёрках бирж
     public static readonly IReadOnlyList<ExchangeInfo> All =
     [
         new(
@@ -24,8 +22,7 @@ public static class ExchangeCatalog
             "#3B2F0B",
             "#F0B90B",
             ["com.binance.dev", "com.binance.us"],
-            IsMonitoringSupported: true,
-            ReferralUrl: "https://accounts.binance.com/register"),
+            IsMonitoringSupported: true),
 
         new(
             CryptoExchange.Bybit,
@@ -34,8 +31,7 @@ public static class ExchangeCatalog
             "#2A2312",
             "#F7A600",
             ["com.bybit.app"],
-            IsMonitoringSupported: true,
-            ReferralUrl: "https://www.bybit.com/invite"),
+            IsMonitoringSupported: true),
 
         new(
             CryptoExchange.OKX,
@@ -44,8 +40,7 @@ public static class ExchangeCatalog
             "#1E293B",
             "#E2E8F0",
             ["com.okinc.okex.gp", "com.okinc.okex"],
-            IsMonitoringSupported: false,
-            ReferralUrl: "https://www.okx.com/join"),
+            IsMonitoringSupported: false),
 
         new(
             CryptoExchange.WhiteBIT,
@@ -54,8 +49,7 @@ public static class ExchangeCatalog
             "#2E2411",
             "#EAB308",
             ["com.whitebit.android"],
-            IsMonitoringSupported: false,
-            ReferralUrl: "https://whitebit.com/referral")
+            IsMonitoringSupported: false)
     ];
 
     public static ExchangeInfo Get(CryptoExchange exchange) =>

@@ -4,90 +4,102 @@
              xmlns:services="clr-namespace:WakeAlertApp.Services"
              x:Class="WakeAlertApp.Pages.ProPaywallPage"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="#0B0E14">
+             BackgroundColor="{StaticResource BgCanvas}">
 
     <Grid RowDefinitions="Auto,*">
 
         <!-- Шапка -->
-        <Grid Grid.Row="0" ColumnDefinitions="44,*,44" Padding="16,14,16,8">
-            <Border Grid.Column="0"
-                    WidthRequest="40" HeightRequest="40"
-                    StrokeShape="RoundRectangle 12"
-                    BackgroundColor="#131822"
-                    Stroke="#242D3D" StrokeThickness="1">
+        <Grid Grid.Row="0" ColumnDefinitions="44,*,44" Padding="20,14,20,10">
+            <Border Grid.Column="0" Style="{StaticResource HeaderIconBorder}">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnBackTapped" />
                 </Border.GestureRecognizers>
                 <Path Data="M19,12 H5 M12,19 L5,12 L12,5"
-                      Stroke="#F8FAFC" StrokeThickness="2"
+                      Stroke="{StaticResource TextPrimary}" StrokeThickness="1.9"
                       StrokeLineCap="Round" StrokeLineJoin="Round"
-                      Aspect="Uniform" WidthRequest="18" HeightRequest="18"
+                      Aspect="Uniform" WidthRequest="17" HeightRequest="17"
                       HorizontalOptions="Center" VerticalOptions="Center" />
             </Border>
 
             <HorizontalStackLayout Grid.Column="1" Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
-                <Label Text="WakeAlert" FontSize="19" FontAttributes="Bold" TextColor="#F8FAFC" VerticalOptions="Center" />
-                <Border StrokeShape="RoundRectangle 7" BackgroundColor="#451A03" Stroke="#B45309" StrokeThickness="1" Padding="8,2" VerticalOptions="Center">
-                    <Label Text="PRO" FontSize="11" FontAttributes="Bold" TextColor="#FBBF24" />
+                <Label Text="WakeAlert" Style="{StaticResource NavTitleLabel}" />
+                <Border Style="{StaticResource ProPillBorder}" Padding="9,3">
+                    <Label Text="PRO" FontSize="10" FontAttributes="Bold" CharacterSpacing="0.8"
+                           TextColor="{StaticResource ProGold}" />
                 </Border>
             </HorizontalStackLayout>
         </Grid>
 
         <ScrollView Grid.Row="1">
-            <VerticalStackLayout Padding="20,8,20,36" Spacing="18">
+            <VerticalStackLayout Padding="20,10,20,36" Spacing="18">
 
                 <!-- Контекстный баннер (если открыли из-за лимита) -->
                 <Border x:Name="ReasonBanner"
                         IsVisible="False"
                         StrokeShape="RoundRectangle 14"
-                        BackgroundColor="#451A03"
-                        Stroke="#B45309" StrokeThickness="1"
-                        Padding="14,11">
+                        BackgroundColor="{StaticResource ProGoldSoft}"
+                        Stroke="{StaticResource ProGoldBorder}" StrokeThickness="1"
+                        Padding="16,12">
                     <Label x:Name="ReasonBannerLabel"
                            FontSize="13" FontAttributes="Bold"
-                           TextColor="#FDE68A" LineHeight="1.25" />
+                           TextColor="{StaticResource ProGold}" LineHeight="1.3" />
                 </Border>
 
                 <!-- Блок АКТИВНОГО PRO (показывается, если подписка активна) -->
                 <Border x:Name="ActiveProCard"
                         IsVisible="False"
-                        StrokeShape="RoundRectangle 20"
-                        BackgroundColor="#06281E"
-                        Stroke="#059669" StrokeThickness="1.2"
-                        Padding="18">
+                        StrokeShape="RoundRectangle 18"
+                        Background="{StaticResource ProPremiumGradient}"
+                        Stroke="{StaticResource ProGoldBorder}" StrokeThickness="1"
+                        Padding="18,16">
                     <VerticalStackLayout Spacing="14">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <VerticalStackLayout Spacing="3">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <VerticalStackLayout Spacing="3" VerticalOptions="Center">
                                 <Label Text="{Binding [PlanProName], Source={x:Static services:LocalizationManager.Instance}}"
-                                       FontSize="18" FontAttributes="Bold" TextColor="#F8FAFC" />
+                                       FontSize="18" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
                                 <Label x:Name="ActiveProUntilLabel"
-                                       FontSize="13" TextColor="#6EE7B7" />
+                                       FontSize="12" TextColor="{StaticResource ProGold}" />
                             </VerticalStackLayout>
-                            <Border Grid.Column="1" StrokeShape="RoundRectangle 9" BackgroundColor="#065F46" StrokeThickness="0" Padding="10,4" VerticalOptions="Center">
-                                <Label Text="ACTIVE" FontSize="11" FontAttributes="Bold" TextColor="#34D399" />
+                            <Border Grid.Column="1"
+                                    Style="{StaticResource StatusPillBorder}"
+                                    BackgroundColor="{StaticResource StatusLiveSoft}"
+                                    Stroke="{StaticResource StatusLiveBorder}">
+                                <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                    <Ellipse WidthRequest="7" HeightRequest="7"
+                                             Fill="{StaticResource StatusLive}" VerticalOptions="Center" />
+                                    <Label Text="ACTIVE" FontSize="10" FontAttributes="Bold" CharacterSpacing="0.6"
+                                           TextColor="{StaticResource StatusLive}" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
                             </Border>
                         </Grid>
 
-                        <BoxView HeightRequest="1" Color="#0F3E2F" />
+                        <BoxView HeightRequest="1" Color="{StaticResource ProGoldBorder}" Opacity="0.6" />
 
                         <VerticalStackLayout Spacing="6">
                             <Label Text="{Binding [RecoveryKeyTitle], Source={x:Static services:LocalizationManager.Instance}}"
-                                   FontSize="12" FontAttributes="Bold" TextColor="#A7F3D0" />
-                            <Border StrokeShape="RoundRectangle 12" BackgroundColor="#0B1418" Stroke="#134E4A" StrokeThickness="1" Padding="12,10">
+                                   Style="{StaticResource SectionHeaderLabel}"
+                                   TextColor="{StaticResource ProGold}" Margin="2,0,0,2" />
+                            <Border StrokeShape="RoundRectangle 12"
+                                    BackgroundColor="{StaticResource BgCanvas}"
+                                    Stroke="{StaticResource ProGoldBorder}" StrokeThickness="1"
+                                    Padding="12,8">
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                                     <Label x:Name="RecoveryKeyValueLabel"
-                                           FontSize="14" FontAttributes="Bold"
-                                           TextColor="#F8FAFC" VerticalOptions="Center" />
+                                           FontSize="14" FontAttributes="Bold" CharacterSpacing="0.6"
+                                           TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
                                     <Button x:Name="CopyKeyBtn" Grid.Column="1"
                                             Text="{Binding [CopyKeyBtn], Source={x:Static services:LocalizationManager.Instance}}"
-                                            HeightRequest="32" Padding="12,0" CornerRadius="9"
+                                            HeightRequest="32" MinimumHeightRequest="32"
+                                            Padding="12,0" CornerRadius="16"
                                             FontSize="11" FontAttributes="Bold"
-                                            BackgroundColor="#065F46" TextColor="#ECFDF5"
+                                            BackgroundColor="{StaticResource BgSurfaceElevated}"
+                                            TextColor="{StaticResource ProGold}"
+                                            BorderColor="{StaticResource ProGoldBorder}" BorderWidth="1"
                                             Clicked="OnCopyKeyClicked" />
                                 </Grid>
                             </Border>
                             <Label Text="{Binding [RecoveryKeyHint], Source={x:Static services:LocalizationManager.Instance}}"
-                                   FontSize="11" TextColor="#94A3B8" LineHeight="1.2" />
+                                   FontSize="11" TextColor="{StaticResource TextSecondary}" LineHeight="1.3" />
                         </VerticalStackLayout>
                     </VerticalStackLayout>
                 </Border>
@@ -95,122 +107,136 @@
                 <!-- Заголовок Hero -->
                 <VerticalStackLayout Spacing="6" Margin="2,2,2,0">
                     <Label Text="{Binding [ProHeroTitle], Source={x:Static services:LocalizationManager.Instance}}"
-                           FontSize="22" FontAttributes="Bold" TextColor="#F8FAFC" />
+                           Style="{StaticResource PageTitleLabel}" />
                     <Label Text="{Binding [ProHeroSubtitle], Source={x:Static services:LocalizationManager.Instance}}"
-                           FontSize="13" TextColor="#94A3B8" LineHeight="1.25" />
+                           Style="{StaticResource BodyMutedLabel}" FontSize="13" />
                 </VerticalStackLayout>
 
-                <!-- Стильная таблица сравнения Free vs PRO -->
-                <Border StrokeShape="RoundRectangle 20"
-                        BackgroundColor="#131822"
-                        Stroke="#242D3D" StrokeThickness="1"
-                        Padding="16,14">
+                <!-- Таблица сравнения Free vs PRO -->
+                <Border Style="{StaticResource CardBorder}">
                     <VerticalStackLayout Spacing="12">
 
                         <!-- Заголовки колонок -->
-                        <Grid ColumnDefinitions="*,78,86" ColumnSpacing="6">
+                        <Grid ColumnDefinitions="*,72,82" ColumnSpacing="6">
                             <Label Grid.Column="0"
                                    Text="{Binding [CompareColFeature], Source={x:Static services:LocalizationManager.Instance}}"
-                                   FontSize="11" FontAttributes="Bold" TextColor="#64748B" VerticalOptions="Center" />
+                                   FontSize="11" FontAttributes="Bold" CharacterSpacing="1.0" TextTransform="Uppercase"
+                                   TextColor="{StaticResource TextMuted}" VerticalOptions="Center" />
                             <Label Grid.Column="1" Text="FREE"
-                                   FontSize="11" FontAttributes="Bold" TextColor="#94A3B8"
+                                   FontSize="11" FontAttributes="Bold" CharacterSpacing="0.8"
+                                   TextColor="{StaticResource TextSecondary}"
                                    HorizontalTextAlignment="Center" VerticalOptions="Center" />
-                            <Border Grid.Column="2" StrokeShape="RoundRectangle 7" BackgroundColor="#451A03" Stroke="#B45309" StrokeThickness="1" Padding="0,3">
-                                <Label Text="PRO" FontSize="11" FontAttributes="Bold" TextColor="#FBBF24" HorizontalTextAlignment="Center" />
+                            <Border Grid.Column="2" Style="{StaticResource ProPillBorder}" Padding="0,3">
+                                <Label Text="PRO" FontSize="10" FontAttributes="Bold" CharacterSpacing="0.8"
+                                       TextColor="{StaticResource ProGold}" HorizontalTextAlignment="Center" />
                             </Border>
                         </Grid>
 
-                        <BoxView HeightRequest="1" Color="#1E2634" />
+                        <BoxView HeightRequest="1" Color="{StaticResource DividerColor}" />
 
                         <!-- Строка 1: Сохранённые слоты -->
-                        <Grid ColumnDefinitions="*,78,86" ColumnSpacing="6">
+                        <Grid ColumnDefinitions="*,72,82" ColumnSpacing="6">
                             <Label Grid.Column="0" Text="{Binding [CompareRowSlots], Source={x:Static services:LocalizationManager.Instance}}"
-                                   FontSize="13" TextColor="#E2E8F0" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="3" FontSize="13" FontAttributes="Bold" TextColor="#94A3B8" HorizontalTextAlignment="Center" />
-                            <Label Grid.Column="2" Text="15" FontSize="14" FontAttributes="Bold" TextColor="#34D399" HorizontalTextAlignment="Center" />
+                                   FontSize="13" TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="3" FontSize="14" FontAttributes="Bold"
+                                   TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" />
+                            <Label Grid.Column="2" Text="15" FontSize="15" FontAttributes="Bold"
+                                   TextColor="{StaticResource StatusLive}" HorizontalTextAlignment="Center" />
                         </Grid>
 
-                        <BoxView HeightRequest="1" Color="#1A2230" />
+                        <BoxView HeightRequest="1" Color="{StaticResource DividerColor}" />
 
                         <!-- Строка 2: Работает одновременно -->
-                        <Grid ColumnDefinitions="*,78,86" ColumnSpacing="6">
+                        <Grid ColumnDefinitions="*,72,82" ColumnSpacing="6">
                             <Label Grid.Column="0" Text="{Binding [CompareRowActive], Source={x:Static services:LocalizationManager.Instance}}"
-                                   FontSize="13" TextColor="#E2E8F0" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="1" FontSize="13" FontAttributes="Bold" TextColor="#F59E0B" HorizontalTextAlignment="Center" />
-                            <Label Grid.Column="2" Text="15" FontSize="14" FontAttributes="Bold" TextColor="#34D399" HorizontalTextAlignment="Center" />
+                                   FontSize="13" TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="1" FontSize="14" FontAttributes="Bold"
+                                   TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" />
+                            <Label Grid.Column="2" Text="15" FontSize="15" FontAttributes="Bold"
+                                   TextColor="{StaticResource StatusLive}" HorizontalTextAlignment="Center" />
                         </Grid>
 
-                        <BoxView HeightRequest="1" Color="#1A2230" />
+                        <BoxView HeightRequest="1" Color="{StaticResource DividerColor}" />
 
                         <!-- Строка 3: Крипто 24/7 -->
-                        <Grid ColumnDefinitions="*,78,86" ColumnSpacing="6">
+                        <Grid ColumnDefinitions="*,72,82" ColumnSpacing="6">
                             <Label Grid.Column="0" Text="{Binding [CompareRowCrypto], Source={x:Static services:LocalizationManager.Instance}}"
-                                   FontSize="13" TextColor="#E2E8F0" VerticalOptions="Center" />
+                                   FontSize="13" TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
                             <Label Grid.Column="1" Text="{Binding [CompareCryptoFree], Source={x:Static services:LocalizationManager.Instance}}"
-                                   FontSize="11" TextColor="#94A3B8" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                                   FontSize="11" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" VerticalOptions="Center" />
                             <Label Grid.Column="2" Text="{Binding [CompareCryptoPro], Source={x:Static services:LocalizationManager.Instance}}"
-                                   FontSize="12" FontAttributes="Bold" TextColor="#FBBF24" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                                   FontSize="12" FontAttributes="Bold" TextColor="{StaticResource ProGold}" HorizontalTextAlignment="Center" VerticalOptions="Center" />
                         </Grid>
 
-                        <BoxView HeightRequest="1" Color="#1A2230" />
+                        <BoxView HeightRequest="1" Color="{StaticResource DividerColor}" />
 
                         <!-- Строка 4: Звонки и уведомления -->
-                        <Grid ColumnDefinitions="*,78,86" ColumnSpacing="6">
+                        <Grid ColumnDefinitions="*,72,82" ColumnSpacing="6">
                             <Label Grid.Column="0" Text="{Binding [CompareRowCalls], Source={x:Static services:LocalizationManager.Instance}}"
-                                   FontSize="13" TextColor="#E2E8F0" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="✓" FontSize="14" FontAttributes="Bold" TextColor="#34D399" HorizontalTextAlignment="Center" />
-                            <Label Grid.Column="2" Text="✓" FontSize="14" FontAttributes="Bold" TextColor="#34D399" HorizontalTextAlignment="Center" />
+                                   FontSize="13" TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="✓" FontSize="14" FontAttributes="Bold"
+                                   TextColor="{StaticResource StatusLive}" HorizontalTextAlignment="Center" />
+                            <Label Grid.Column="2" Text="✓" FontSize="14" FontAttributes="Bold"
+                                   TextColor="{StaticResource StatusLive}" HorizontalTextAlignment="Center" />
                         </Grid>
 
-                        <Border StrokeShape="RoundRectangle 12" BackgroundColor="#101726" Stroke="#1E293B" StrokeThickness="1" Padding="12,10" Margin="0,4,0,0">
+                        <Border StrokeShape="RoundRectangle 12"
+                                BackgroundColor="{StaticResource AccentPrimarySoft}"
+                                Stroke="{StaticResource AccentPrimaryBorder}" StrokeThickness="1"
+                                Padding="12,10" Margin="0,4,0,0">
                             <Label Text="{Binding [ProCryptoListNote], Source={x:Static services:LocalizationManager.Instance}}"
-                                   FontSize="11" TextColor="#93C5FD" LineHeight="1.3" />
+                                   FontSize="11" TextColor="{StaticResource AccentPrimary}" LineHeight="1.35" />
                         </Border>
                     </VerticalStackLayout>
                 </Border>
 
                 <!-- Выбор длительности тарифа -->
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                     <!-- 1 месяц -->
                     <Border x:Name="Plan1MCard" Grid.Column="0"
                             StrokeShape="RoundRectangle 18"
-                            BackgroundColor="#172235"
-                            Stroke="#3B82F6" StrokeThickness="1.8"
-                            Padding="14,14">
+                            BackgroundColor="{StaticResource ProGoldSoft}"
+                            Stroke="{StaticResource ProGold}" StrokeThickness="1.5"
+                            Padding="16,15">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnSelectPlan1MTapped" />
                         </Border.GestureRecognizers>
-                        <VerticalStackLayout Spacing="4">
+                        <VerticalStackLayout Spacing="5">
                             <Label Text="{Binding [Plan1MonthTitle], Source={x:Static services:LocalizationManager.Instance}}"
-                                   FontSize="13" FontAttributes="Bold" TextColor="#CBD5E1" />
+                                   FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextSecondary}" />
                             <Label x:Name="Plan1MPriceLabel" Text="$5.00"
-                                   FontSize="22" FontAttributes="Bold" TextColor="#F8FAFC" />
-                            <Label Text="USDT / TON / BTC" FontSize="11" TextColor="#64748B" />
+                                   FontSize="24" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="USDT · TON · BTC" FontSize="11" TextColor="{StaticResource TextMuted}" />
                         </VerticalStackLayout>
                     </Border>
 
                     <!-- 3 месяца -->
                     <Border x:Name="Plan3MCard" Grid.Column="1"
                             StrokeShape="RoundRectangle 18"
-                            BackgroundColor="#131822"
-                            Stroke="#242D3D" StrokeThickness="1"
-                            Padding="14,14">
+                            BackgroundColor="{StaticResource BgSurface}"
+                            Stroke="{StaticResource BorderSubtle}" StrokeThickness="1"
+                            Padding="16,15">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnSelectPlan3MTapped" />
                         </Border.GestureRecognizers>
-                        <VerticalStackLayout Spacing="4">
-                            <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Spacing="5">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
                                 <Label Grid.Column="0"
                                        Text="{Binding [Plan3MonthsTitle], Source={x:Static services:LocalizationManager.Instance}}"
-                                       FontSize="13" FontAttributes="Bold" TextColor="#CBD5E1" VerticalOptions="Center" />
-                                <Border Grid.Column="1" StrokeShape="RoundRectangle 6" BackgroundColor="#064E3B" StrokeThickness="0" Padding="6,2">
-                                    <Label Text="{Binding [PlanBestValueBadge], Source={x:Static services:LocalizationManager.Instance}}"
-                                           FontSize="9" FontAttributes="Bold" TextColor="#34D399" />
+                                       FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                                <Border x:Name="Plan3MDiscountBadge" Grid.Column="1"
+                                    IsVisible="False"
+                                    StrokeShape="RoundRectangle 20"
+                                    BackgroundColor="{StaticResource StatusLiveSoft}"
+                                    Stroke="{StaticResource StatusLiveBorder}" StrokeThickness="1"
+                                    Padding="7,2">
+                                    <Label x:Name="Plan3MDiscountLabel"
+                                        FontSize="9" FontAttributes="Bold" TextColor="{StaticResource StatusLive}" />
                                 </Border>
                             </Grid>
                             <Label x:Name="Plan3MPriceLabel" Text="$12.00"
-                                   FontSize="22" FontAttributes="Bold" TextColor="#F8FAFC" />
-                            <Label Text="USDT / TON / BTC" FontSize="11" TextColor="#64748B" />
+                                   FontSize="24" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="USDT · TON · BTC" FontSize="11" TextColor="{StaticResource TextMuted}" />
                         </VerticalStackLayout>
                     </Border>
                 </Grid>
@@ -219,8 +245,9 @@
                 <VerticalStackLayout Spacing="10">
                     <Button x:Name="PayCryptoButton"
                             Text="{Binding [PayWithCryptoBtn], Source={x:Static services:LocalizationManager.Instance}}"
-                            HeightRequest="54" CornerRadius="16"
-                            BackgroundColor="#F59E0B" TextColor="#0B0E14"
+                            HeightRequest="52" CornerRadius="14"
+                            BackgroundColor="{StaticResource ProGold}"
+                            TextColor="{StaticResource BgCanvas}"
                             FontSize="15" FontAttributes="Bold"
                             Clicked="OnPayWithCryptoClicked" />
 
@@ -228,18 +255,17 @@
                     <Border x:Name="PendingPaymentBox"
                             IsVisible="False"
                             StrokeShape="RoundRectangle 16"
-                            BackgroundColor="#131B2E"
-                            Stroke="#2563EB" StrokeThickness="1"
-                            Padding="14">
-                        <VerticalStackLayout Spacing="10">
+                            BackgroundColor="{StaticResource AccentPrimarySoft}"
+                            Stroke="{StaticResource AccentPrimaryBorder}" StrokeThickness="1"
+                            Padding="16,14">
+                        <VerticalStackLayout Spacing="12">
                             <Label x:Name="PendingStatusLabel"
                                    Text="{Binding [WaitingPaymentStatus], Source={x:Static services:LocalizationManager.Instance}}"
-                                   FontSize="13" TextColor="#93C5FD" LineHeight="1.25" />
+                                   FontSize="13" TextColor="{StaticResource TextPrimary}" LineHeight="1.3" />
                             <Button x:Name="CheckPaymentButton"
                                     Text="{Binding [CheckPaymentBtn], Source={x:Static services:LocalizationManager.Instance}}"
-                                    HeightRequest="44" CornerRadius="12"
-                                    BackgroundColor="#2563EB" TextColor="White"
-                                    FontSize="14" FontAttributes="Bold"
+                                    Style="{StaticResource PrimaryCtaButton}"
+                                    HeightRequest="46"
                                     Clicked="OnCheckPaymentClicked" />
                         </VerticalStackLayout>
                     </Border>
@@ -247,33 +273,31 @@
                     <Label x:Name="TestnetNoticeLabel"
                            IsVisible="False"
                            Text="TESTNET MODE (@CryptoTestnetBot)"
-                           FontSize="11" FontAttributes="Bold" TextColor="#64748B"
+                           FontSize="10" FontAttributes="Bold" CharacterSpacing="0.8"
+                           TextColor="{StaticResource TextMuted}"
                            HorizontalTextAlignment="Center" />
                 </VerticalStackLayout>
 
                 <!-- Восстановление по ключу -->
-                <Border StrokeShape="RoundRectangle 18"
-                        BackgroundColor="#131822"
-                        Stroke="#242D3D" StrokeThickness="1"
-                        Padding="16">
-                    <VerticalStackLayout Spacing="10">
-                        <Label Text="{Binding [RestoreSectionTitle], Source={x:Static services:LocalizationManager.Instance}}"
-                               FontSize="13" FontAttributes="Bold" TextColor="#94A3B8" />
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <Border Grid.Column="0" StrokeShape="RoundRectangle 12" BackgroundColor="#0E131C" Stroke="#242D3D" StrokeThickness="1" Padding="10,2">
+                <VerticalStackLayout Spacing="0">
+                    <Label Text="{Binding [RestoreSectionTitle], Source={x:Static services:LocalizationManager.Instance}}"
+                           Style="{StaticResource SectionHeaderLabel}" />
+                    <Border Style="{StaticResource CardBorder}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <Border Grid.Column="0" Style="{StaticResource InputBorder}" Padding="12,2">
                                 <Entry x:Name="RestoreKeyEntry"
                                        Placeholder="{Binding [RestoreKeyPlaceholder], Source={x:Static services:LocalizationManager.Instance}}"
-                                       TextColor="#F8FAFC" PlaceholderColor="#475569" FontSize="13" />
+                                       TextColor="{StaticResource TextPrimary}"
+                                       PlaceholderColor="{StaticResource TextMuted}" FontSize="13" />
                             </Border>
                             <Button x:Name="RestoreKeyButton" Grid.Column="1"
                                     Text="{Binding [RestoreBtn], Source={x:Static services:LocalizationManager.Instance}}"
-                                    HeightRequest="44" Padding="14,0" CornerRadius="12"
-                                    BackgroundColor="#1E293B" TextColor="#F8FAFC"
-                                    FontSize="13" FontAttributes="Bold"
+                                    Style="{StaticResource SecondaryGhostButton}"
+                                    HeightRequest="46" Padding="16,0"
                                     Clicked="OnRestoreKeyClicked" />
                         </Grid>
-                    </VerticalStackLayout>
-                </Border>
+                    </Border>
+                </VerticalStackLayout>
 
             </VerticalStackLayout>
         </ScrollView>

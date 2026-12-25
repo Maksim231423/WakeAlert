@@ -4,33 +4,41 @@
              xmlns:models="clr-namespace:WakeAlertApp.Models"
              xmlns:services="clr-namespace:WakeAlertApp.Services"
              x:Class="WakeAlertApp.Pages.AppPickerPage"
-             BackgroundColor="#12141A">
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource BgCanvas}">
 
-    <Grid RowDefinitions="Auto,Auto,*" Padding="16" RowSpacing="12">
+    <Grid RowDefinitions="Auto,Auto,*" Padding="20,16" RowSpacing="14">
 
         <!-- Шапка -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
             <Label Text="{Binding [SelectAppTitle], Source={x:Static services:LocalizationManager.Instance}}"
-                   FontSize="20"
+                   FontSize="22"
                    FontAttributes="Bold"
-                   TextColor="White"
+                   TextColor="{StaticResource TextPrimary}"
                    VerticalOptions="Center" />
 
             <Button Grid.Column="1"
                     Text="{Binding [CancelButton], Source={x:Static services:LocalizationManager.Instance}}"
-                    BackgroundColor="Transparent"
-                    TextColor="#9CA3AF"
+                    HeightRequest="36" MinimumHeightRequest="36"
+                    Padding="12,0" CornerRadius="10"
+                    BackgroundColor="{StaticResource BgSurface}"
+                    TextColor="{StaticResource TextSecondary}"
+                    BorderColor="{StaticResource BorderSubtle}" BorderWidth="1"
+                    FontSize="12" FontAttributes="Bold"
                     Clicked="OnCancelClicked" />
         </Grid>
 
         <!-- Поиск -->
-        <SearchBar Grid.Row="1"
-                   x:Name="AppSearchBar"
-                   Placeholder="{Binding [SearchAppsPlaceholder], Source={x:Static services:LocalizationManager.Instance}}"
-                   TextColor="White"
-                   PlaceholderColor="#6B7280"
-                   BackgroundColor="#1C2029"
-                   TextChanged="OnSearchTextChanged" />
+        <Border Grid.Row="1" Style="{StaticResource InputBorder}" Padding="4,0">
+            <SearchBar x:Name="AppSearchBar"
+                       Placeholder="{Binding [SearchAppsPlaceholder], Source={x:Static services:LocalizationManager.Instance}}"
+                       TextColor="{StaticResource TextPrimary}"
+                       PlaceholderColor="{StaticResource TextMuted}"
+                       CancelButtonColor="{StaticResource TextSecondary}"
+                       BackgroundColor="Transparent"
+                       FontSize="14"
+                       TextChanged="OnSearchTextChanged" />
+        </Border>
 
         <!-- Индикатор загрузки -->
         <VerticalStackLayout Grid.Row="2"
@@ -38,10 +46,10 @@
                              VerticalOptions="Center"
                              HorizontalOptions="Center"
                              Spacing="12">
-            <ActivityIndicator IsRunning="True" Color="#60A5FA" />
+            <ActivityIndicator IsRunning="True" Color="{StaticResource AccentPrimary}" />
             <Label Text="{Binding [LoadingAppsText], Source={x:Static services:LocalizationManager.Instance}}"
-                   TextColor="#9CA3AF"
-                   FontSize="14" />
+                   TextColor="{StaticResource TextSecondary}"
+                   FontSize="13" />
         </VerticalStackLayout>
 
         <!-- Список приложений -->
@@ -50,52 +58,63 @@
                         IsVisible="False"
                         SelectionMode="Single"
                         SelectionChanged="OnAppSelected">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:InstalledAppInfo">
-                    <Grid ColumnDefinitions="44,*"
-                          ColumnSpacing="12"
-                          Padding="8,10">
+                    <Border StrokeShape="RoundRectangle 14"
+                            BackgroundColor="{StaticResource BgSurface}"
+                            Stroke="{StaticResource BorderSubtle}"
+                            StrokeThickness="1"
+                            Padding="14,11">
+                        <Grid ColumnDefinitions="40,*" ColumnSpacing="12">
 
-                        <!-- Иконка приложения -->
-                        <Image Grid.Column="0"
-                               Source="{Binding IconSource}"
-                               IsVisible="{Binding HasIcon}"
-                               WidthRequest="38"
-                               HeightRequest="38"
-                               Aspect="AspectFit"
-                               VerticalOptions="Center" />
+                            <!-- Иконка приложения -->
+                            <Border Grid.Column="0"
+                                    IsVisible="{Binding HasIcon}"
+                                    WidthRequest="40" HeightRequest="40"
+                                    StrokeShape="RoundRectangle 11"
+                                    BackgroundColor="{StaticResource BgSurfaceElevated}"
+                                    Stroke="{StaticResource BorderSubtle}" StrokeThickness="1"
+                                    Padding="5"
+                                    VerticalOptions="Center">
+                                <Image Source="{Binding IconSource}" Aspect="AspectFit" />
+                            </Border>
 
-                        <!-- Заглушка для пункта «Любое приложение» -->
-                        <Border Grid.Column="0"
-                                IsVisible="{Binding IsAnyApp}"
-                                WidthRequest="38"
-                                HeightRequest="38"
-                                StrokeShape="RoundRectangle 10"
-                                BackgroundColor="#2563EB"
-                                StrokeThickness="0">
-                            <Label Text="*"
-                                   TextColor="White"
-                                   FontSize="20"
-                                   FontAttributes="Bold"
-                                   HorizontalOptions="Center"
-                                   VerticalOptions="Center" />
-                        </Border>
+                            <!-- Заглушка для пункта «Любое приложение» -->
+                            <Border Grid.Column="0"
+                                    IsVisible="{Binding IsAnyApp}"
+                                    WidthRequest="40" HeightRequest="40"
+                                    StrokeShape="RoundRectangle 11"
+                                    BackgroundColor="{StaticResource AccentPrimarySoft}"
+                                    Stroke="{StaticResource AccentPrimaryBorder}" StrokeThickness="1"
+                                    VerticalOptions="Center">
+                                <Label Text="ALL"
+                                       TextColor="{StaticResource AccentPrimary}"
+                                       FontSize="10"
+                                       FontAttributes="Bold"
+                                       CharacterSpacing="0.6"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Border>
 
-                        <!-- Название и пакет -->
-                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
-                            <Label Text="{Binding DisplayName}"
-                                   TextColor="White"
-                                   FontSize="15"
-                                   FontAttributes="Bold"
-                                   LineBreakMode="TailTruncation" />
-                            <Label Text="{Binding PackageName}"
-                                   TextColor="#6B7280"
-                                   FontSize="11"
-                                   IsVisible="{Binding HasIcon}"
-                                   LineBreakMode="TailTruncation" />
-                        </VerticalStackLayout>
+                            <!-- Название и пакет -->
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                <Label Text="{Binding DisplayName}"
+                                       TextColor="{StaticResource TextPrimary}"
+                                       FontSize="14"
+                                       FontAttributes="Bold"
+                                       LineBreakMode="TailTruncation" />
+                                <Label Text="{Binding PackageName}"
+                                       TextColor="{StaticResource TextMuted}"
+                                       FontSize="11"
+                                       IsVisible="{Binding HasIcon}"
+                                       LineBreakMode="TailTruncation" />
+                            </VerticalStackLayout>
 
-                    </Grid>
+                        </Grid>
+                    </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
